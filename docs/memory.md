@@ -127,6 +127,20 @@ chunk 2 (localization, analytics), chunk 3 (SQLite cache, device services) and c
 
 Newest first. Each entry: what changed, why, decisions, gotchas, what is unverified.
 
+### 2026-11-29 — Docs sync after Phase 4 + learning track
+
+- **Why:** a docs audit found `overview.md`, `techstack.md` and the README feature table still described the
+  template as of Phase 2.
+- **Updated:** `overview.md` (Molecule count 23, full Core/App folder map incl. Caching, DeviceServices, Diagnostics,
+  Links, Localization, Network, Push, Resources, Features/Learn, CI; request path with cache decorator + refresh;
+  demo list incl. language, photo/share/help, tutorials, deep links; link to the learning track), `techstack.md`
+  (Microsoft.Data.Sqlite, Logging.Abstractions, typed resources, Essentials wrappers, lifecycle events, CI, new
+  architecture choices), README (Sessions / Offline / Translations / Device features / Deep links & push /
+  Diagnostics / Learning track rows; repo map).
+- **Decision (owner):** repository stays **private**; license and going public are on hold until discussed (plan.md Phase 9).
+- **Still open for a public release:** move internal notes (`memory.md`, `plan.md`) out of the public docs; a fresh
+  reader's walkthrough of the learning track; tutorials not run on Windows/iOS.
+
 ### 2026-11-29 — Phase 9 (part 1): learning track + tutorials
 
 - **Why:** the owner will make the template public for C#/.NET developers who know backend but not app development;

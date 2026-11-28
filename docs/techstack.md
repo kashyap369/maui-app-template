@@ -19,6 +19,8 @@ build the same way every time it is cloned. Upgrade deliberately (see "Upgrading
 | Package | Version | Project | Why |
 |---|---|---|---|
 | `CommunityToolkit.Mvvm` | 8.4.2 | Core | Source-generated MVVM: `[ObservableProperty]`, `[RelayCommand]`, `ObservableObject`. No reflection, AOT-friendly, no hand-written `INotifyPropertyChanged`. |
+| `Microsoft.Data.Sqlite` | 10.0.15 | Core | Local cache (`SqliteCacheStore`). Microsoft-maintained ADO.NET provider with the native SQLite bundled for every platform; no reflection mapping, so trim/AOT-safe. Chosen over `sqlite-net-pcl` (memory.md D24). |
+| `Microsoft.Extensions.Logging.Abstractions` | 10.0.15 | Core | `ILogger<T>` in Core services without depending on a logging provider; `NullLogger` in tests. |
 | `CommunityToolkit.Maui` | 16.0.0 | App | Toasts/snackbars, behaviors, converters, popups, status bar color. The de-facto MAUI companion library. |
 | `SkiaSharp.Extended.UI.Maui` | 3.0.0 | App | `SKLottieView` for Lottie animations (empty states, onboarding, success). |
 | `Microsoft.Maui.Controls.Compatibility` | 10.0.130 | App | **Pinned only to override** the MAUI 9 version pulled in by SkiaSharp.Extended (its MAUI 9 files break the Windows build). Remove when SkiaSharp.Extended ships a MAUI 10 build. |
@@ -49,6 +51,10 @@ the decision in [memory.md](memory.md).
 | **Dependency injection** | `MauiProgram.cs` | Same `IServiceCollection` as ASP.NET Core. |
 | **SecureStorage / Preferences** | Services | Keychain/Keystore/DPAPI for tokens; preferences for settings. |
 | **`TimeProvider`** | Core facades | Testable time (cache expiry tests use a fake clock). |
+| **Strongly typed resources** (MSBuild `StronglyTyped*` on `Strings.resx`) | Core `.csproj` | The `Strings` class is generated at build time — no Visual Studio designer file; satellite assemblies per language. |
+| **MAUI Essentials** (`Connectivity`, `Permissions`, `MediaPicker`, `Share`, `Browser`, `Launcher`, `Email`, `PhoneDialer`) | `Services/*` | Cross-platform device APIs, wrapped behind Core interfaces so ViewModels stay testable. |
+| **Lifecycle events** (`ConfigureLifecycleEvents`) | `MauiProgram.cs` | Android intents and iOS/Mac URL callbacks for deep links, without editing the platform classes. |
+| **GitHub Actions** | `.github/workflows/ci.yml` | Builds Windows + Android with warnings as errors and runs the tests on every push. |
 
 ## Architecture choices (and what was rejected)
 
@@ -60,6 +66,10 @@ the decision in [memory.md](memory.md).
 | Font icons | SVG/PNG per icon | One asset, any size, tintable, tiny. |
 | Separate Core library | Everything in the app project | Business logic testable with plain `dotnet test`, no emulator. |
 | Custom header (`AppHeader`) | Native navigation bar | Identical look on every platform; full control of typography and actions. |
+| Key/JSON cache on SQLite behind a repository decorator | `sqlite-net-pcl` ORM, JSON files | Trim-safe, testable in Core, facades and UI unchanged. |
+| Translations in Core `Strings.resx` + `{x:Static}` + Shell rebuild on language change | App-only resx, live-binding translate extension | Validation/facade messages are translated too; no per-string binding cost; compile-checked keys. |
+| Device features and infrastructure behind Core interfaces (`IConnectivityService`, `ICrashReporter`, `IAnalytics`, `IMediaService`…) | Calling MAUI/vendor SDKs from ViewModels | Testable with fakes; swapping Sentry/Firebase is one registration. |
+| Push notifications as an interface + documented flow (`IPushService`, `NoPushService`) | Shipping a provider pre-wired | Provider, Firebase project and certificates are per app. |
 
 ## Upgrading
 

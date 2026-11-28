@@ -42,8 +42,15 @@ AppBadge   ListItem      ProfileHeader
 | **Motion** | Motion tokens, reusable animations (fade, pop, shake, pulse, press), XAML behaviors, Lottie. |
 | **Architecture** | MVVM (CommunityToolkit.Mvvm), DI, Shell navigation, facades + repositories, typed API client. |
 | **API ready** | `ApiResult<T>`, ProblemDetails → field errors, bearer token handler, secure token storage, mock mode. |
-| **Quality** | Compiled bindings, XAML source generation, JSON source generation, unit tests, crash log. |
+| **Sessions** | Refresh tokens (one refresh for many failed calls), sign-out clears every per-user cache. |
+| **Offline** | Connectivity service, offline banner, SQLite cache behind the repository, reload when back online. |
+| **Translations** | All user-facing text in `Strings.resx`; English + Hindi; language switch in Settings; right-to-left ready. |
+| **Device features** | Permissions, camera/photo library, share sheet, links/email/phone — behind small interfaces. |
+| **Deep links & push** | `apptemplate://…` links on Android/iOS (wait for sign-in); push notifications designed (`IPushService`), tap → deep link. |
+| **Diagnostics** | `ILogger`, pluggable crash reporting and analytics (swap in Sentry/Firebase with one line). |
+| **Quality** | Compiled bindings, XAML/JSON/regex source generation, 94 unit tests, CI on every push (0 warnings). |
 | **Component gallery** | An in-app "Storybook" page showing every component in every state. |
+| **Learning track** | XAML for web/backend developers, MVVM, how the app runs on four platforms, SOLID/CDD/tokens in this code, and three runnable tutorials with screenshots. |
 | **Docs for humans and AI** | `docs/` explains every decision; `CLAUDE.md` makes AI assistants follow the rules. |
 
 ## Quick start
@@ -63,7 +70,9 @@ Sign in with any email (mock mode). Use the password `wrong` to see the error st
 ## Repository map
 
 ```
-docs/                     everything you need to know (start with docs/overview.md)
+docs/                     reference docs (map: docs/overview.md)
+docs/learn/               learning track + tutorials for newcomers (start: docs/learn/00-start-here.md)
+.github/workflows/        CI
 scripts/new-app.ps1       rename the template into your app
 scripts/update-icons.ps1  update the Lucide icon font + Icons class
 src/AppTemplate.Core/     plain .NET: API client, session, validation, feature facades & repositories
