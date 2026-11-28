@@ -17,4 +17,5 @@ namespace AppTemplate.Core.Api;
 [JsonSerializable(typeof(AuthTokens))]
 [JsonSerializable(typeof(UserProfile))]
 [JsonSerializable(typeof(DashboardSummary))]
+[JsonSerializable(typeof(List<AppTemplate.Core.Features.Learn.TodoItem>))]
 public partial class AppJsonContext : JsonSerializerContext;

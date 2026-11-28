@@ -29,6 +29,17 @@
                 </VerticalStackLayout>
             </ui:ListSection>
 
+            <!-- Hands-on tutorials (docs/learn/tutorials). Remove together with the Gallery before shipping. -->
+            <ui:ListSection FooterText="Small runnable apps that explain data flow, state and app-wide events. Read along in docs/learn/tutorials." Title="Learn by example">
+                <VerticalStackLayout>
+                    <ui:ListItem Command="{Binding OpenCommand}" CommandParameter="learn-counter" Icon="{x:Static ui:Icons.Calculator}" IconTone="Primary" ShowChevron="True" Subtitle="Tutorial 1 · data flow" Title="Counter" />
+                    <ui:AppDivider />
+                    <ui:ListItem Command="{Binding OpenCommand}" CommandParameter="learn-todo" Icon="{x:Static ui:Icons.ListTodo}" IconTone="Success" ShowChevron="True" Subtitle="Tutorial 2 · state management" Title="To-do" />
+                    <ui:AppDivider />
+                    <ui:ListItem Command="{Binding OpenCommand}" CommandParameter="learn-notifications" Icon="{x:Static ui:Icons.Bell}" IconTone="Warning" ShowChevron="True" Subtitle="Tutorial 3 · events across the app" Title="Notifications" TrailingText="{Binding Inbox.UnreadCount, StringFormat='{0} unread'}" />
+                </VerticalStackLayout>
+            </ui:ListSection>
+
             <ui:InlineAlert Message="Switch light/dark in Settings and come back: every component follows the theme." Title="Tip" Tone="Primary" />
         </VerticalStackLayout>
     </ui:ScreenLayout>

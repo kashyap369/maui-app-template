@@ -15,6 +15,11 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.GalleryAtoms, typeof(Features.Gallery.GalleryAtomsPage));
         Routing.RegisterRoute(Routes.GalleryMolecules, typeof(Features.Gallery.GalleryMoleculesPage));
         Routing.RegisterRoute(Routes.GalleryOrganisms, typeof(Features.Gallery.GalleryOrganismsPage));
+
+        // Tutorials (docs/learn/tutorials) - remove with the Gallery.
+        Routing.RegisterRoute(Routes.LearnCounter, typeof(Features.Learn.CounterPage));
+        Routing.RegisterRoute(Routes.LearnTodo, typeof(Features.Learn.TodoPage));
+        Routing.RegisterRoute(Routes.LearnNotifications, typeof(Features.Learn.NotificationsPage));
     }
 
     /// <summary>

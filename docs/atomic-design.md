@@ -178,7 +178,7 @@ Every component below appears in the in-app Gallery (Components tab).
 **Text styles**: `TextDisplay`, `TextTitle1`, `TextTitle2`, `TextTitle3`, `TextBody`, `TextBodyStrong`,
 `TextSecondary`, `TextLabel`, `TextCaption`, `TextOverline`, `TextLink`, `TextError` → `Style="{StaticResource TextTitle2}"` (or `AppText`).
 
-### Molecules (22)
+### Molecules (23)
 
 | Component | Category | Key properties | Customization |
 |---|---|---|---|

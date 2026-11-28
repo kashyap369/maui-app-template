@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  TUTORIAL 1 - data flow (docs/learn/tutorials/01-counter-data-flow.md).
+  The page only ARRANGES components and BINDS them to CounterViewModel. No logic here.
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Learn.CounterPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Learn"
+    x:DataType="vm:CounterViewModel">
+
+    <ui:ScreenLayout ShowBack="True" Subtitle="Tutorial 1 · data flow" Title="Counter">
+        <VerticalStackLayout Spacing="{StaticResource Space6}">
+
+            <ui:Card>
+                <VerticalStackLayout Padding="0,16" Spacing="{StaticResource Space2}">
+                    <!-- One-way bindings: ViewModel → screen. They update whenever PropertyChanged fires. -->
+                    <Label
+                        FontSize="64"
+                        HorizontalOptions="Center"
+                        Style="{StaticResource TextDisplay}"
+                        Text="{Binding Count}" />
+                    <Label
+                        HorizontalOptions="Center"
+                        Style="{StaticResource TextSecondary}"
+                        Text="{Binding Summary}" />
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <!-- Commands: screen → ViewModel. "−" disables itself at 0 (CanExecute). -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Space3}">
+                <ui:AppButton Command="{Binding DecrementCommand}" Icon="{x:Static ui:Icons.Minus}" Text="Less" Variant="Secondary" />
+                <ui:AppButton Grid.Column="1" Command="{Binding IncrementCommand}" Icon="{x:Static ui:Icons.Plus}" Text="More" />
+            </Grid>
+            <ui:AppButton Command="{Binding ResetCommand}" Text="Reset" Variant="Ghost" />
+
+            <ui:InlineAlert
+                Message="Leave this page and come back: the count is 0 again. ViewModels are created per page (transient). Tutorial 2 shows how to keep state."
+                Title="Try it"
+                Tone="Info" />
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>

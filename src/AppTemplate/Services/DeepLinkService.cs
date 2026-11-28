@@ -35,6 +35,14 @@ public sealed class DeepLinkService(AppSettings settings, SessionStore session, 
                 "molecules" => $"//{Routes.Main}/{Routes.Gallery}/{Routes.GalleryMolecules}",
                 "organisms" => $"//{Routes.Main}/{Routes.Gallery}/{Routes.GalleryOrganisms}",
                 _ => null,
+            })
+            // Tutorials (docs/learn/tutorials) - remove with the Gallery.
+            .Map("learn/{name}", p => p["name"].ToLowerInvariant() switch
+            {
+                "counter" => $"//{Routes.Main}/{Routes.Gallery}/{Routes.LearnCounter}",
+                "todo" => $"//{Routes.Main}/{Routes.Gallery}/{Routes.LearnTodo}",
+                "notifications" => $"//{Routes.Main}/{Routes.Gallery}/{Routes.LearnNotifications}",
+                _ => null,
             });
             // Your feature, e.g. apptemplate://orders/42 (OrderDetailsPage registered in AppShell.xaml.cs):
             // .Map("orders/{id}", p => int.TryParse(p["id"], out var id) && id > 0

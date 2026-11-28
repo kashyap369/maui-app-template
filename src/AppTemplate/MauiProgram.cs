@@ -192,6 +192,10 @@ public static class MauiProgram
         // Facades hold feature state, so they are singletons.
         services.AddSingleton<AuthFacade>();
         services.AddSingleton<HomeFacade>();
+
+        // Tutorials (docs/learn/tutorials): feature state as singletons, like any facade.
+        services.AddSingleton<Core.Features.Learn.TodoFacade>();
+        services.AddSingleton<Core.Features.Learn.NotificationCenter>();
         return services;
     }
 
@@ -207,6 +211,11 @@ public static class MauiProgram
         services.AddTransient<GalleryTokensPage>().AddTransient<GalleryAtomsPage>()
                 .AddTransient<GalleryMoleculesPage>().AddTransient<GalleryOrganismsPage>();
         services.AddTransient<SettingsPage>().AddTransient<SettingsViewModel>();
+
+        // Tutorials (docs/learn/tutorials) - remove with the Gallery.
+        services.AddTransient<Features.Learn.CounterPage>().AddTransient<Features.Learn.CounterViewModel>();
+        services.AddTransient<Features.Learn.TodoPage>().AddTransient<Features.Learn.TodoViewModel>();
+        services.AddTransient<Features.Learn.NotificationsPage>().AddTransient<Features.Learn.NotificationsViewModel>();
         return services;
     }
 }

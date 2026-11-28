@@ -12,11 +12,15 @@ namespace AppTemplate.Features.Gallery;
 /// Each property exists only to demonstrate a component's states.
 /// RULE: when you build a new component, add it to the matching Gallery*Page.xaml.
 /// </summary>
-public sealed partial class GalleryViewModel(IToastService toast, IDialogService dialogs, INavigationService navigation) : ViewModelBase
+public sealed partial class GalleryViewModel(IToastService toast, IDialogService dialogs, INavigationService navigation,
+    Core.Features.Learn.NotificationCenter inbox) : ViewModelBase
 {
     // ── Navigation (hub) ────────────────────────────────────────────────
     [RelayCommand]
     private Task OpenAsync(string route) => navigation.GoToAsync(route);
+
+    /// <summary>Tutorial 3: the hub shows the same unread count as the Notifications page (shared singleton state).</summary>
+    public Core.Features.Learn.NotificationCenter Inbox { get; } = inbox;
 
     // ── Static demo data ────────────────────────────────────────────────
     public IReadOnlyList<string> StateOptions { get; } = ["Loading", "Content", "Empty", "Error"];

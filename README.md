@@ -9,6 +9,17 @@ this template already knows how to talk to one (and fakes it until yours exists)
 
 Do the repetitive work once, then for every new app: **clone → rename → rebrand → build features.**
 
+> **New to app development?** If you know C# / .NET (for example ASP.NET Core APIs) but have never built a mobile or
+> desktop app, start with **[docs/learn/00-start-here.md](docs/learn/00-start-here.md)**: XAML explained for web and
+> backend developers, MVVM and data binding, how one project becomes four native apps, the principles behind the
+> code (CDD, design tokens, SOLID, reuse), and three small runnable tutorials.
+
+<p>
+<img src="docs/images/learn/todo-items.png" width="180" alt="To-do tutorial" />
+<img src="docs/images/learn/notifications.png" width="180" alt="Notifications tutorial" />
+<img src="docs/images/learn/counter-3.png" width="180" alt="Counter tutorial" />
+</p>
+
 ```
 Atoms ──► Molecules ──► Organisms ──► Layouts ──► Pages
 AppButton  FormField     LoginForm     ScreenLayout  LoginPage
@@ -61,6 +72,15 @@ tests/                    unit tests for Core
 ```
 
 ## Documentation
+
+**Learning track** (read in order): [Start here](docs/learn/00-start-here.md) ·
+[01 XAML for web & backend developers](docs/learn/01-xaml-for-web-developers.md) ·
+[02 MVVM & data binding](docs/learn/02-mvvm-and-binding.md) ·
+[03 How the app runs on four platforms](docs/learn/03-how-the-app-runs.md) ·
+[04 Principles: CDD, tokens, SOLID, reuse](docs/learn/04-principles.md) ·
+[Tutorials](docs/learn/tutorials/README.md) · [Glossary](docs/learn/glossary.md)
+
+**Reference**
 
 | | |
 |---|---|

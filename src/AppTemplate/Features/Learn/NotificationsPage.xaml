@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  TUTORIAL 3 - notifications / app-wide events (docs/learn/tutorials/03-notifications.md).
+  One singleton (NotificationCenter) → this page, the Components hub badge and App's toast all react to it.
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Learn.NotificationsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Learn"
+    x:DataType="vm:NotificationsViewModel">
+
+    <ui:ScreenLayout ShowBack="True" Subtitle="Tutorial 3 · events across the app" Title="Notifications">
+        <VerticalStackLayout Spacing="{StaticResource Space6}">
+
+            <ui:Card>
+                <VerticalStackLayout Spacing="{StaticResource Space3}">
+                    <HorizontalStackLayout Spacing="{StaticResource Space2}">
+                        <Label Style="{StaticResource TextBodyStrong}" Text="Unread" VerticalOptions="Center" />
+                        <!-- Shared state: the same number appears on the Components hub. -->
+                        <ui:CountBadge Count="{Binding Inbox.UnreadCount}" ShowZero="True" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <ui:AppButton Command="{Binding SendNowCommand}" Icon="{x:Static ui:Icons.Bell}" Text="Send a notification" />
+                    <ui:AppButton Command="{Binding SendLaterCommand}" Icon="{x:Static ui:Icons.BellRing}" Text="Send in 5 seconds" Variant="Secondary" />
+                    <ui:AppButton Command="{Binding SimulatePushTapCommand}" Icon="{x:Static ui:Icons.Link}" Text="Simulate a push tap" Variant="Outline" />
+                    <Label Style="{StaticResource TextCaption}" Text="Tap &quot;Send in 5 seconds&quot; and go to another tab: the toast still appears. &quot;Simulate a push tap&quot; opens the To-do tutorial through a deep link." />
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <ui:SectionHeader ActionCommand="{Binding MarkAllReadCommand}" ActionText="Mark all read" Title="Inbox" />
+
+            <ui:Card Padding="16,4">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rows}">
+                    <BindableLayout.EmptyView>
+                        <ui:EmptyState Icon="{x:Static ui:Icons.Bell}" Message="Send one with the button above." Title="No notifications" />
+                    </BindableLayout.EmptyView>
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:InboxRow">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space2}">
+                                <ui:ListItem Icon="{x:Static ui:Icons.Bell}" Subtitle="{Binding Body}" Title="{Binding Title}" TrailingText="{Binding When}" />
+                                <ui:CountBadge Grid.Column="1" IsDot="True" IsVisible="{Binding IsUnread}" VerticalOptions="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <ui:InlineAlert
+                Message="A real push provider (Firebase) calls the same NotificationCenter.Add when a message arrives, and a tapped notification's link goes through DeepLinkService. See docs/architecture.md §6c."
+                Title="How push fits in"
+                Tone="Info" />
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>

@@ -19,7 +19,8 @@ The phased roadmap for the template itself. Apps built from the template keep th
 | 2 | Verify on every platform | 🟡 Windows + Android done 2026-11-28 · iOS / Mac need a Mac |
 | 3 | Repository, CI and versioning | ✅ Done 2026-11-29 (v0.3.0, CI green on `main`) |
 | 4 | App infrastructure services | ✅ Done 2026-11-29 |
-| 5 | Remaining components | ⏭️ **Next** |
+| 9 | Learning docs + public release | 🟡 Learning track + tutorials done 2026-11-29 · public-release basics open |
+| 5 | Remaining components | Planned (after Phase 9) |
 | 6 | Developer experience (scaffolding) | Planned |
 | 7 | Quality: tests, accessibility, performance baseline | Planned |
 | 8 | Reference app + visual docs | Planned |
@@ -156,6 +157,24 @@ tests for its logic, and a docs entry.
 what every component looks like.
 
 ---
+
+## Phase 9 — Learning docs + public release
+
+**Goal:** a C#/.NET developer who has never built a mobile or desktop app can learn from this repository alone, and
+the repository is ready to be public. (Added 2026-11-29 at the owner's request; ordered before Phase 5.)
+
+- [x] Learning track `docs/learn/`: start here, XAML for web & backend developers, MVVM & binding, how the app runs
+      on four platforms, principles (CDD, tokens, SOLID, reuse, shared logic), glossary.
+- [x] Runnable tutorials with screenshots: Counter (data flow), To-do (state management), Notifications (app-wide
+      events, push → deep link) in `Features/Learn` + `Core/Features/Learn`, tested, linked from the Components tab.
+- [x] README "New to app development?" entry point; CLAUDE.md points at `docs/learn`.
+- [ ] `LICENSE` (owner to choose, e.g. MIT), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue/PR templates.
+- [ ] Separate internal working notes (`memory.md` session log, `plan.md`) from public docs (e.g. `docs/internal/`).
+- [ ] Screenshots of the main screens and the Gallery in the README (light + dark, phone + desktop) — overlaps Phase 8.
+- [ ] Make the GitHub repository public; release the version that includes the learning track.
+
+**Done when:** a newcomer can go README → start here → tutorials → guide.md without outside help; the repo has a
+license and contribution guide and is public.
 
 ## Ideas parking lot (not scheduled)
 

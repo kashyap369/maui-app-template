@@ -6,6 +6,14 @@ Each version is a git tag `vX.Y.Z` and matches `TemplateInfo.TemplateVersion`. H
 
 ## [Unreleased]
 
+### Added (docs & learning)
+- Learning track `docs/learn/` for C#/.NET developers new to app development: start here, XAML for web & backend
+  developers, MVVM & data binding, how the app runs on four platforms, principles (CDD, design tokens, SOLID, reuse),
+  glossary.
+- Runnable tutorials with screenshots (Components tab → Learn by example, or `apptemplate://learn/...`):
+  Counter (data flow), To-do (state management, `TodoFacade`), Notifications (`NotificationCenter`, app-wide toast,
+  push → deep link).
+
 ### Added
 - Refresh tokens: `ITokenRefresher` / `TokenRefresher` (single-flight), `AuthHeaderHandler` refreshes once on 401 and
   retries; rejected refresh expires the session, unavailable refresh (offline/5xx) keeps it. `RefreshRequest` / `AuthTokens` DTOs.

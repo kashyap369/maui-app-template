@@ -23,6 +23,7 @@ Before writing code, read the docs that apply. They carry the context so it neve
 | [docs/performance.md](docs/performance.md) | Rules that keep the app fast. |
 | [docs/guide.md](docs/guide.md) | Step-by-step: building a real app/feature with this template. |
 | [docs/platforms.md](docs/platforms.md) | Running, debugging and publishing per platform. |
+| [docs/learn/](docs/learn/00-start-here.md) | The learning track for newcomers (XAML, MVVM, platforms, principles, tutorials). Keep it in sync when a pattern it teaches changes; the tutorial apps live in `Features/Learn` + `Core/Features/Learn`. |
 
 ## End of every session (IMPORTANT)
 

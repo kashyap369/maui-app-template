@@ -19,7 +19,7 @@ the gotchas already paid for, and an append-only session log.
 | UI kit | 26 atoms, 23 molecules, 9 organisms, 2 layouts, styled native controls; all follow the customization contract (Tone / Size / CornerRadius / …Color) |
 | Gallery | Hub + Tokens / Atoms / Molecules / Organisms pages (`gallery-*` routes) |
 | Demo features | Startup, Login, Home (dashboard), Gallery, Settings — all on mock repositories |
-| Docs | overview, goal, techstack, architecture, atomic-design, design-system, state-management, performance, guide, platforms, rules, plan, memory |
+| Docs | Reference: overview, goal, techstack, architecture, atomic-design, design-system, state-management, performance, guide, platforms, rules, plan, memory. **Learning track** `docs/learn/` (start here, 01–04, glossary, 3 tutorials with screenshots in `docs/images/learn`) |
 | Scripts | `new-app.ps1` (verified: renamed copy builds + tests pass), `update-icons.ps1` |
 | Repository | Private GitHub repo [kashyap369/maui-app-template](https://github.com/kashyap369/maui-app-template), marked as a **template repository**; branch `main` |
 | Version | **v0.3.0** (tag + GitHub release; `TemplateInfo.TemplateVersion`); history in `CHANGELOG.md` |
@@ -30,7 +30,7 @@ the gotchas already paid for, and an append-only session log.
 
 The roadmap lives in **[plan.md](plan.md)**. Phases 0, 1, 3 done; Phase 2 done for Windows + Android (iOS/Mac
 parked: no Mac). **Phase 4 is in progress in chunks**; chunk 1 (refresh tokens, connectivity, logging/crash reporting)
-chunk 2 (localization, analytics), chunk 3 (SQLite cache, device services) and chunk 4 (deep links, push design) are done: **Phase 4 is complete. Next: Phase 5 (remaining components).**
+chunk 2 (localization, analytics), chunk 3 (SQLite cache, device services) and chunk 4 (deep links, push design) are done: **Phase 4 is complete.** Owner then asked for newcomer docs: **Phase 9** (learning docs + public release) inserted before Phase 5; learning track + tutorials done, public-release basics (license, contributing, separating internal notes, going public) open.
 
 ### Known issues (logged, not fixed)
 
@@ -71,6 +71,7 @@ chunk 2 (localization, analytics), chunk 3 (SQLite cache, device services) and c
 | D18 | 2026-11-22 | Gallery split into hub + one page per level | One long page with ~350 elements is slow to open | Single gallery page |
 | D19 | 2026-11-29 | GitHub private repo + template flag; SemVer tags `vX.Y.Z` = `TemplateInfo.TemplateVersion`; CI required on Windows + Android only | `main` always green; apps can diff template versions; no Mac yet | `dotnet new` template package (Phase 6), required macOS job |
 | D20 | 2026-11-29 | Refresh failure split into **Rejected** (expire session) vs **Unavailable** (keep session) | Going through a tunnel must not sign the user out | Expire on any refresh failure |
+| D27 | 2026-11-29 | Tutorials are real, runnable code inside the template (Features/Learn), removable with the Gallery | Readers run, read and change them; tests and screenshots stay true | Code snippets only in Markdown; a separate samples repo |
 | D25 | 2026-11-29 | Sample second language = **Hindi**; Arabic removed (RTL code kept) | Owner's audience is Indian; RTL support stays generic and tested on screen | Shipping Arabic as the sample |
 | D26 | 2026-11-29 | Push = interface + no-op + documented FCM flow; no provider package in the template | Provider choice, Firebase project and certificates are per app; a fake provider would mislead | Shipping Plugin.Firebase pre-wired |
 | D24 | 2026-11-29 | Cache on `Microsoft.Data.Sqlite` as a key/JSON store in Core | Microsoft-maintained, no reflection mapping (trim/AOT-safe), testable with a real DB in Core tests | `sqlite-net-pcl` (plan's suggestion; reflection ORM), JSON files |
@@ -106,6 +107,7 @@ chunk 2 (localization, analytics), chunk 3 (SQLite cache, device services) and c
 | G21 | A test that switches language could change other tests' strings | `Strings.Culture` is static | Leave it null; resources follow `CurrentUICulture`, which is per async flow. `Languages.Apply` sets the thread/default cultures only. |
 | G22 | Arabic garbled / `§` became `Â§` after a scripted edit | PowerShell 5.1: BOM-less UTF-8 scripts read as ANSI; `Get-Content`/`Set-Content` default to ANSI | Edit with `[IO.File]::ReadAllText/WriteAllText` + `UTF8Encoding($false)`; save `.ps1` with non-ASCII text with a BOM. |
 | G23 | A multi-line PowerShell `.Replace()` did nothing | File has CRLF endings | Use the Edit tool for multi-line changes; check line endings first. |
+| G26 | A data-bound checkbox in a list kept toggling itself back | `AppCheckBox` runs `Command` with the checked value whenever `IsChecked` changes, including from a binding | Don't bind `AppCheckBox.Command` in list rows; use an `IconButton` + display model (tutorial 2). Fix the component in Phase 5. |
 | G25 | A cache test took 60 s | Deleting a row while the same store's SELECT reader was still open (shared cache) waits for the busy timeout | Close readers before writing; no shared-cache mode; `DefaultTimeout = 5`. |
 | G24 | Windows screenshots of the Arabic UI were mirrored (title bar text backwards) | `PrintWindow` on an RTL window draws into a mirrored DC | Flip the bitmap horizontally (`winshot -Flip`); the real screen is fine. |
 | G10 | PowerShell `cd` to the 8.3 temp path (`WIN11~1`) failed, and a command ran in the repo instead | Short path not resolvable by `Set-Location` | Resolve with `(Get-Item path).FullName` and `Set-Location -LiteralPath`. |
@@ -124,6 +126,32 @@ chunk 2 (localization, analytics), chunk 3 (SQLite cache, device services) and c
 ## Session log
 
 Newest first. Each entry: what changed, why, decisions, gotchas, what is unverified.
+
+### 2026-11-29 — Phase 9 (part 1): learning track + tutorials
+
+- **Why:** the owner will make the template public for C#/.NET developers who know backend but not app development;
+  the reference docs assumed MAUI knowledge and never named SOLID/reuse.
+- **Docs:** `docs/learn/00-start-here.md` (who, reading order, first hour), `01-xaml-for-web-developers.md` (HTML/CSS
+  ↔ XAML/styles table, XAML = object construction, page anatomy, layout, styles/resources, traps),
+  `02-mvvm-and-binding.md` (BindingContext, INotifyPropertyChanged + toolkit generators, end-to-end sign-in trace,
+  modes, commands, lists, state table, lifecycle, threads), `03-how-the-app-runs.md` (TFMs, platform folders,
+  startup sequence, handlers, lifecycle, devices, localhost per platform, permissions, storage, debugging,
+  shipping), `04-principles.md` (CDD, tokens, SOLID with real classes, reuse table, other rules, anti-patterns),
+  `glossary.md`. README entry point + learning-track links; CLAUDE.md row.
+- **Tutorials (D27):** runnable mini-apps in `Features/Learn` + `Core/Features/Learn`, opened from Components →
+  "Learn by example" and by deep link `apptemplate://learn/{counter|todo|notifications}`:
+  Counter (data flow, CanExecute, derived property), To-do (`TodoFacade` singleton + `ICacheStore`, `TodoRow`
+  display model, subscribe/unsubscribe), Notifications (`NotificationCenter` singleton; page badge + hub "N unread" +
+  App-level toast via `Received`; "Simulate a push tap" → `DeepLinkService`). Both facades reset on sign-out.
+  Docs in `docs/learn/tutorials/` with 7 emulator screenshots (`docs/images/learn`, 540×1200, ≤131 KB).
+- **Gotcha (G26):** `AppCheckBox.Command` receives the checked bool (not `CommandParameter`) and fires when a binding
+  sets `IsChecked` → unusable for list rows bound to data (toggle loops). Rows use an `IconButton` + display model.
+  Logged as a component issue for Phase 5.
+- **Verified on the Android emulator:** all three tutorials work; to-do list survives a force-stop; delayed
+  notification toast shows on the Home tab; "2 unread" on the hub; push-tap simulation opens To-do. Tests 88 → 94;
+  Windows + Android builds 0 warnings.
+- **Unverified:** tutorials on Windows/iOS; tutorial 2 "sign out clears the list" (logic + reset wiring only);
+  the docs' exercises were not worked through.
 
 ### 2026-11-29 — Phase 4 chunk 4: deep links + push design (Phase 4 done); Arabic → Hindi
 

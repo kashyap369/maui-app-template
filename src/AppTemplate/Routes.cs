@@ -19,4 +19,9 @@ public static class Routes
     public const string GalleryAtoms = "gallery-atoms";
     public const string GalleryMolecules = "gallery-molecules";
     public const string GalleryOrganisms = "gallery-organisms";
+
+    // Tutorials (docs/learn/tutorials) - remove with the Gallery
+    public const string LearnCounter = "learn-counter";
+    public const string LearnTodo = "learn-todo";
+    public const string LearnNotifications = "learn-notifications";
 }

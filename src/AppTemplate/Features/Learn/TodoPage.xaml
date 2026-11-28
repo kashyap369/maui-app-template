@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  TUTORIAL 2 - state management (docs/learn/tutorials/02-todo-state.md).
+  NewTitle = page state (ViewModel). The list = feature state (TodoFacade singleton, saved to the cache),
+  mapped to display rows (TodoRow) by the ViewModel.
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Learn.TodoPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Learn"
+    x:DataType="vm:TodoViewModel">
+
+    <ui:ScreenLayout ShowBack="True" Subtitle="Tutorial 2 · state management" Title="To-do">
+        <VerticalStackLayout Spacing="{StaticResource Space6}">
+
+            <!-- Page state: two-way binding to NewTitle; "Add" enables itself when there is text (CanExecute). -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space3}">
+                <ui:FormField
+                    Error="{Binding Error}"
+                    Placeholder="What needs doing?"
+                    ReturnCommand="{Binding AddCommand}"
+                    ReturnType="Done"
+                    Text="{Binding NewTitle}" />
+                <ui:AppButton Grid.Column="1" Command="{Binding AddCommand}" Icon="{x:Static ui:Icons.Plus}" Text="Add" VerticalOptions="Start" />
+            </Grid>
+
+            <!-- Feature state: the facade's list, mapped to display rows by the ViewModel. -->
+            <ui:SectionHeader ActionCommand="{Binding ClearDoneCommand}" ActionText="Clear done" Subtitle="{Binding RemainingText}" Title="Your list" />
+
+            <ui:Card Padding="16,4">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rows}">
+                    <BindableLayout.EmptyView>
+                        <ui:EmptyState Icon="{x:Static ui:Icons.ListTodo}" Message="Add something above. It will still be here after you leave this page or restart the app." Title="Nothing to do" />
+                    </BindableLayout.EmptyView>
+                    <BindableLayout.ItemTemplate>
+                        <!-- Inside a row, bindings read the ROW (TodoRow). Commands reach back to the page's ViewModel. -->
+                        <DataTemplate x:DataType="vm:TodoRow">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Space2}">
+                                <ui:IconButton
+                                    Command="{Binding ToggleCommand, Source={RelativeSource AncestorType={x:Type vm:TodoViewModel}}, x:DataType=vm:TodoViewModel}"
+                                    CommandParameter="{Binding .}"
+                                    Description="{Binding CheckDescription}"
+                                    Icon="{Binding CheckIcon}" />
+                                <Label
+                                    Grid.Column="1"
+                                    Style="{StaticResource TextBody}"
+                                    Text="{Binding Title}"
+                                    TextDecorations="{Binding Decorations}"
+                                    VerticalOptions="Center" />
+                                <ui:IconButton
+                                    Grid.Column="2"
+                                    Command="{Binding RemoveCommand, Source={RelativeSource AncestorType={x:Type vm:TodoViewModel}}, x:DataType=vm:TodoViewModel}"
+                                    CommandParameter="{Binding .}"
+                                    Description="Remove"
+                                    Icon="{x:Static ui:Icons.Trash2}"
+                                    Size="Sm" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <ui:InlineAlert
+                Message="Add items, go back, open this page again: they are still there (singleton facade). Close and reopen the app: still there (saved to the cache). Sign out: gone (per-user data is cleared)."
+                Title="Try it"
+                Tone="Info" />
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>

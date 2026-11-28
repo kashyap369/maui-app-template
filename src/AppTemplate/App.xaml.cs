@@ -1,5 +1,6 @@
 ﻿using AppTemplate.Core.Auth;
 using AppTemplate.Core.Caching;
+using AppTemplate.Core.Features.Learn;
 using AppTemplate.Core.Features.Home;
 using AppTemplate.Core.Localization;
 using AppTemplate.Core.Push;
@@ -16,7 +17,8 @@ public partial class App : Application
 
     public App(IServiceProvider services, ThemeService theme, ILocalizationService localization, SessionStore session,
                HomeFacade home, ICacheStore cache, DeepLinkService deepLinks, IPushService push,
-               INavigationService navigation, IToastService toast)
+               INavigationService navigation, IToastService toast,
+               TodoFacade todos, NotificationCenter inbox)
     {
         InitializeComponent();
         _services = services;
@@ -31,6 +33,8 @@ public partial class App : Application
         session.Ended += (_, reason) => MainThread.BeginInvokeOnMainThread(async () =>
         {
             home.Reset();
+            todos.Reset();            // tutorial facades hold per-user data too
+            inbox.Reset();
             await cache.ClearAsync(); // the disk cache holds this user's data: the next user must never see it
             deepLinks.Reset();        // a link waiting for this user must not open for the next
             await push.UnregisterAsync(); // and stop this user's notifications (also tell your API)
@@ -38,6 +42,10 @@ public partial class App : Application
             if (reason == SessionEndReason.Expired)
                 await toast.ShowAsync(Strings.App_SessionExpired);
         });
+
+        // App-wide reaction to an app-wide event (tutorial 3): a toast for every new in-app notification,
+        // whichever page is open. Raised from any thread, so hop to the UI thread.
+        inbox.Received += (_, message) => MainThread.BeginInvokeOnMainThread(async () => await toast.ShowAsync(message.Title));
 
         // Translations are read when a page is built, so a language change rebuilds the Shell.
         localization.LanguageChanged += (_, _) => MainThread.BeginInvokeOnMainThread(ReloadShell);
