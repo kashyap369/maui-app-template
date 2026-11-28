@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  ORGANISM - LoginForm = InlineAlert + FormField(email) + PasswordField + link + AppButton.
+  Still DUMB: data in through properties, actions out through commands. No services, no API calls.
+  The page's ViewModel owns the state and the rules.
+-->
+<ContentView
+    x:Class="AppTemplate.Components.Organisms.Forms.LoginForm"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:ui="http://schemas.apptemplate.app/ui">
+    <VerticalStackLayout x:Name="Root" Spacing="16">
+        <ui:InlineAlert x:Name="FormAlert" Tone="Danger" />
+        <ui:FormField
+            x:Name="EmailField"
+            Keyboard="Email"
+            LeadingIcon="{x:Static ui:Icons.Mail}"
+            Placeholder="you@example.com"
+            ReturnType="Next"
+            Title="Email" />
+        <ui:PasswordField x:Name="PasswordInput" ReturnType="Go" Title="Password" />
+        <Label
+            x:Name="ForgotLink"
+            HorizontalOptions="End"
+            Style="{StaticResource TextLink}"
+            Text="Forgot password?">
+            <Label.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnForgotTapped" />
+            </Label.GestureRecognizers>
+        </Label>
+        <ui:AppButton x:Name="SubmitButton" Size="Lg" Text="Sign in" />
+    </VerticalStackLayout>
+</ContentView>

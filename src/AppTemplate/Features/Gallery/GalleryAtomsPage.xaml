@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- GALLERY · Atoms: every single element, its variants, sizes and per-instance customization. -->
+<common:BasePage
+    x:Class="AppTemplate.Features.Gallery.GalleryAtomsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Gallery"
+    x:DataType="vm:GalleryViewModel">
+
+    <ui:ScreenLayout ShowBack="True" Subtitle="26 single elements" Title="Atoms">
+        <VerticalStackLayout Spacing="{StaticResource Space6}">
+
+            <!-- Buttons -->
+            <ui:SectionHeader IsCompact="True" Title="AppButton · Variant · Size · custom colors" />
+            <ui:Card>
+                <VerticalStackLayout Spacing="{StaticResource Space3}">
+                    <ui:AppButton Command="{Binding SaveCommand}" Icon="{x:Static ui:Icons.Check}" IsLoading="{Binding IsSaving}" Text="Primary (tap: loading)" />
+                    <ui:AppButton Text="Secondary" Variant="Secondary" />
+                    <ui:AppButton Icon="{x:Static ui:Icons.Plus}" Text="Outline" Variant="Outline" />
+                    <ui:AppButton Text="Ghost" Variant="Ghost" />
+                    <ui:AppButton Command="{Binding ConfirmCommand}" Icon="{x:Static ui:Icons.Trash2}" Text="Danger (confirm dialog)" Variant="Danger" />
+                    <ui:AppButton IsEnabled="False" Text="Disabled" />
+                    <ui:AppButton ButtonColor="#F97316" CornerRadius="999" Icon="{x:Static ui:Icons.Flame}" Text="Custom color + pill" />
+                    <ui:AppButton BorderColor="#0EA5E9" Text="Custom outline color" TextColor="#0EA5E9" Variant="Outline" />
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <ui:SectionHeader IsCompact="True" Title="IconButton · Variant · Size · AccentColor" />
+            <ui:Card>
+                <FlexLayout JustifyContent="SpaceBetween" Wrap="Wrap">
+                    <ui:IconButton Description="Search" Icon="{x:Static ui:Icons.Search}" Size="Sm" />
+                    <ui:IconButton Description="Favorite" Icon="{x:Static ui:Icons.Heart}" Variant="Soft" />
+                    <ui:IconButton Command="{Binding ToastCommand}" Description="Add" Icon="{x:Static ui:Icons.Plus}" Size="Lg" Variant="Filled" />
+                    <ui:IconButton Description="Filter" Icon="{x:Static ui:Icons.Funnel}" Variant="Outline" />
+                    <ui:IconButton AccentColor="#E11D48" Description="Like" Icon="{x:Static ui:Icons.Heart}" Variant="Filled" />
+                    <ui:IconButton AccentColor="#16A34A" Description="Eco" Icon="{x:Static ui:Icons.Leaf}" Variant="Soft" />
+                </FlexLayout>
+            </ui:Card>
+
+            <!-- Icons & text -->
+            <ui:SectionHeader IsCompact="True" Title="AppIcon · IconTile · AppText · AppLink" />
+            <ui:Card>
+                <VerticalStackLayout Spacing="{StaticResource Space3}">
+                    <FlexLayout JustifyContent="SpaceBetween">
+                        <ui:AppIcon Glyph="{x:Static ui:Icons.House}" IconSize="24" />
+                        <ui:AppIcon Glyph="{x:Static ui:Icons.Bell}" IconSize="24" />
+                        <ui:AppIcon Glyph="{x:Static ui:Icons.Calendar}" IconSize="24" />
+                        <ui:AppIcon Glyph="{x:Static ui:Icons.Heart}" IconSize="24" TextColor="{DynamicResource Danger}" />
+                        <ui:AppIcon Glyph="{x:Static ui:Icons.Star}" IconSize="24" TextColor="{DynamicResource Warning}" />
+                        <ui:AppIcon Glyph="{x:Static ui:Icons.Rocket}" IconSize="28" TextColor="#7C3AED" />
+                    </FlexLayout>
+                    <HorizontalStackLayout Spacing="8">
+                        <ui:IconTile Icon="{x:Static ui:Icons.Wallet}" Tone="Success" />
+                        <ui:IconTile Icon="{x:Static ui:Icons.Truck}" Shape="Circle" Tone="Info" />
+                        <ui:IconTile Icon="{x:Static ui:Icons.Zap}" IsSolid="True" Tone="Warning" />
+                        <ui:IconTile AccentColor="#DB2777" Icon="{x:Static ui:Icons.Gift}" IsSolid="True" Shape="Circle" Size="Lg" />
+                    </HorizontalStackLayout>
+                    <ui:AppText Text="AppText with a Tone" Tone="Info" Variant="BodyStrong" />
+                    <ui:AppLink Command="{Binding ToastCommand}" CommandParameter="Link tapped" IsUnderlined="True" Text="AppLink (tap me)" />
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <!-- Inputs -->
+            <ui:SectionHeader IsCompact="True" Title="Text inputs · Size · CornerRadius · colors" />
+            <ui:Card>
+                <VerticalStackLayout Spacing="{StaticResource Space3}">
+                    <ui:AppEntry LeadingIcon="{x:Static ui:Icons.User}" Placeholder="AppEntry with icon" Text="{Binding Name}" />
+                    <ui:AppEntry IsInvalid="True" Placeholder="Invalid state" Size="Sm" />
+                    <ui:AppEntry BorderColor="Transparent" CornerRadius="999" FieldColor="{DynamicResource SurfaceMuted}" LeadingIcon="{x:Static ui:Icons.Search}" Placeholder="Filled pill (custom)" Size="Lg" />
+                    <ui:AppEntry AccentColor="#F97316" Placeholder="Custom focus color (tap)" />
+                    <ui:AppTextArea Placeholder="AppTextArea grows as you type" Text="{Binding Notes}" />
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <ui:SectionHeader IsCompact="True" Title="Pickers · date · time" />
+            <ui:Card>
+                <VerticalStackLayout Spacing="{StaticResource Space3}">
+                    <ui:AppPicker ItemsSource="{Binding Countries}" LeadingIcon="{x:Static ui:Icons.Globe}" Placeholder="Choose a country" SelectedItem="{Binding Country}" />
+                    <ui:AppDatePicker Date="{Binding DueDate}" />
+                    <ui:AppTimePicker Time="{Binding StartTime}" />
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <ui:SectionHeader IsCompact="True" Title="Selection · OTP · rating" />
+            <ui:Card>
+                <VerticalStackLayout Spacing="{StaticResource Space3}">
+                    <ui:AppCheckBox IsChecked="{Binding RememberMe}" Text="AppCheckBox (tap the label too)" />
+                    <ui:AppCheckBox AccentColor="#16A34A" IsChecked="True" Text="Custom accent" />
+                    <HorizontalStackLayout Spacing="8">
+                        <Switch IsToggled="True" VerticalOptions="Center" />
+                        <Label Text="Switch (styled native)" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <Slider Maximum="1" Minimum="0" Value="{Binding Progress}" />
+                    <Label Style="{StaticResource TextCaption}" Text="OtpInput: type 123456 for success, anything else shakes" />
+                    <ui:OtpInput Code="{Binding OtpCode}" CompletedCommand="{Binding VerifyOtpCommand}" IsInvalid="{Binding OtpInvalid}" />
+                    <ui:RatingStars Rating="{Binding Rating}" />
+                    <ui:RatingStars AccentColor="#E11D48" IsReadOnly="True" Rating="3" StarSize="16" />
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <!-- Badges -->
+            <ui:SectionHeader IsCompact="True" Title="AppBadge · AppChip · CountBadge · AppAvatar" />
+            <ui:Card>
+                <VerticalStackLayout Spacing="{StaticResource Space4}">
+                    <FlexLayout Wrap="Wrap">
+                        <ui:AppBadge Margin="0,0,6,6" Text="Neutral" />
+                        <ui:AppBadge Margin="0,0,6,6" Text="Primary" Tone="Primary" />
+                        <ui:AppBadge Margin="0,0,6,6" Icon="{x:Static ui:Icons.Check}" Text="Paid" Tone="Success" />
+                        <ui:AppBadge Margin="0,0,6,6" Text="Pending" Tone="Warning" />
+                        <ui:AppBadge Margin="0,0,6,6" Text="Overdue" Tone="Danger" />
+                        <ui:AppBadge Margin="0,0,6,6" IsSolid="True" Text="Solid" Tone="Info" />
+                        <ui:AppBadge Margin="0,0,6,6" AccentColor="#7C3AED" IsSolid="True" Size="Sm" Text="PRO" />
+                        <ui:AppBadge Margin="0,0,6,6" Size="Lg" Text="Large" Tone="Primary" />
+                    </FlexLayout>
+                    <!-- Not a FlexLayout with child margins: that mis-measures and clips the chips (memory.md G15). -->
+                    <HorizontalStackLayout Spacing="8">
+                        <ui:AppChip Icon="{x:Static ui:Icons.Palette}" IsSelected="{Binding ChipDesign}" Text="Design" />
+                        <ui:AppChip Icon="{x:Static ui:Icons.Code}" IsSelected="{Binding ChipCode}" Text="Code" />
+                        <ui:AppChip AccentColor="#16A34A" IsSelected="True" Size="Sm" Text="Custom" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Spacing="16">
+                        <Grid>
+                            <ui:IconButton Command="{Binding BumpUnreadCommand}" Description="Notifications" Icon="{x:Static ui:Icons.Bell}" Variant="Soft" />
+                            <ui:CountBadge Count="{Binding Unread}" HorizontalOptions="End" Margin="0,-2,-4,0" />
+                        </Grid>
+                        <Grid>
+                            <ui:AppAvatar Name="Priya Shah" Size="Lg" />
+                            <ui:CountBadge HorizontalOptions="End" IsDot="True" Size="Lg" Tone="Success" VerticalOptions="End" />
+                        </Grid>
+                        <ui:AppAvatar Name="Jamie Fox" Shape="Rounded" Size="Lg" />
+                        <ui:AppAvatar AccentColor="#0EA5E9" Name="Sky Blue" Size="Lg" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <!-- Feedback & media -->
+            <ui:SectionHeader IsCompact="True" Title="Progress · spinners · skeleton · media" />
+            <ui:Card>
+                <VerticalStackLayout Spacing="{StaticResource Space4}">
+                    <ui:AppProgressBar Progress="{Binding Progress}" />
+                    <ui:AppProgressBar BarHeight="12" Progress="{Binding Progress}" Tone="Success" />
+                    <ui:AppProgressBar AccentColor="#F97316" BarHeight="4" Progress="0.3" />
+                    <HorizontalStackLayout Spacing="20">
+                        <ui:ProgressRing Progress="{Binding Progress}" />
+                        <ui:ProgressRing LabelText="18/25" Progress="0.72" RingSize="80" Thickness="10" Tone="Success" />
+                        <ui:ProgressRing AccentColor="#DB2777" Progress="0.4" RingSize="48" ShowLabel="False" Thickness="5" />
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Spacing="16">
+                        <ui:AppSpinner Size="Sm" />
+                        <ui:AppSpinner Size="Md" />
+                        <ui:AppSpinner AccentColor="#F97316" Size="Lg" />
+                    </HorizontalStackLayout>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <ui:Skeleton HeightRequest="44" Radius="22" WidthRequest="44" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                            <ui:Skeleton HorizontalOptions="Start" WidthRequest="180" />
+                            <ui:Skeleton HeightRequest="12" HorizontalOptions="Start" WidthRequest="110" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <ui:AppDivider />
+                    <HorizontalStackLayout Spacing="12">
+                        <ui:AppImage HeightRequest="72" WidthRequest="96" />
+                        <ui:AppImage HeightRequest="72" Shape="Circle" WidthRequest="72" />
+                        <ui:AppImage CornerRadius="4" HeightRequest="72" PlaceholderIcon="{x:Static ui:Icons.Camera}" WidthRequest="72" />
+                    </HorizontalStackLayout>
+                    <ui:AppLottie File="Lottie/loading-dots.json" HeightRequest="60" />
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <!-- Surfaces -->
+            <ui:SectionHeader IsCompact="True" Title="Card · Tone · CornerRadius · IsElevated" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="12">
+                <ui:Card>
+                    <Label Text="Default" />
+                </ui:Card>
+                <ui:Card Grid.Column="1" IsElevated="True">
+                    <Label Text="Elevated" />
+                </ui:Card>
+                <ui:Card Grid.Row="1" Tone="Primary">
+                    <Label Text="Tone=Primary" />
+                </ui:Card>
+                <ui:Card Grid.Row="1" Grid.Column="1" CardColor="#FEF3C7" CornerRadius="4" HasBorder="False">
+                    <Label Text="Custom" TextColor="#92400E" />
+                </ui:Card>
+            </Grid>
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>

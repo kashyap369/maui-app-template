@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  MOLECULE - StatCard = Card + IconTile + title + value + trend badge.
+  Root element is the Card atom: molecules are built FROM atoms.
+-->
+<ui:Card
+    x:Class="AppTemplate.Components.Molecules.Cards.StatCard"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:ui="http://schemas.apptemplate.app/ui">
+    <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+        <Grid Margin="0,0,0,8" ColumnDefinitions="Auto,*,Auto">
+            <ui:IconTile x:Name="IconView" Size="Sm" />
+            <ui:AppBadge x:Name="TrendBadge" Grid.Column="2" IsVisible="False" />
+        </Grid>
+        <Label x:Name="TitleLabel" Grid.Row="1" Style="{StaticResource TextCaption}" />
+        <Label x:Name="ValueLabel" Grid.Row="2" Style="{StaticResource TextTitle2}" />
+    </Grid>
+</ui:Card>

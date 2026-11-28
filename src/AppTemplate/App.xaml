@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<Application
+    x:Class="AppTemplate.App"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:themes="clr-namespace:AppTemplate.Resources.Styles.Themes">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Styles never define color keys, so they are safe to load once. -->
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+                <!--
+                  The ACTIVE THEME (semantic color tokens). ThemeService swaps this
+                  LightTheme <-> DarkTheme at runtime; everything using {DynamicResource} follows.
+                -->
+                <themes:LightTheme />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

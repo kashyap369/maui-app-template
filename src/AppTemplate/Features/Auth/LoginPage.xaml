@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  PAGE = Layout + Organisms + bindings. No styling decisions, no logic.
+  x:DataType turns on compiled bindings: typos fail the build and bindings run without reflection.
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Auth.LoginPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Auth"
+    x:DataType="vm:LoginViewModel">
+
+    <ui:AuthLayout Subtitle="Sign in to continue" Title="Welcome back">
+        <ui:LoginForm
+            Email="{Binding Email}"
+            EmailError="{Binding EmailError}"
+            ForgotPasswordCommand="{Binding ForgotPasswordCommand}"
+            FormError="{Binding FormError}"
+            IsBusy="{Binding IsBusy}"
+            Password="{Binding Password}"
+            PasswordError="{Binding PasswordError}"
+            SubmitCommand="{Binding LoginCommand}" />
+
+        <ui:AuthLayout.Footer>
+            <ui:InlineAlert
+                Message="Mock API is on: any valid email signs in. Use the password 'wrong' to see the error state."
+                Title="Demo mode"
+                Tone="Info" />
+        </ui:AuthLayout.Footer>
+    </ui:AuthLayout>
+</common:BasePage>

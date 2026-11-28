@@ -1,0 +1,173 @@
+# Memory
+
+The project's long-term memory: where things stand, the decisions already made (so they are not re-litigated),
+the gotchas already paid for, and an append-only session log.
+
+**AI assistants: read this file first, every session. Add a Session log entry at the end of every session.**
+
+---
+
+## Current status
+
+| Area | State |
+|---|---|
+| Solution | `AppTemplate.slnx`: `src/AppTemplate` (MAUI), `src/AppTemplate.Core` (net10.0), `tests/AppTemplate.Core.Tests` |
+| Builds | Windows ✅ 0 warnings · Android ✅ 0 warnings · iOS / Mac Catalyst ⚠️ not built yet (needs a Mac) |
+| Tests | 34 / 34 passing (validation, API client error mapping, auth/session, home facade caching) |
+| Runtime check | **Visually verified (Phase 2, 2026-11-28)** on Windows and Android, light + dark: login (validation, error, keyboard), Home, every Gallery page, bottom sheet, OTP, carousel, Settings, sign-out. iOS / Mac Catalyst not run (needs a Mac). |
+| Verified on | **Windows 11 Pro 10.0.26200** (unpackaged Debug, 1440×753 window) · **Android 15 / API 35** emulator `pixel_7_-_api_35` (1080×2400, Gboard) · iOS — not yet · Mac Catalyst — not yet |
+| UI kit | 26 atoms, 22 molecules, 9 organisms, 2 layouts, styled native controls; all follow the customization contract (Tone / Size / CornerRadius / …Color) |
+| Gallery | Hub + Tokens / Atoms / Molecules / Organisms pages (`gallery-*` routes) |
+| Demo features | Startup, Login, Home (dashboard), Gallery, Settings — all on mock repositories |
+| Docs | overview, goal, techstack, architecture, atomic-design, design-system, state-management, performance, guide, platforms, rules, plan, memory |
+| Scripts | `new-app.ps1` (verified: renamed copy builds + tests pass), `update-icons.ps1` |
+| Repository | Not under git yet; will be pushed to GitHub (plan.md Phase 3) |
+
+### What's next
+
+The roadmap lives in **[plan.md](plan.md)**. Phase 2 is done for Windows + Android; **iOS simulator + Mac Catalyst
+still need a Mac** (checklist in plan.md Phase 2). **Decision 2026-11-29:** no Mac available, so the iOS/Mac part is
+parked and the **next session starts Phase 3** (git + GitHub + CI). Add a `macos-latest` CI job there so iOS/Catalyst
+at least compile on every push. Visual iOS check later via a borrowed/rented Mac or VS Hot Restart to an iPhone.
+
+### Known issues (logged, not fixed)
+
+| Platform | Issue | Where it gets fixed |
+|---|---|---|
+| Windows | Window title text stays OS-themed: dim on the dark title bar when the app is Dark and the OS is Light. Setting the WinUI root `RequestedTheme` did not help (tried, reverted). | Later polish |
+| Windows | Content stretches across the full desktop width (no max content width on `ScreenLayout`). | Phase 5 `TabletSplitLayout` / a max-width decision |
+| Windows | `AppTimePicker` shows the native WinUI hour / minute / AM segments (works, but looks unlike the other fields). | Later polish |
+| Android | `DisplayAlert` confirm dialogs use the stock square gray AlertDialog, not the kit look. | Phase 5 `ConfirmSheet` |
+| Android | BottomSheet scrim does not dim the status-bar / gesture-bar strips (edge-to-edge insets). | Later polish |
+
+---
+
+## Decisions (ADR-lite)
+
+| # | Date | Decision | Why | Alternatives rejected |
+|---|---|---|---|---|
+| D1 | 2026-11-22 | Native XAML + MVVM (CommunityToolkit.Mvvm) | Native performance/feel; best-documented MAUI path | Blazor Hybrid (WebView), C# Markup |
+| D2 | 2026-11-22 | Lucide icon **font** + generated `Icons` class, pinned `lucide-static@1.68.0` | Same set as the web reference project (taskflow-ui); one asset; tintable | Material Symbols, Fluent, per-icon SVG |
+| D3 | 2026-11-22 | MAUI animations + Lottie (`SkiaSharp.Extended.UI.Maui`) | Built-ins cover UI motion; Lottie for illustrations | Built-ins only |
+| D4 | 2026-11-22 | Two projects: Core (net10.0, no MAUI) + App | Logic testable with plain `dotnet test` | Single project |
+| D5 | 2026-11-22 | Facade (feature state) + Repository (endpoint) pattern | Mirrors ASP.NET application service + repository; mirrors taskflow-ui's facade/repository | Redux-like store, Mediator |
+| D6 | 2026-11-22 | Components push values in `propertyChanged`; no bindings inside components | Faster, no compiled-binding warnings, consumer's BindingContext untouched | Internal `RelativeSource` bindings, ControlTemplates with TemplateBinding |
+| D7 | 2026-11-22 | One `xmlns:ui` for the whole kit via `XmlnsDefinition` | Pages don't care which folder a component lives in | One xmlns per category |
+| D8 | 2026-11-22 | 3-level tokens; semantic colors swapped at runtime by replacing the theme ResourceDictionary | Supports more than light/dark (brand / high-contrast themes) | `AppThemeBinding` everywhere |
+| D9 | 2026-11-22 | `ScreenState` enum + `StateView` organism for every data screen | Impossible to show loading and error at once; 4 states for free | Separate booleans |
+| D10 | 2026-11-22 | Custom header (`AppHeader` via `ScreenLayout`), native nav bar hidden | Identical across platforms | Native NavigationPage bar |
+| D11 | 2026-11-22 | Fonts registered by alias (`FontRegular`, `FontSemibold`, `Lucide`) | Swap typeface in one place | Referencing file names in styles |
+| D12 | 2026-11-22 | Pinned `Microsoft.Maui.Controls` 10.0.130 + `CommunityToolkit.Maui` 16.0.0; `global.json` pins SDK 10.0.x | Toolkit 17 targets .NET 11; toolkit 16 needs MAUI ≥ 10.0.90 | Using the workload default MAUI version |
+| D13 | 2026-11-22 | `ApiClient` returns `ApiResult<T>` and parses ProblemDetails | Predictable error handling, field errors map to forms | Throwing exceptions |
+| D14 | 2026-11-22 | Gallery page as the "Storybook" | MAUI has no Storybook; an in-app page shows real rendering per platform | External tooling |
+| D15 | 2026-11-22 | **Customization contract**: shared `Tone`, `ControlSize` (`Size`), `TileShape`, `CornerRadius`, `…Color` overrides; unset = token, applied via `SetColor` (Components/Foundation.cs) | Every component customizable the same way; overrides never break theming | Per-component enums (`BadgeVariant`, `ButtonSize`, `AlertVariant` were removed) |
+| D16 | 2026-11-22 | `AppButton.ButtonColor` builds a code Style (BasedOn the variant) with derived pressed/hover/disabled shades | VisualState setters beat local values (G11) | Setting BackgroundColor locally |
+| D17 | 2026-11-22 | Shared bases: `FramedInputBase` (picker/date/time frames) and `FieldBase` (label + control + error/hint) | New inputs/fields get identical behavior for free | Copy-pasting frame/field code |
+| D18 | 2026-11-22 | Gallery split into hub + one page per level | One long page with ~350 elements is slow to open | Single gallery page |
+
+---
+
+## Gotchas (already paid for — don't pay again)
+
+| # | Symptom | Cause | Fix / rule |
+|---|---|---|---|
+| G1 | `CS0104 'ViewState' is ambiguous` | MAUI already has `Microsoft.Maui.Controls.ViewState` | Our enum is named **`ScreenState`**. Avoid type names that MAUI already uses (`ViewState`, `Frame`, `Shadow`, `Image`, `Border`…). |
+| G2 | `Icons.Icons.FontFamily` / namespace-vs-class clash | Class `Icons` inside a namespace `...Atoms.Icons` | Folder/namespace is **`Atoms/Iconography`**; never name a folder like a class inside it. |
+| G3 | Windows build: `MSB3030 could not copy …HybridWebView.js / WebView2Loader.dll` | `SkiaSharp.Extended.UI.Maui` 3.0.0 pulls `Microsoft.Maui.Controls.Compatibility` 9.0.82 | Pin `Microsoft.Maui.Controls.Compatibility` to the same version as `Microsoft.Maui.Controls`. |
+| G4 | `NU1605 package downgrade Microsoft.Maui.Controls` when adding CommunityToolkit.Maui | Toolkit requires a newer MAUI than the workload's `$(MauiVersion)` | Reference `Microsoft.Maui.Controls` with an explicit version ≥ the toolkit's requirement. |
+| G5 | Windows crash at launch: `InvalidOperationException: Pending Navigations still processing` | Startup page navigated from `OnAppearing` while Shell was still creating it | `NavigationService.GoToRootAsync` dispatches via `Shell.Dispatcher.DispatchAsync`. Don't call `Shell.GoToAsync` directly from early lifecycle events. |
+| G6 | Windows: crash produced no log | WinUI UI-thread exceptions don't hit `AppDomain.UnhandledException` | `Platforms/Windows/App.xaml.cs` hooks `UnhandledException` → `CrashLogger`. Log path: `{AppDataDirectory}/logs/crash.log`. |
+| G7 | Screenshots of the Windows app taken from the agent's shell are fully white (even the stock MAUI template) | Screen copy can't see WinUI/DirectComposition content | **Solved 2026-11-28:** capture the window with Win32 `PrintWindow(hwnd, hdc, 2)` (`PW_RENDERFULLCONTENT`), drive it with UI Automation. Android: `adb shell screencap` + `adb pull` (not `exec-out >` in PowerShell 5.1, which corrupts binary). |
+| G8 | Screen reader / UI Automation saw an input as plain text; button name stuck at "Sign in, loading" | `SemanticProperties.Description` set on a container hides the native control; clearing a description on Windows doesn't reset the native name | Put descriptions on the **native** control (`AppEntry.Description` → inner Entry); always *set* a description, never clear it (`AppButton.ApplySemantics`). |
+| G9 | Implicit `Entry` style didn't apply to `BorderlessEntry` | Implicit styles match the exact type only | Use `ApplyToDerivedTypes="True"` on implicit styles that subclasses must inherit. |
+| G11 | A locally set button color would be replaced by the theme color while pressed/disabled (avoided by design) | In MAUI, **VisualState setters have higher priority than local values** | Put state colors in a Style (see `AppButton.CustomStyle`); local values only for properties no visual state touches. |
+| G12 | Field named `Frame` in a component hid `VisualElement.Frame` | MAUI already uses `Frame` (and `Shadow`, `Image`…) | Name it `FieldFrame` etc. Same family as G1. |
+| G13 | Setting a `Color` on a `Brush` property (Border.Stroke) | Type mismatch risk | `SetColor` wraps colors in `SolidColorBrush` for Brush properties. |
+| G14 | Android 15: the keyboard covered the login button and the page could not scroll to it | .NET 10 draws edge-to-edge; layouts get no keyboard inset unless the window **resizes** AND the layout opts in | `AuthLayout` sets `SafeAreaEdges = All` and switches `WindowSoftInputModeAdjust` to **Resize** only while loaded (Pan elsewhere). Both are required (tested each alone). App-wide Resize lifts the Shell tab bar above the keyboard on tab pages. |
+| G15 | Chips clipped (top on Android inside a ScrollView, bottom on Windows); FlexLayout one gap too tall | `FlexLayout` mis-measures children that have a `Margin` | Never put `Margin` on FlexLayout children: wrap each in a `ContentView` with `Padding` (ChipGroup) or use a StackLayout when it fits. |
+| G16 | `CornerRadius="999"` "pill" button drawn as an ellipse on Windows | WinUI does not clamp a radius larger than half the height | `AppButton` clamps to `Height / 2` on SizeChanged. |
+| G17 | Windows showed a second back arrow in the title bar next to `AppHeader`'s | Shell still renders its back button in the WinUI title bar with the nav bar hidden | `BasePage` sets `BackButtonBehavior.IsVisible = false` **on Windows only** (on iOS it would disable swipe-back). |
+| G18 | Windows pickers: Title rendered as a header above the box (taller field), extra native chevron / calendar glyph | MAUI maps `Picker.Title` to `ComboBox.Header`; WinUI templates draw their own glyphs | `BorderlessHandlers` (Windows): Title → `PlaceholderText`, collapse `HeaderContentPresenter` / `CalendarGlyph`, transparent glyph brushes. |
+| G19 | Android status-bar icons white on the light theme (invisible) | Edge-to-edge: the app must set the bar icon appearance itself | `SystemBars.Apply` (called by `ThemeService` + on window Created) sets `AppearanceLightStatusBars/NavigationBars`. |
+| G20 | On the emulator the keyboard collapsed to a thin black strip / "Try out your stylus" sheet | Gboard switches to stylus/hardware mode after `adb shell input text` | Emulator artifact, not the app: `adb shell settings put secure stylus_handwriting_enabled 0` and force-stop Gboard. Check `dumpsys input_method` `inputType` instead of trusting the picture. |
+| G10 | PowerShell `cd` to the 8.3 temp path (`WIN11~1`) failed, and a command ran in the repo instead | Short path not resolvable by `Set-Location` | Resolve with `(Get-Item path).FullName` and `Set-Location -LiteralPath`. |
+
+---
+
+## Reference
+
+- Folder structure and CDD conventions were adapted from the web project **taskflow-ui** (Angular; atoms/molecules/
+  organisms under `shared/ui`, layouts, features with facade + repository, `docs/SESSIONS.md` log).
+  Differences: MAUI has no Storybook → Gallery page; no 5-file rule → `.xaml` + `.xaml.cs` (or one `.cs`);
+  validation engine → simple `Validate` rules.
+
+---
+
+## Session log
+
+Newest first. Each entry: what changed, why, decisions, gotchas, what is unverified.
+
+### 2026-11-28 — Phase 2: platform verification (Windows + Android)
+
+- **What:** First real visual pass. Android: API 35 emulator, screenshots via adb, driven with `adb input` +
+  `uiautomator dump`. Windows: `PrintWindow` capture + UI Automation (G7 solved). Every Gallery page, login,
+  Home, Settings, bottom sheet, OTP, carousel, sign-out, in light and dark.
+- **Fixed (Android):** status-bar icons invisible on light theme → `Services/SystemBars.cs` (G19); keyboard hid the
+  login button → `AuthLayout` SafeAreaEdges + scoped Resize (G14); BottomSheet sat under the tab bar → it hides the
+  Shell tab bar while open (`GetParentPage` added to `Foundation.cs`); ChipGroup clipped → padded wrappers, no
+  FlexLayout margins (G15); OTP keypad had "-"/"." and no autofill → `OneTimeCodeEntry` (plain digits,
+  `smsOTPCode`; iOS `OneTimeCode` + NumberPad — **iOS part unverified**).
+- **Fixed (Windows):** pill button drawn as an ellipse (G16); duplicate title-bar back arrow (G17); picker header /
+  extra chevron / calendar glyph (G18).
+- **Fixed (both):** compact `AppHeader` bottom padding 4 → 12 (scrolled content touched the subtitle); Tokens page
+  swatches wider + outlined Background swatch; Atoms chip row no longer a margin FlexLayout.
+- **Tried and reverted:** Windows title text in dark (WinUI root `RequestedTheme`) — no effect; logged in Known issues.
+- **Verified:** Windows + Android builds 0 warnings; 34/34 tests; each fix re-checked on screen after the change.
+- **Unverified:** iOS simulator + Mac Catalyst (no Mac) — safe areas, OTP autofill, pickers, swipe-back; Android API
+  < 35 (keyboard handling); SMS autofill end to end; Android pill radius after the clamp (logic only).
+
+### 2026-11-22 — Docs sync + roadmap
+
+- **What:** Added [plan.md](plan.md): phases 0-1 done, 2-8 planned (platform verification, GitHub + CI, app
+  infrastructure services, remaining components, scaffolding scripts, quality, reference app). Linked it from
+  CLAUDE.md, README and this file; replaced "Next candidates" with a pointer to the plan.
+- **Fixed stale docs:** platforms.md (borderless controls list), goal.md (pointer to the missing-components list).
+- No code changes this session.
+
+### 2026-11-22 — UI kit expansion + customization contract (v0.2)
+
+- **What:** Asked for "as many atoms as needed to build any app", reusable molecules/organisms, and customizable
+  colors and sizes. Added 14 atoms (AppText, AppLink, IconTile, AppCheckBox, AppPicker, AppDatePicker, AppTimePicker,
+  OtpInput, RatingStars, CountBadge, AppSpinner, AppProgressBar, ProgressRing, AppImage), 14 molecules (SelectField,
+  DateField, TextAreaField, RadioGroup, ChipGroup, QuantityStepper, MediaCard, ActionTile, SwitchRow, SectionHeader,
+  KeyValueRow, AvatarGroup, LabeledProgress, TabStrip) and 6 organisms (RegisterForm, ListSection, FilterBar,
+  BottomSheet, ProfileHeader, OnboardingCarousel). Totals: 26 / 22 / 9.
+- **Customization:** introduced `Components/Foundation.cs` (Tone, ControlSize, TileShape, SetColor, Pick, TryExecute);
+  retrofitted every existing component (AppButton ButtonColor/TextColor/BorderColor/CornerRadius, IconButton
+  Size/AccentColor/ContentColor, AppBadge Tone/IsSolid/Size, AppChip Size/AccentColor, AppAvatar Size/Shape/colors,
+  AppEntry/AppTextArea Size/CornerRadius/FieldColor/BorderColor/AccentColor, Card Tone/CardColor/BorderColor/HasBorder/
+  CornerRadius, InlineAlert Tone/Icon/AccentColor, StatCard/ListItem icon tones, SegmentedControl colors/Size,
+  FormField/PasswordField pass-through). **Breaking:** `BadgeVariant`/`AlertVariant` → `Tone` (property `Tone`),
+  `ButtonSize` → `ControlSize`.
+- **Infra:** `Tokens.ThemeChanged` (ThemeService raises it) so drawn components (ProgressRing) redraw; borderless
+  handlers extended to Picker/DatePicker/TimePicker on all platforms.
+- **Gallery:** split into hub + 4 pages (D18).
+- **Verified:** Windows + Android builds 0 warnings / 0 errors; 34 tests pass; Windows runtime drive of every
+  Gallery page, bottom sheet, dark theme — no crash log.
+- **Unverified:** visuals (G7); platform look of the borderless picker/date/time controls on Android/iOS/Mac; OTP
+  autofill on iOS; CarouselView swipe on Windows.
+
+### 2026-11-22 — Template created (v0.1)
+
+- **What:** Built the template from scratch: solution (MAUI app + Core + tests), design tokens (palette → semantic
+  light/dark → styles), ThemeService (runtime swap + persistence), Lucide font + generator script, motion tokens +
+  animation extensions + behaviors, Lottie atom, 12 atoms / 8 molecules / 3 organisms / 2 layouts, Startup / Login /
+  Home / Gallery / Settings features on mock repositories, API client with ProblemDetails mapping, bearer handler,
+  secure token store, session lifecycle, crash logger, `new-app.ps1` rename script, full `docs/` set, CLAUDE.md.
+- **Decisions:** D1–D14 above (user chose native XAML + MVVM, Lucide, MAUI + Lottie).
+- **Gotchas found:** G1–G10 above.
+- **Verified:** Windows + Android builds 0 warnings / 0 errors; 34 tests pass; Windows app driven through UI
+  Automation end to end (validation → error → sign-in → Home data → Gallery → Settings) with no crash; `new-app.ps1`
+  produced a renamed copy that builds and passes tests.
+- **Unverified:** visual appearance (screenshots blank in this environment — G7); theme switching and Lottie playback
+  observed only indirectly; iOS / Mac Catalyst builds; Android on an emulator.

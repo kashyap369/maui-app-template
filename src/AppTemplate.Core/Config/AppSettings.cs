@@ -1,0 +1,19 @@
+namespace AppTemplate.Core.Config;
+
+/// <summary>
+/// Runtime configuration (the appsettings.json of the app). Values are chosen per build in
+/// <c>src/AppTemplate/Config/AppEnvironment.cs</c> and registered as a singleton.
+/// </summary>
+public sealed record AppSettings
+{
+    /// <summary>Base URL of your separate backend, ending with a slash, e.g. https://api.example.com/api/</summary>
+    public required string ApiBaseUrl { get; init; }
+
+    /// <summary>When true, repositories return fake data so the UI can be built before the API exists.</summary>
+    public bool UseMockApi { get; init; }
+
+    public TimeSpan RequestTimeout { get; init; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>How long cached read models (dashboard, lists) are considered fresh.</summary>
+    public TimeSpan CacheDuration { get; init; } = TimeSpan.FromMinutes(1);
+}

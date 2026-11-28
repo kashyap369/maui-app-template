@@ -1,0 +1,123 @@
+﻿using AppTemplate.Components.Atoms.Inputs;
+using AppTemplate.Config;
+using AppTemplate.Core.Api;
+using AppTemplate.Core.Auth;
+using AppTemplate.Core.Config;
+using AppTemplate.Core.Features.Auth;
+using AppTemplate.Core.Features.Home;
+using AppTemplate.Features.Auth;
+using AppTemplate.Features.Gallery;
+using AppTemplate.Features.Home;
+using AppTemplate.Features.Settings;
+using AppTemplate.Features.Startup;
+using AppTemplate.Services;
+using CommunityToolkit.Maui;
+using Microsoft.Extensions.Logging;
+using SkiaSharp.Views.Maui.Controls.Hosting;
+
+namespace AppTemplate;
+
+/// <summary>
+/// The composition root (Program.cs of the app). Everything is registered here; nothing else news up services.
+/// Lifetimes: Singleton = app-wide state/services. Transient = pages and their ViewModels.
+/// </summary>
+public static class MauiProgram
+{
+    public static MauiApp CreateMauiApp()
+    {
+        CrashLogger.Register();
+
+        var builder = MauiApp.CreateBuilder();
+        builder
+            .UseMauiApp<App>()
+            .UseMauiCommunityToolkit()
+            .UseSkiaSharp()
+            .ConfigureFonts(fonts =>
+            {
+                // Aliases are the font tokens used by Styles.xaml. To change the app font,
+                // drop new TTFs into Resources/Fonts and change ONLY these two file names.
+                fonts.AddFont("OpenSans-Regular.ttf", "FontRegular");
+                fonts.AddFont("OpenSans-Semibold.ttf", "FontSemibold");
+                fonts.AddFont("lucide.ttf", "Lucide");
+            });
+
+        BorderlessHandlers.Register();
+
+        var settings = AppEnvironment.Create();
+        builder.Services
+            .AddPlatform()
+            .AddCore(settings)
+            .AddFeatures();
+
+#if DEBUG
+        builder.Logging.AddDebug();
+#endif
+
+        return builder.Build();
+    }
+
+    /// <summary>MAUI essentials behind interfaces, so services can be tested with fakes.</summary>
+    private static IServiceCollection AddPlatform(this IServiceCollection services)
+    {
+        services.AddSingleton(Preferences.Default);
+        services.AddSingleton(SecureStorage.Default);
+        services.AddSingleton(TimeProvider.System);
+
+        services.AddSingleton<ThemeService>();
+        services.AddSingleton<INavigationService, NavigationService>();
+        services.AddSingleton<IDialogService, DialogService>();
+        services.AddSingleton<IToastService, ToastService>();
+        services.AddSingleton<ITokenStore, SecureTokenStore>();
+        return services;
+    }
+
+    /// <summary>API client, session and feature facades/repositories from AppTemplate.Core.</summary>
+    private static IServiceCollection AddCore(this IServiceCollection services, AppSettings settings)
+    {
+        services.AddSingleton(settings);
+        services.AddSingleton<SessionStore>();
+
+        // One long-lived HttpClient (recommended on mobile) with the auth middleware in its pipeline.
+        services.AddTransient<AuthHeaderHandler>();
+        services.AddHttpClient(nameof(ApiClient), client =>
+            {
+                client.BaseAddress = new Uri(settings.ApiBaseUrl);
+                client.Timeout = settings.RequestTimeout;
+            })
+            .AddHttpMessageHandler<AuthHeaderHandler>();
+        services.AddSingleton<IApiClient>(sp =>
+            new ApiClient(sp.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(ApiClient))));
+
+        // Repositories: real or fake, chosen in ONE place.
+        if (settings.UseMockApi)
+        {
+            services.AddSingleton<IAuthRepository, FakeAuthRepository>();
+            services.AddSingleton<IHomeRepository, FakeHomeRepository>();
+        }
+        else
+        {
+            services.AddSingleton<IAuthRepository, AuthRepository>();
+            services.AddSingleton<IHomeRepository, HomeRepository>();
+        }
+
+        // Facades hold feature state, so they are singletons.
+        services.AddSingleton<AuthFacade>();
+        services.AddSingleton<HomeFacade>();
+        return services;
+    }
+
+    /// <summary>Shell + every page and ViewModel. Add two lines here for each new page.</summary>
+    private static IServiceCollection AddFeatures(this IServiceCollection services)
+    {
+        services.AddSingleton<AppShell>();
+
+        services.AddTransient<StartupPage>().AddTransient<StartupViewModel>();
+        services.AddTransient<LoginPage>().AddTransient<LoginViewModel>();
+        services.AddTransient<HomePage>().AddTransient<HomeViewModel>();
+        services.AddTransient<GalleryPage>().AddTransient<GalleryViewModel>();
+        services.AddTransient<GalleryTokensPage>().AddTransient<GalleryAtomsPage>()
+                .AddTransient<GalleryMoleculesPage>().AddTransient<GalleryOrganismsPage>();
+        services.AddTransient<SettingsPage>().AddTransient<SettingsViewModel>();
+        return services;
+    }
+}

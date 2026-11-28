@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- GALLERY · Molecules: small combinations of atoms with one job each. -->
+<common:BasePage
+    x:Class="AppTemplate.Features.Gallery.GalleryMoleculesPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Gallery"
+    x:DataType="vm:GalleryViewModel">
+
+    <ui:ScreenLayout ShowBack="True" Subtitle="22 small combinations" Title="Molecules">
+        <VerticalStackLayout Spacing="{StaticResource Space6}">
+
+            <!-- Form fields -->
+            <ui:SectionHeader IsCompact="True" Title="Form fields" />
+            <ui:Card>
+                <VerticalStackLayout Spacing="{StaticResource Space4}">
+                    <ui:FormField Hint="As it appears on your ID" IsRequired="True" LeadingIcon="{x:Static ui:Icons.User}" Placeholder="Full name" Text="{Binding Name}" Title="FormField" />
+                    <ui:FormField Error="{Binding EmailError}" Keyboard="Email" LeadingIcon="{x:Static ui:Icons.Mail}" Text="{Binding Email}" Title="Live validation" />
+                    <ui:FormField CornerRadius="4" FieldColor="{DynamicResource SurfaceMuted}" Placeholder="Square, filled" Size="Sm" Title="Customized" />
+                    <ui:PasswordField Hint="At least 8 characters" Text="{Binding Password}" Title="PasswordField" />
+                    <ui:SelectField IsRequired="True" ItemsSource="{Binding Countries}" Placeholder="Choose a country" SelectedItem="{Binding Country}" Title="SelectField" />
+                    <ui:DateField Date="{Binding DueDate}" Hint="We'll remind you a day before" Title="DateField" />
+                    <ui:TextAreaField MaxLength="120" Placeholder="Tell us about you" Text="{Binding Bio}" Title="TextAreaField (with counter)" />
+                    <ui:SearchField Placeholder="SearchField (debounced 300ms)" SearchCommand="{Binding SearchCommand}" Text="{Binding Query}" />
+                    <Label Style="{StaticResource TextCaption}" Text="{Binding SearchResult}" />
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <!-- Selection -->
+            <ui:SectionHeader IsCompact="True" Title="Selection" />
+            <ui:Card>
+                <VerticalStackLayout Spacing="{StaticResource Space4}">
+                    <ui:RadioGroup ItemsSource="{Binding DeliveryOptions}" SelectedIndex="{Binding DeliveryIndex}" Title="RadioGroup" />
+                    <Label Style="{StaticResource TextLabel}" Text="ChipGroup · single, scrolling" />
+                    <ui:ChipGroup IsScrollable="True" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" Size="Sm" />
+                    <Label Style="{StaticResource TextLabel}" Text="ChipGroup · multiple, wrapping, custom color" />
+                    <ui:ChipGroup AccentColor="#7C3AED" ItemsSource="{Binding Interests}" SelectedItems="{Binding SelectedInterests}" SelectionMode="Multiple" />
+                    <Label Style="{StaticResource TextCaption}" Text="{Binding InterestsSummary}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Style="{StaticResource TextBodyStrong}" Text="QuantityStepper" VerticalOptions="Center" />
+                        <ui:QuantityStepper Grid.Column="1" Maximum="10" Minimum="1" Value="{Binding Quantity}" />
+                    </Grid>
+                    <ui:SegmentedControl ItemsSource="{Binding PeriodOptions}" SelectedIndex="{Binding PeriodIndex}" />
+                    <ui:SegmentedControl AccentColor="White" ItemsSource="{Binding PeriodOptions}" SelectedColor="{DynamicResource Primary}" SelectedIndex="{Binding PeriodIndex}" Size="Sm" />
+                    <ui:TabStrip ItemsSource="{Binding Tabs}" SelectedIndex="{Binding TabIndex}" />
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <!-- Lists & data -->
+            <ui:SectionHeader ActionCommand="{Binding ToastCommand}" ActionText="See all" Subtitle="SectionHeader with an action" Title="Lists &amp; data" />
+            <ui:Card Padding="16,4">
+                <VerticalStackLayout>
+                    <ui:ListItem Icon="{x:Static ui:Icons.Bell}" ShowChevron="True" Subtitle="Icon tile + chevron" Title="ListItem" />
+                    <ui:AppDivider />
+                    <ui:ListItem Icon="{x:Static ui:Icons.CreditCard}" IconTone="Success" Subtitle="IconTone=Success" Title="Payment methods" TrailingText="2" />
+                    <ui:AppDivider />
+                    <ui:ListItem AvatarName="Priya Shah" Subtitle="With avatar" Title="Priya Shah" TrailingText="2m" />
+                    <ui:AppDivider />
+                    <ui:SwitchRow Icon="{x:Static ui:Icons.Bell}" IsToggled="{Binding PushEnabled}" Subtitle="SwitchRow" Title="Push notifications" />
+                    <ui:AppDivider />
+                    <ui:SwitchRow AccentColor="#16A34A" Icon="{x:Static ui:Icons.Moon}" IconTone="Info" IsToggled="{Binding DarkMaps}" Title="Custom accent" />
+                    <ui:AppDivider />
+                    <ui:ListItem Icon="{x:Static ui:Icons.Trash2}" IconTone="Danger" TitleColor="{DynamicResource Danger}" Title="Delete account" />
+                </VerticalStackLayout>
+            </ui:Card>
+            <ui:Card>
+                <VerticalStackLayout>
+                    <ui:KeyValueRow Key="Subtotal" Value="$120.00" />
+                    <ui:KeyValueRow Key="Shipping" Value="Free" ValueTone="Success" />
+                    <ui:KeyValueRow Icon="{x:Static ui:Icons.Clock}" Key="Due" Value="Overdue" ValueTone="Danger" />
+                    <ui:AppDivider Margin="0,6" />
+                    <ui:KeyValueRow IsEmphasized="True" Key="Total" Value="$132.40" />
+                </VerticalStackLayout>
+            </ui:Card>
+            <ui:Card>
+                <VerticalStackLayout Spacing="{StaticResource Space4}">
+                    <ui:LabeledProgress Progress="{Binding Progress}" Title="LabeledProgress" />
+                    <ui:LabeledProgress Progress="0.86" Title="Storage" Tone="Warning" ValueText="8.6 of 10 GB" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Style="{StaticResource TextBodyStrong}" Text="AvatarGroup" VerticalOptions="Center" />
+                        <ui:AvatarGroup Grid.Column="1" MaxVisible="4" Names="{Binding Members}" Size="Sm" />
+                    </Grid>
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <!-- Cards -->
+            <ui:SectionHeader IsCompact="True" Title="Cards" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <ui:StatCard Icon="{x:Static ui:Icons.Wallet}" Title="Revenue" Trend="+4.2%" TrendDirection="Up" Value="$12,480" />
+                <ui:StatCard Grid.Column="1" Icon="{x:Static ui:Icons.Flame}" IconTone="Warning" Title="Streak" Tone="Warning" Value="12 days" />
+            </Grid>
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                <ui:ActionTile Command="{Binding ToastCommand}" CommandParameter="Send" Icon="{x:Static ui:Icons.Send}" Title="Send" />
+                <ui:ActionTile Grid.Column="1" Icon="{x:Static ui:Icons.QrCode}" IconTone="Success" Title="Scan" />
+                <ui:ActionTile Grid.Column="2" Icon="{x:Static ui:Icons.Download}" IconTone="Info" Title="Top up" />
+                <ui:ActionTile Grid.Column="3" AccentColor="#DB2777" Icon="{x:Static ui:Icons.Gift}" IsSolid="True" Title="Gift" />
+            </Grid>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <ui:MediaCard BadgeText="New" Command="{Binding ToastCommand}" CommandParameter="Open product" Meta="$49.00" Subtitle="Home · Lighting" Title="Desk lamp" />
+                <ui:MediaCard Grid.Column="1" BadgeText="-20%" BadgeTone="Danger" Meta="$24.00" MetaColor="{DynamicResource Danger}" Subtitle="Kitchen" Title="Ceramic mug set" />
+            </Grid>
+            <ui:MediaCard ImageSize="88" Meta="12 min read" Orientation="Horizontal" Subtitle="Horizontal MediaCard for lists and feeds" Title="How we design for every platform" />
+
+            <!-- Feedback -->
+            <ui:SectionHeader IsCompact="True" Title="Feedback" />
+            <ui:InlineAlert Message="Your trial ends in 3 days." Title="Heads up" Tone="Info" />
+            <ui:InlineAlert Message="Profile updated." Tone="Success" />
+            <ui:InlineAlert Message="Storage is almost full." Tone="Warning" />
+            <ui:InlineAlert Message="Payment failed. Check your card." Title="Error" Tone="Danger" />
+            <ui:InlineAlert AccentColor="#7C3AED" Icon="{x:Static ui:Icons.Gift}" Message="Custom color and icon." Title="Promo" />
+            <ui:Card>
+                <ui:EmptyState ActionText="Create project" AnimationFile="Lottie/empty.json" Message="Projects you create show up here." Title="No projects yet" />
+            </ui:Card>
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>

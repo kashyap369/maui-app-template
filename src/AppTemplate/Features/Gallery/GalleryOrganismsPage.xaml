@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- GALLERY · Organisms: complete, reusable sections. Still dumb: data in, commands out. -->
+<common:BasePage
+    x:Class="AppTemplate.Features.Gallery.GalleryOrganismsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Gallery"
+    x:DataType="vm:GalleryViewModel">
+
+    <!-- The Grid lets the BottomSheet overlay the whole screen. -->
+    <Grid>
+        <ui:ScreenLayout ShowBack="True" Subtitle="9 complete sections" Title="Organisms">
+            <VerticalStackLayout Spacing="{StaticResource Space6}">
+
+                <ui:SectionHeader IsCompact="True" Title="ProfileHeader" />
+                <ui:Card>
+                    <ui:ProfileHeader ActionCommand="{Binding ToastCommand}" ActionText="Edit profile" BadgeText="Pro member" Name="Alex Morgan" Stats="{Binding ProfileStats}" Subtitle="alex@example.com" />
+                </ui:Card>
+
+                <ui:SectionHeader IsCompact="True" Title="AppHeader" />
+                <ui:Card Padding="0">
+                    <ui:AppHeader IsLargeTitle="False" ShowBack="True" Subtitle="Compact header for pushed pages" Title="Order #1042" TrailingDescription="More" TrailingIcon="{x:Static ui:Icons.Ellipsis}" />
+                </ui:Card>
+
+                <ui:SectionHeader IsCompact="True" Title="FilterBar" />
+                <ui:FilterBar Filters="{Binding StatusFilters}" Placeholder="Search orders" SearchCommand="{Binding SearchCommand}" SelectedFilter="{Binding Status}" />
+
+                <ui:SectionHeader IsCompact="True" Title="StateView (pick a state)" />
+                <ui:SegmentedControl ItemsSource="{Binding StateOptions}" SelectedIndex="{Binding StateIndex}" />
+                <ui:Card>
+                    <ui:StateView EmptyMessage="Try a different filter." EmptyTitle="No results" ErrorMessage="We could not reach the server." RetryCommand="{Binding RetryCommand}" State="{Binding DemoState}">
+                        <VerticalStackLayout>
+                            <ui:ListItem Icon="{x:Static ui:Icons.FileText}" Subtitle="Loaded content" Title="Invoice #2041" />
+                            <ui:ListItem Icon="{x:Static ui:Icons.FileText}" Subtitle="Loaded content" Title="Invoice #2042" />
+                        </VerticalStackLayout>
+                    </ui:StateView>
+                </ui:Card>
+
+                <ui:ListSection ActionCommand="{Binding ToastCommand}" ActionText="Manage" FooterText="ListSection = SectionHeader + Card + footer note." Title="ListSection">
+                    <VerticalStackLayout>
+                        <ui:ListItem Icon="{x:Static ui:Icons.User}" ShowChevron="True" Title="Profile" />
+                        <ui:AppDivider />
+                        <ui:ListItem Icon="{x:Static ui:Icons.Lock}" ShowChevron="True" Title="Security" />
+                    </VerticalStackLayout>
+                </ui:ListSection>
+
+                <ui:SectionHeader IsCompact="True" Title="BottomSheet" />
+                <ui:AppButton Command="{Binding ToggleSheetCommand}" Icon="{x:Static ui:Icons.Funnel}" Text="Open bottom sheet" Variant="Secondary" />
+
+                <ui:SectionHeader IsCompact="True" Title="LoginForm" />
+                <ui:Card>
+                    <ui:LoginForm SubmitCommand="{Binding ToastCommand}" />
+                </ui:Card>
+
+                <ui:SectionHeader IsCompact="True" Title="RegisterForm (validated by the ViewModel)" />
+                <ui:Card>
+                    <ui:RegisterForm
+                        AcceptTerms="{Binding RegTerms}"
+                        ConfirmPassword="{Binding RegConfirm}"
+                        ConfirmPasswordError="{Binding RegConfirmError}"
+                        Email="{Binding RegEmail}"
+                        EmailError="{Binding RegEmailError}"
+                        FullName="{Binding RegName}"
+                        FullNameError="{Binding RegNameError}"
+                        Password="{Binding RegPassword}"
+                        PasswordError="{Binding RegPasswordError}"
+                        SubmitCommand="{Binding RegisterCommand}"
+                        TermsCommand="{Binding ToastCommand}"
+                        TermsError="{Binding RegTermsError}" />
+                </ui:Card>
+
+                <ui:SectionHeader IsCompact="True" Title="OnboardingCarousel (swipe)" />
+                <ui:Card HeightRequest="460" Padding="0">
+                    <ui:OnboardingCarousel FinishCommand="{Binding ToastCommand}" SkipCommand="{Binding ToastCommand}" Slides="{Binding Slides}" />
+                </ui:Card>
+            </VerticalStackLayout>
+        </ui:ScreenLayout>
+
+        <ui:BottomSheet IsOpen="{Binding IsSheetOpen}" Title="Filters">
+            <VerticalStackLayout Spacing="{StaticResource Space4}">
+                <ui:ChipGroup ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding Status}" />
+                <ui:SwitchRow IsToggled="{Binding PushEnabled}" Subtitle="Only show orders that need action" Title="Needs attention" />
+                <ui:AppButton Command="{Binding ToggleSheetCommand}" Text="Apply" />
+            </VerticalStackLayout>
+        </ui:BottomSheet>
+    </Grid>
+</common:BasePage>

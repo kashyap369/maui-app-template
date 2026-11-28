@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  ORGANISM - AppHeader = back button + title/subtitle + trailing action.
+  Pages hide the native nav bar (BasePage) and use this, so the header looks identical on every platform.
+-->
+<ContentView
+    x:Class="AppTemplate.Components.Organisms.Navigation.AppHeader"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:ui="http://schemas.apptemplate.app/ui">
+    <Grid
+        Padding="12,8,12,12"
+        ColumnDefinitions="Auto,*,Auto"
+        ColumnSpacing="4"
+        MinimumHeightRequest="56">
+        <ui:IconButton
+            x:Name="BackButton"
+            Description="Go back"
+            Icon="{x:Static ui:Icons.ChevronLeft}"
+            IconSize="24"
+            IsVisible="False"
+            VerticalOptions="Center" />
+        <VerticalStackLayout
+            x:Name="TitleStack"
+            Grid.Column="1"
+            Padding="8,0"
+            Spacing="2"
+            VerticalOptions="Center">
+            <Label x:Name="TitleLabel" LineBreakMode="TailTruncation" MaxLines="1" Style="{StaticResource TextTitle1}" />
+            <Label x:Name="SubtitleLabel" IsVisible="False" Style="{StaticResource TextSecondary}" />
+        </VerticalStackLayout>
+        <ui:IconButton
+            x:Name="TrailingButton"
+            Grid.Column="2"
+            IsVisible="False"
+            VerticalOptions="Center"
+            Variant="Soft" />
+    </Grid>
+</ContentView>

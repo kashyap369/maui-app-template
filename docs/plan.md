@@ -1,0 +1,162 @@
+# Plan (roadmap)
+
+The phased roadmap for the template itself. Apps built from the template keep their own plan in their own repo.
+
+**How to use this file**
+
+- When asked to "do Phase N" (or "the next phase"), read this file, [memory.md](memory.md) and [rules.md](rules.md),
+  then do **exactly that phase**. Don't start the next one unasked.
+- Tick tasks (`[x]`) as they land. A phase is done only when its **Done when** list is true.
+- At the end of the session update the **Status** table below and add a [memory.md](memory.md) session entry.
+- Phases are ordered by value; numbers are stable. If priorities change, reorder the Status table, not the numbers.
+
+## Status
+
+| Phase | Title | Status |
+|---|---|---|
+| 0 | Template foundation (v0.1) | ✅ Done 2026-11-22 |
+| 1 | UI kit expansion + customization contract (v0.2) | ✅ Done 2026-11-22 |
+| 2 | Verify on every platform | 🟡 Windows + Android done 2026-11-28 · iOS / Mac need a Mac |
+| 3 | Repository, CI and versioning | ⏭️ **Next** (iOS/Mac part of Phase 2 parked: no Mac) |
+| 4 | App infrastructure services | Planned |
+| 5 | Remaining components | Planned |
+| 6 | Developer experience (scaffolding) | Planned |
+| 7 | Quality: tests, accessibility, performance baseline | Planned |
+| 8 | Reference app + visual docs | Planned |
+
+---
+
+## Phase 0 — Template foundation (v0.1) ✅
+
+Solution (MAUI app + Core + tests), 3-level design tokens, light/dark themes, Lucide icons, motion + Lottie, first UI
+kit (12 atoms / 8 molecules / 3 organisms / 2 layouts), Startup/Login/Home/Gallery/Settings on mock repositories, API
+client + ProblemDetails, session lifecycle, crash logger, `new-app.ps1`, full `docs/`, `CLAUDE.md`.
+Details: [memory.md](memory.md) session log.
+
+## Phase 1 — UI kit expansion + customization contract (v0.2) ✅
+
+26 atoms / 22 molecules / 9 organisms; shared `Tone` · `ControlSize` · `TileShape` · `…Color` overrides
+(`Components/Foundation.cs`); Gallery split into hub + 4 pages. Details: [memory.md](memory.md), catalog in
+[atomic-design.md](atomic-design.md) §6.
+
+---
+
+## Phase 2 — Verify on every platform ⏭️
+
+**Goal:** know that what builds also looks and works right everywhere. Until now only Windows was exercised, and
+only through UI Automation (screenshots from the agent's session are blank, memory.md G7).
+
+- [x] **Windows visual pass:** every Gallery page in light and dark (done by the agent via `PrintWindow`, G7).
+      Hover/pressed states of `AppButton` with `ButtonColor` were **not** checked (needs a real mouse hover).
+- [x] **Android emulator:** full login → Home → every Gallery page → Settings, light + dark. Pickers borderless ✓,
+      OTP numeric keypad ✓ (fixed), BottomSheet over the tab bar ✓ (fixed), carousel swipe ✓, AuthLayout keyboard ✓ (fixed).
+- [ ] **iOS simulator + Mac Catalyst (on a Mac):** build + same walkthrough. Focus: `SecureStorage` keychain
+      entitlement on the simulator, safe areas/notch with the custom header, `OtpInput` one-time-code autofill
+      (`OneTimeCodeEntry` → `UITextContentType.OneTimeCode`, untested), DatePicker/TimePicker appearance,
+      swipe-back still works, `AuthLayout` keyboard avoidance (`SafeAreaEdges`).
+- [x] Fix every issue found — Windows/Android fixes logged in memory.md (G14–G19); leftovers in memory.md "Known issues".
+- [x] Add a "Verified on" row per platform (OS version, device) to memory.md Current status.
+
+**Done when:** all four targets build with 0 warnings and the walkthrough passes on Windows, Android and iOS (Mac if
+available) in light and dark; findings and fixes are logged.
+
+## Phase 3 — Repository, CI and versioning
+
+**Goal:** the template lives on GitHub, every push is built and tested, and apps know which template version they started from.
+
+- [ ] `git init`, first commit, push to GitHub (owner's account). Add `.gitattributes` (`* text=auto`, `*.ttf binary`, `*.png binary`).
+- [ ] GitHub Actions workflow `.github/workflows/ci.yml`: `windows-latest` → restore workloads, build Windows + Android,
+      `dotnet test`; optional `macos-latest` job for iOS/Catalyst build.
+- [ ] `CHANGELOG.md` (Keep a Changelog format) starting at v0.1 / v0.2; tag releases `v0.2.0`…
+- [ ] Record the template version in the app: `TemplateVersion` constant + a line in `new-app.ps1` output, so apps can
+      diff against newer template releases.
+- [ ] Mark the repo as a GitHub **template repository** ("Use this template" button) — keep `new-app.ps1` for the rename.
+- [ ] Document "porting improvements back from an app" in rules.md §10.
+
+**Done when:** a push to `main` runs CI green; a tagged release exists; README shows the CI badge.
+
+## Phase 4 — App infrastructure services
+
+**Goal:** the non-UI plumbing almost every app needs, behind interfaces, with fakes and tests.
+
+- [ ] **Refresh tokens:** `AuthHeaderHandler` retries once after `POST auth/refresh` on 401 (single-flight lock), expires the session if refresh fails. Tests.
+- [ ] **Connectivity:** `IConnectivityService` + an `OfflineBanner` organism; facades skip network calls when offline and keep cached data.
+- [ ] **Localization:** `Resources/Strings/AppResources.resx` (+ one sample language), `ILocalizationService`, language switch in Settings, RTL check.
+- [ ] **Logging & crash reporting:** `ILogger` everywhere; pluggable crash provider (Sentry / App Center successor / Application Insights) behind `ICrashReporter`, `CrashLogger` as the default.
+- [ ] **Analytics:** `IAnalytics` (Track/Screen) with a debug implementation; screen tracking from `BasePage`.
+- [ ] **Local cache:** optional SQLite (`sqlite-net-pcl`) cache behind a repository decorator (`CachedHomeRepository` example), as described in state-management.md §9.
+- [ ] **Device services:** `IPermissionService`, `IMediaPicker` (camera/photos), `IShareService`, `ILauncherService` wrappers.
+- [ ] **Push notifications (design only):** document the FCM/APNs approach and an `IPushService` interface; implementation per app.
+- [ ] **Deep links:** app links / universal links routed through Shell; sample `myapp://orders/42`.
+- [ ] Update architecture.md, state-management.md and guide.md recipes for each service.
+
+**Done when:** each service has an interface in Core or Services, a real + fake implementation, DI registration,
+tests for its logic, and a docs entry.
+
+## Phase 5 — Remaining components
+
+**Goal:** close the gaps listed in [atomic-design.md](atomic-design.md) §7, using the customization contract.
+
+| Level | Component | Notes |
+|---|---|---|
+| Molecule | `ChartCard` (line / bar / donut) | `Microsoft.Maui.Graphics` drawable, tokens for colors, redraw on `Tokens.ThemeChanged` |
+| Molecule | `CalendarStrip` | horizontal week/day selector |
+| Molecule | `Timeline` / `TimelineItem` | order tracking, activity history |
+| Molecule | `ChatBubble` + `MessageComposer` | messaging screens |
+| Molecule | `Banner` (dismissible, full-width) | announcements, offline banner (Phase 4) |
+| Organism | `ImageCarousel` | CarouselView + IndicatorView + AppImage |
+| Organism | `ActionSheet` / `ConfirmSheet` | built on `BottomSheet`, replaces native action sheets where branding matters |
+| Organism | `Toast` / `Snackbar` host | in-app, token-styled, consistent on Windows (Toolkit toasts can be unavailable there) |
+| Organism | `SearchResultsList` | `FilterBar` + `StateView` + `CollectionView` with paging (`RemainingItemsThreshold`) |
+| Layout | `TabletSplitLayout` | list + detail side by side on wide screens, single pane on phones |
+
+- [ ] Each component: rules.md checklist, Gallery section, catalog row.
+
+**Done when:** every row is built, in the Gallery (light + dark), and in the catalog.
+
+## Phase 6 — Developer experience (scaffolding)
+
+**Goal:** creating a feature or component takes one command and always follows the rules.
+
+- [ ] `scripts/new-feature.ps1 -Name Orders` → Core (`Models`, `Repository` + `Fake`, `Facade`, test file) + App
+      (`Page.xaml`, `Page.xaml.cs`, `ViewModel`) + `Routes` + DI registration snippet.
+- [ ] `scripts/new-component.ps1 -Level Molecule -Category Cards -Name PriceTag [-Xaml]` → component file(s) with the
+      BindableProperty + customization boilerplate, namespace registered in `XmlnsDefinitions.cs`, Gallery placeholder.
+- [ ] Consider packaging as a `dotnet new` template (`.template.config/template.json`) so `dotnet new apptemplate -n ShopKit`
+      replaces `new-app.ps1`.
+- [ ] VS Code / Visual Studio snippets for `BindableProperty` (`bp`) and `[ObservableProperty]` partial properties.
+
+**Done when:** a new feature and a new component can be generated, build with 0 warnings, and appear in the app.
+
+## Phase 7 — Quality: tests, accessibility, performance baseline
+
+- [ ] **Component tests:** MAUI device-test or UI-test project (Appium) covering AppButton loading, FormField error,
+      ChipGroup selection, BottomSheet open/close, theme switch.
+- [ ] **ViewModel tests:** move/keep ViewModel logic testable (abstractions already exist); add tests for Login and Home.
+- [ ] **Accessibility audit:** screen reader pass (TalkBack, VoiceOver, Narrator) through every Gallery page; contrast
+      check of every Tone pair in both themes; large-font check.
+- [ ] **Performance baseline:** Release build startup time on a mid-range Android device and iPhone; Gallery Atoms
+      page open time; record numbers in memory.md and keep them from regressing.
+- [ ] **Release build checks:** trimming warnings (iOS/Android) = 0; app size noted.
+
+**Done when:** the suites run in CI, the audit findings are fixed, and baseline numbers are recorded.
+
+## Phase 8 — Reference app + visual docs
+
+- [ ] Build a small reference app from the template (e.g. "Orders": list, filters, details, checkout form, profile)
+      following guide.md exactly, to prove the guide and find gaps.
+- [ ] Screenshots / short GIFs of every Gallery page (light + dark, phone + desktop) in `docs/images/`, embedded in
+      README and atomic-design.md.
+- [ ] A "first hour with the template" walkthrough in guide.md based on the reference app.
+
+**Done when:** someone new can go from clone to a running custom screen using only README + guide, and the docs show
+what every component looks like.
+
+---
+
+## Ideas parking lot (not scheduled)
+
+- Blazor Hybrid variant of the template sharing `AppTemplate.Core`.
+- Multiple brand themes shipped as presets (switchable at runtime for white-label apps).
+- Design-token export from Figma (Tokens Studio JSON → Palette.xaml generator).
+- Feature flags service with remote config.

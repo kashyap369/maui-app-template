@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  APP NAVIGATION MAP
+  Root routes (navigate with "//route", replaces the stack):
+    startup -> login -> main (tabs: home, gallery, settings)
+  Pushed routes (detail pages) are registered in AppShell.xaml.cs.
+  Pages are created by DI (constructor injection) the first time a route is visited.
+-->
+<Shell
+    x:Class="AppTemplate.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:auth="clr-namespace:AppTemplate.Features.Auth"
+    xmlns:gallery="clr-namespace:AppTemplate.Features.Gallery"
+    xmlns:home="clr-namespace:AppTemplate.Features.Home"
+    xmlns:settings="clr-namespace:AppTemplate.Features.Settings"
+    xmlns:startup="clr-namespace:AppTemplate.Features.Startup"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    Shell.FlyoutBehavior="Disabled"
+    Shell.NavBarIsVisible="False">
+
+    <ShellContent ContentTemplate="{DataTemplate startup:StartupPage}" Route="startup" />
+
+    <ShellContent ContentTemplate="{DataTemplate auth:LoginPage}" Route="login" />
+
+    <TabBar Route="main">
+        <ShellContent ContentTemplate="{DataTemplate home:HomePage}" Route="home" Title="Home">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="Lucide" Glyph="{x:Static ui:Icons.House}" Size="22" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <!-- Component gallery: remove this tab (or wrap it in a debug-only check) before shipping. -->
+        <ShellContent ContentTemplate="{DataTemplate gallery:GalleryPage}" Route="gallery" Title="Components">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="Lucide" Glyph="{x:Static ui:Icons.LayoutGrid}" Size="22" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent ContentTemplate="{DataTemplate settings:SettingsPage}" Route="settings" Title="Settings">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="Lucide" Glyph="{x:Static ui:Icons.Settings}" Size="22" />
+            </ShellContent.Icon>
+        </ShellContent>
+    </TabBar>
+</Shell>

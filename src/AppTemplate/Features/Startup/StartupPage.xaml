@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<common:BasePage
+    x:Class="AppTemplate.Features.Startup.StartupPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:ui="http://schemas.apptemplate.app/ui">
+    <!-- Shown for a moment while a stored session is restored. Keep it visually identical to the splash. -->
+    <VerticalStackLayout HorizontalOptions="Center" Spacing="24" VerticalOptions="Center">
+        <Border
+            BackgroundColor="{DynamicResource Primary}"
+            HeightRequest="72"
+            HorizontalOptions="Center"
+            StrokeThickness="0"
+            WidthRequest="72">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="22" />
+            </Border.StrokeShape>
+            <ui:AppIcon Glyph="{x:Static ui:Icons.Sparkles}" IconSize="32" TextColor="{DynamicResource OnPrimary}" />
+        </Border>
+        <ActivityIndicator HeightRequest="24" IsRunning="True" WidthRequest="24" />
+    </VerticalStackLayout>
+</common:BasePage>

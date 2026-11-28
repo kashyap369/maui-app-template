@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  APP_PROJECT: src/AppTemplate/AppTemplate.csproj
+
+jobs:
+  # Required: the rule "0 warnings on Windows + Android, tests green" (docs/rules.md §9), enforced.
+  windows-android:
+    name: Windows + Android build, tests
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: '21'
+
+      - name: Install MAUI workload
+        run: dotnet workload install maui-windows maui-android
+
+      - name: Test (Core)
+        run: dotnet test tests/AppTemplate.Core.Tests -c Release
+
+      - name: Build Windows
+        run: dotnet build ${{ env.APP_PROJECT }} -f net10.0-windows10.0.19041.0 -c Release -p:TreatWarningsAsErrors=true
+
+      - name: Build Android
+        run: dotnet build ${{ env.APP_PROJECT }} -f net10.0-android -c Release -p:TreatWarningsAsErrors=true
+
+  # Optional: proves iOS + Mac Catalyst still compile (no Mac locally, memory.md "What's next").
+  # It does not fail the run; promote it to required once it is green and stable.
+  apple:
+    name: iOS + Mac Catalyst build (optional)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Select latest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+
+      - name: Install MAUI workload
+        run: dotnet workload install maui-ios maui-maccatalyst
+
+      - name: Build iOS (simulator, unsigned)
+        run: dotnet build ${{ env.APP_PROJECT }} -f net10.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64
+
+      - name: Build Mac Catalyst
+        run: dotnet build ${{ env.APP_PROJECT }} -f net10.0-maccatalyst -c Debug

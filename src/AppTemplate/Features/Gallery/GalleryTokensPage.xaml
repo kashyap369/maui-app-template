@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- GALLERY · Tokens & motion: the design language every component is built from. -->
+<common:BasePage
+    x:Class="AppTemplate.Features.Gallery.GalleryTokensPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Gallery"
+    x:DataType="vm:GalleryViewModel">
+
+    <ui:ScreenLayout ShowBack="True" Subtitle="Change these once, every app screen follows" Title="Tokens &amp; motion">
+        <VerticalStackLayout Spacing="{StaticResource Space6}">
+
+            <ui:SectionHeader IsCompact="True" Title="Semantic colors (Themes/*.xaml)" />
+            <FlexLayout Wrap="Wrap">
+                <VerticalStackLayout Margin="0,0,12,12" Spacing="4" WidthRequest="80">
+                    <BoxView CornerRadius="12" HeightRequest="48" Color="{DynamicResource Primary}" />
+                    <Label Style="{StaticResource TextCaption}" Text="Primary" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Margin="0,0,12,12" Spacing="4" WidthRequest="80">
+                    <BoxView CornerRadius="12" HeightRequest="48" Color="{DynamicResource PrimarySoft}" />
+                    <Label Style="{StaticResource TextCaption}" Text="Soft" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Margin="0,0,12,12" Spacing="4" WidthRequest="80">
+                    <!-- Outlined: the Background swatch is otherwise invisible on the page background. -->
+                    <Border BackgroundColor="{DynamicResource Background}" HeightRequest="48" Stroke="{DynamicResource BorderStrong}" StrokeShape="RoundRectangle 12" StrokeThickness="1" />
+                    <Label Style="{StaticResource TextCaption}" Text="Background" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Margin="0,0,12,12" Spacing="4" WidthRequest="80">
+                    <BoxView CornerRadius="12" HeightRequest="48" Color="{DynamicResource Surface}" />
+                    <Label Style="{StaticResource TextCaption}" Text="Surface" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Margin="0,0,12,12" Spacing="4" WidthRequest="80">
+                    <BoxView CornerRadius="12" HeightRequest="48" Color="{DynamicResource SurfaceMuted}" />
+                    <Label Style="{StaticResource TextCaption}" Text="Muted" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Margin="0,0,12,12" Spacing="4" WidthRequest="80">
+                    <BoxView CornerRadius="12" HeightRequest="48" Color="{DynamicResource Border}" />
+                    <Label Style="{StaticResource TextCaption}" Text="Border" />
+                </VerticalStackLayout>
+            </FlexLayout>
+
+            <ui:SectionHeader IsCompact="True" Title="Tones (Tone=&quot;…&quot; on any component)" />
+            <FlexLayout Wrap="Wrap">
+                <ui:IconTile Margin="0,0,8,8" Icon="{x:Static ui:Icons.Circle}" Tone="Neutral" />
+                <ui:IconTile Margin="0,0,8,8" Icon="{x:Static ui:Icons.Sparkles}" Tone="Primary" />
+                <ui:IconTile Margin="0,0,8,8" Icon="{x:Static ui:Icons.CircleCheck}" Tone="Success" />
+                <ui:IconTile Margin="0,0,8,8" Icon="{x:Static ui:Icons.TriangleAlert}" Tone="Warning" />
+                <ui:IconTile Margin="0,0,8,8" Icon="{x:Static ui:Icons.CircleAlert}" Tone="Danger" />
+                <ui:IconTile Margin="0,0,8,8" Icon="{x:Static ui:Icons.Info}" Tone="Info" />
+                <ui:IconTile Margin="0,0,8,8" Icon="{x:Static ui:Icons.Sparkles}" IsSolid="True" Tone="Primary" />
+                <ui:IconTile Margin="0,0,8,8" Icon="{x:Static ui:Icons.CircleCheck}" IsSolid="True" Tone="Success" />
+                <ui:IconTile Margin="0,0,8,8" Icon="{x:Static ui:Icons.CircleAlert}" IsSolid="True" Tone="Danger" />
+            </FlexLayout>
+
+            <ui:SectionHeader IsCompact="True" Title="Typography (AppText Variant / text styles)" />
+            <ui:Card>
+                <VerticalStackLayout Spacing="6">
+                    <ui:AppText Text="Display" Variant="Display" />
+                    <ui:AppText Text="Title 1" Variant="Title1" />
+                    <ui:AppText Text="Title 2" Variant="Title2" />
+                    <ui:AppText Text="Title 3" Variant="Title3" />
+                    <ui:AppText Text="Body - the quick brown fox jumps over the lazy dog." Variant="Body" />
+                    <ui:AppText Text="Body strong" Variant="BodyStrong" />
+                    <ui:AppText Text="Secondary" Variant="Secondary" />
+                    <ui:AppText Text="Caption" Variant="Caption" />
+                    <ui:AppText Text="Overline" Variant="Overline" />
+                    <ui:AppText Text="Success tone" Tone="Success" Variant="BodyStrong" />
+                    <ui:AppText Text="Danger tone" Tone="Danger" Variant="BodyStrong" />
+                    <ui:AppText FontSize="20" Text="Custom color + size" TextColor="#7C3AED" Variant="BodyStrong" />
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <ui:SectionHeader IsCompact="True" Title="Size scale (Size=&quot;Sm|Md|Lg&quot;)" />
+            <ui:Card>
+                <VerticalStackLayout Spacing="{StaticResource Space3}">
+                    <HorizontalStackLayout Spacing="8">
+                        <ui:AppButton Size="Sm" Text="Sm" />
+                        <ui:AppButton Size="Md" Text="Md" />
+                        <ui:AppButton Size="Lg" Text="Lg" />
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Spacing="8">
+                        <ui:AppAvatar Name="Small" Size="Sm" />
+                        <ui:AppAvatar Name="Medium" Size="Md" />
+                        <ui:AppAvatar Name="Large" Size="Lg" />
+                        <ui:IconTile Icon="{x:Static ui:Icons.Star}" Size="Sm" />
+                        <ui:IconTile Icon="{x:Static ui:Icons.Star}" Size="Md" />
+                        <ui:IconTile Icon="{x:Static ui:Icons.Star}" Size="Lg" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <ui:SectionHeader IsCompact="True" Title="Motion (AnimationExtensions + Motion tokens)" />
+            <ui:Card x:Name="AnimationTarget" IsElevated="True">
+                <HorizontalStackLayout Spacing="12">
+                    <ui:IconTile Icon="{x:Static ui:Icons.Sparkles}" IsSolid="True" />
+                    <Label Style="{StaticResource TextBodyStrong}" Text="Animate me" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </ui:Card>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="8">
+                <ui:AppButton Clicked="OnShake" Size="Sm" Text="Shake" Variant="Secondary" />
+                <ui:AppButton Grid.Column="1" Clicked="OnPulse" Size="Sm" Text="Pulse" Variant="Secondary" />
+                <ui:AppButton Grid.Row="1" Clicked="OnPop" Size="Sm" Text="Pop in" Variant="Secondary" />
+                <ui:AppButton Grid.Row="1" Grid.Column="1" Clicked="OnFade" Size="Sm" Text="Fade in up" Variant="Secondary" />
+            </Grid>
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>

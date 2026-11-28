@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  LEVEL 2 - SEMANTIC TOKENS (dark)
+  Same keys as LightTheme.xaml, different values. Never add a key to only one theme.
+-->
+<ResourceDictionary
+    x:Class="AppTemplate.Resources.Styles.Themes.DarkTheme"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    >
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="../Tokens/Palette.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Surfaces -->
+    <StaticResource x:Key="Background" Key="Neutral950" />
+    <StaticResource x:Key="Surface" Key="Neutral900" />
+    <StaticResource x:Key="SurfaceMuted" Key="Neutral800" />
+    <StaticResource x:Key="SurfaceInverse" Key="Neutral50" />
+    <Color x:Key="Overlay">#99000000</Color>
+
+    <!-- Borders -->
+    <StaticResource x:Key="Border" Key="Neutral800" />
+    <StaticResource x:Key="BorderStrong" Key="Neutral700" />
+    <StaticResource x:Key="Focus" Key="Brand400" />
+
+    <!-- Text -->
+    <StaticResource x:Key="TextPrimary" Key="Neutral50" />
+    <StaticResource x:Key="TextSecondary" Key="Neutral300" />
+    <StaticResource x:Key="TextMuted" Key="Neutral500" />
+    <StaticResource x:Key="TextInverse" Key="Neutral950" />
+
+    <!-- Brand -->
+    <StaticResource x:Key="Primary" Key="Brand400" />
+    <StaticResource x:Key="PrimaryPressed" Key="Brand300" />
+    <StaticResource x:Key="OnPrimary" Key="Neutral950" />
+    <StaticResource x:Key="PrimarySoft" Key="Brand950" />
+    <StaticResource x:Key="OnPrimarySoft" Key="Brand200" />
+
+    <!-- Status -->
+    <StaticResource x:Key="Success" Key="Green300" />
+    <StaticResource x:Key="SuccessSoft" Key="Green950" />
+    <StaticResource x:Key="Warning" Key="Amber300" />
+    <StaticResource x:Key="WarningSoft" Key="Amber950" />
+    <StaticResource x:Key="Danger" Key="Red400" />
+    <StaticResource x:Key="DangerPressed" Key="Red300" />
+    <StaticResource x:Key="DangerSoft" Key="Red950" />
+    <StaticResource x:Key="Info" Key="Sky300" />
+    <StaticResource x:Key="InfoSoft" Key="Sky950" />
+
+    <!-- Loading placeholders -->
+    <StaticResource x:Key="Skeleton" Key="Neutral800" />
+
+    <StaticResource x:Key="ShadowColor" Key="Black" />
+
+</ResourceDictionary>

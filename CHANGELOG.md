@@ -1,0 +1,55 @@
+# Changelog
+
+All notable changes to the template. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versions follow [SemVer](https://semver.org/) (while `0.x`, a breaking component API change bumps the minor).
+Each version is a git tag `vX.Y.Z` and matches `TemplateInfo.TemplateVersion`. How to release: docs/rules.md §10.
+
+## [Unreleased]
+
+## [0.3.0] — 2026-11-29
+
+First version under git. Includes the Phase 2 platform fixes (Windows + Android) and Phase 3 (repository, CI, versioning).
+
+### Added
+- GitHub Actions CI (`.github/workflows/ci.yml`): Windows + Android builds with warnings as errors, Core tests;
+  optional macOS job building iOS (simulator) and Mac Catalyst.
+- `TemplateInfo.TemplateVersion` constant; `new-app.ps1` prints the version an app started from.
+- `.gitattributes` (line-ending normalization, binary fonts/images).
+- `Services/SystemBars.cs`: Android status/navigation bar icon appearance follows the theme.
+- `OneTimeCodeEntry` for `OtpInput`: digits-only keypad, SMS/one-time-code autofill hints.
+- Release and "porting improvements back from an app" procedures in docs/rules.md §10.
+
+### Fixed
+- Android: status-bar icons invisible on the light theme; keyboard covered the login button (`AuthLayout`);
+  BottomSheet sat under the Shell tab bar; ChipGroup chips clipped (FlexLayout margins).
+- Windows: `CornerRadius="999"` pill buttons drawn as ellipses; duplicate title-bar back arrow; picker header,
+  chevron and calendar glyphs.
+- Compact `AppHeader` bottom padding; Tokens page swatches.
+
+## [0.2.0] — 2026-11-22
+
+### Added
+- UI kit to 26 atoms / 22 molecules / 9 organisms (14 atoms, 14 molecules, 6 organisms new).
+- Customization contract (`Components/Foundation.cs`): `Tone`, `ControlSize`, `TileShape`, `CornerRadius`,
+  `…Color` overrides falling back to tokens.
+- `FramedInputBase` / `FieldBase` shared bases; borderless Picker / DatePicker / TimePicker handlers.
+- Gallery split into a hub + Tokens / Atoms / Molecules / Organisms pages.
+- docs/plan.md roadmap.
+
+### Changed
+- **Breaking:** `BadgeVariant` / `AlertVariant` → `Tone`; `ButtonSize` → `ControlSize`.
+
+## [0.1.0] — 2026-11-22
+
+### Added
+- Solution: MAUI app, `AppTemplate.Core` (net10.0, no MAUI), xUnit tests.
+- Design tokens (palette → semantic light/dark → styles), runtime theme switching, Lucide icon font, motion tokens,
+  Lottie.
+- First UI kit (12 atoms / 8 molecules / 3 organisms / 2 layouts).
+- `ApiClient` + `ApiResult<T>` + ProblemDetails mapping, bearer handler, secure token store, session lifecycle,
+  crash logger.
+- Startup / Login / Home / Gallery / Settings features on mock repositories.
+- `scripts/new-app.ps1`, `scripts/update-icons.ps1`, full `docs/` set.
+
+[Unreleased]: ../../compare/v0.3.0...HEAD
+[0.3.0]: ../../releases/tag/v0.3.0

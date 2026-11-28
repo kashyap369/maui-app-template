@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  LEVEL 2 - SEMANTIC TOKENS (light)
+  =================================
+  Names describe PURPOSE, not color. Every component uses these keys through
+  {DynamicResource Key} so ThemeService can swap this dictionary for DarkTheme at runtime.
+
+  RULE: LightTheme.xaml and DarkTheme.xaml must define exactly the same keys.
+-->
+<ResourceDictionary
+    x:Class="AppTemplate.Resources.Styles.Themes.LightTheme"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    >
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="../Tokens/Palette.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Surfaces -->
+    <StaticResource x:Key="Background" Key="Neutral50" />
+    <StaticResource x:Key="Surface" Key="White" />
+    <StaticResource x:Key="SurfaceMuted" Key="Neutral100" />
+    <StaticResource x:Key="SurfaceInverse" Key="Neutral900" />
+    <Color x:Key="Overlay">#660F172A</Color>
+
+    <!-- Borders -->
+    <StaticResource x:Key="Border" Key="Neutral200" />
+    <StaticResource x:Key="BorderStrong" Key="Neutral300" />
+    <StaticResource x:Key="Focus" Key="Brand500" />
+
+    <!-- Text -->
+    <StaticResource x:Key="TextPrimary" Key="Neutral900" />
+    <StaticResource x:Key="TextSecondary" Key="Neutral600" />
+    <StaticResource x:Key="TextMuted" Key="Neutral400" />
+    <StaticResource x:Key="TextInverse" Key="White" />
+
+    <!-- Brand -->
+    <StaticResource x:Key="Primary" Key="Brand600" />
+    <StaticResource x:Key="PrimaryPressed" Key="Brand700" />
+    <StaticResource x:Key="OnPrimary" Key="White" />
+    <StaticResource x:Key="PrimarySoft" Key="Brand50" />
+    <StaticResource x:Key="OnPrimarySoft" Key="Brand700" />
+
+    <!-- Status: <Name> = strong (text/icon), <Name>Soft = tinted background -->
+    <StaticResource x:Key="Success" Key="Green700" />
+    <StaticResource x:Key="SuccessSoft" Key="Green50" />
+    <StaticResource x:Key="Warning" Key="Amber700" />
+    <StaticResource x:Key="WarningSoft" Key="Amber50" />
+    <StaticResource x:Key="Danger" Key="Red600" />
+    <StaticResource x:Key="DangerPressed" Key="Red700" />
+    <StaticResource x:Key="DangerSoft" Key="Red50" />
+    <StaticResource x:Key="Info" Key="Sky700" />
+    <StaticResource x:Key="InfoSoft" Key="Sky50" />
+
+    <!-- Loading placeholders -->
+    <StaticResource x:Key="Skeleton" Key="Neutral200" />
+
+    <!-- Shadow color used by elevated surfaces -->
+    <StaticResource x:Key="ShadowColor" Key="Neutral900" />
+
+</ResourceDictionary>

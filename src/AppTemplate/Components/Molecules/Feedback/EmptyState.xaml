@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  MOLECULE - EmptyState = illustration (Lottie or icon) + title + message + optional action.
+  Every list needs one: "nothing here yet" is a screen, not a blank space.
+-->
+<ContentView
+    x:Class="AppTemplate.Components.Molecules.Feedback.EmptyState"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:ui="http://schemas.apptemplate.app/ui">
+    <VerticalStackLayout
+        Padding="24,32"
+        HorizontalOptions="Center"
+        MaximumWidthRequest="360"
+        Spacing="8">
+        <ui:AppLottie x:Name="Animation" HeightRequest="120" IsVisible="False" WidthRequest="140" />
+        <Border
+            x:Name="IconTile"
+            Margin="0,0,0,8"
+            BackgroundColor="{DynamicResource SurfaceMuted}"
+            HeightRequest="64"
+            HorizontalOptions="Center"
+            StrokeThickness="0"
+            WidthRequest="64">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="32" />
+            </Border.StrokeShape>
+            <ui:AppIcon x:Name="IconView" Glyph="{x:Static ui:Icons.Inbox}" IconSize="28" TextColor="{DynamicResource TextSecondary}" />
+        </Border>
+        <Label x:Name="TitleLabel" HorizontalTextAlignment="Center" Style="{StaticResource TextTitle3}" />
+        <Label x:Name="MessageLabel" HorizontalTextAlignment="Center" IsVisible="False" Style="{StaticResource TextSecondary}" />
+        <ui:AppButton
+            x:Name="ActionButton"
+            Margin="0,12,0,0"
+            HorizontalOptions="Center"
+            IsVisible="False"
+            Size="Sm"
+            Variant="Secondary" />
+    </VerticalStackLayout>
+</ContentView>

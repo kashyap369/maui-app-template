@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  ATOM - AppEntry (text input control)
+  The control only: frame + optional leading/trailing icon + borderless native Entry.
+  Shows error STATE (IsInvalid -> red border) but never the error MESSAGE (that is FormField's job)
+  and never the validation RULE (that lives in Core/Validation).
+-->
+<ContentView
+    x:Class="AppTemplate.Components.Atoms.Inputs.AppEntry"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:ui="http://schemas.apptemplate.app/ui">
+    <Border
+        x:Name="Container"
+        Padding="14,0,6,0"
+        BackgroundColor="{DynamicResource Surface}"
+        MinimumHeightRequest="{StaticResource ControlHeightMd}"
+        Stroke="{DynamicResource BorderStrong}"
+        StrokeThickness="1">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="12" />
+        </Border.StrokeShape>
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <ui:AppIcon
+                x:Name="LeadingIconView"
+                Grid.Column="0"
+                IconSize="18"
+                IsVisible="False"
+                TextColor="{DynamicResource TextMuted}"
+                VerticalOptions="Center" />
+            <ui:BorderlessEntry
+                x:Name="Input"
+                Grid.Column="1"
+                Margin="0,0,8,0"
+                VerticalOptions="Center" />
+            <ui:AppIcon
+                x:Name="TrailingIconView"
+                Grid.Column="2"
+                HeightRequest="40"
+                IconSize="18"
+                IsVisible="False"
+                TextColor="{DynamicResource TextSecondary}"
+                VerticalOptions="Center"
+                WidthRequest="36">
+                <ui:AppIcon.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnTrailingTapped" />
+                </ui:AppIcon.GestureRecognizers>
+            </ui:AppIcon>
+        </Grid>
+    </Border>
+</ContentView>

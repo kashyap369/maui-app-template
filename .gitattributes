@@ -1,0 +1,20 @@
+# Normalize line endings in the repo; check out with the platform's native endings.
+* text=auto
+
+# Scripts keep stable endings so they run the same everywhere.
+*.ps1 text eol=crlf
+*.sh  text eol=lf
+
+# Binary assets: never diff or convert.
+*.ttf  binary
+*.otf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.svg  text
+*.json text
+*.lottie binary
+*.keystore binary

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<common:BasePage
+    x:Class="AppTemplate.Features.Home.HomePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Home"
+    x:DataType="vm:HomeViewModel">
+
+    <ui:ScreenLayout
+        IsRefreshing="{Binding IsRefreshing}"
+        RefreshCommand="{Binding RefreshCommand}"
+        Subtitle="{Binding Greeting}"
+        Title="Home"
+        TrailingCommand="{Binding ShowNotificationsCommand}"
+        TrailingDescription="Notifications"
+        TrailingIcon="{x:Static ui:Icons.Bell}">
+
+        <ui:StateView
+            EmptyMessage="Your dashboard fills up as soon as you have activity."
+            EmptyTitle="Nothing to show yet"
+            ErrorMessage="{Binding Home.ErrorMessage}"
+            RetryCommand="{Binding RetryCommand}"
+            State="{Binding Home.State}">
+
+            <VerticalStackLayout Spacing="{StaticResource Space6}">
+
+                <!-- Stats: 2 columns that wrap. BindableLayout is right for a handful of items;
+                     use CollectionView for long or unbounded lists. -->
+                <FlexLayout
+                    Margin="-6,0"
+                    BindableLayout.ItemsSource="{Binding Stats}"
+                    Direction="Row"
+                    Wrap="Wrap">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:StatTile">
+                            <ContentView Padding="6" FlexLayout.Basis="50%">
+                                <ui:StatCard
+                                    Icon="{Binding Icon}"
+                                    Title="{Binding Title}"
+                                    Trend="{Binding Trend}"
+                                    TrendDirection="{Binding Direction}"
+                                    Value="{Binding Value}">
+                                    <ui:StatCard.Behaviors>
+                                        <ui:FadeInBehavior Offset="16" />
+                                    </ui:StatCard.Behaviors>
+                                </ui:StatCard>
+                            </ContentView>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+
+                <VerticalStackLayout Spacing="{StaticResource Space2}">
+                    <Label Style="{StaticResource TextOverline}" Text="Recent activity" />
+                    <ui:Card Padding="16,4">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Activity}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ActivityRow">
+                                    <ui:ListItem
+                                        Command="{Binding OpenActivityCommand, Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, x:DataType=vm:HomeViewModel}"
+                                        CommandParameter="{Binding .}"
+                                        Icon="{Binding Icon}"
+                                        ShowChevron="True"
+                                        Subtitle="{Binding Subtitle}"
+                                        Title="{Binding Title}"
+                                        TrailingText="{Binding When}" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </ui:Card>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ui:StateView>
+    </ui:ScreenLayout>
+</common:BasePage>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  COMPONENT GALLERY (hub) - the "Storybook" of this template.
+  Each section is its own page so the gallery stays fast as the kit grows.
+  RULE: a new component is not done until it appears on its section page, in every variant and state.
+  Remove this tab (or keep it Debug-only) before shipping.
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Gallery.GalleryPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Gallery"
+    x:DataType="vm:GalleryViewModel">
+
+    <ui:ScreenLayout Subtitle="The UI kit, every component and state" Title="Components">
+        <VerticalStackLayout Spacing="{StaticResource Space6}">
+
+            <ui:ListSection FooterText="Everything is customizable: Tone, Size, *Color and CornerRadius properties per instance; tokens globally." Title="Browse">
+                <VerticalStackLayout>
+                    <ui:ListItem Command="{Binding OpenCommand}" CommandParameter="gallery-tokens" Icon="{x:Static ui:Icons.Palette}" IconTone="Primary" ShowChevron="True" Subtitle="Colors, typography, motion" Title="Tokens &amp; motion" />
+                    <ui:AppDivider />
+                    <ui:ListItem Command="{Binding OpenCommand}" CommandParameter="gallery-atoms" Icon="{x:Static ui:Icons.Atom}" IconTone="Success" ShowChevron="True" Subtitle="26 single elements" Title="Atoms" />
+                    <ui:AppDivider />
+                    <ui:ListItem Command="{Binding OpenCommand}" CommandParameter="gallery-molecules" Icon="{x:Static ui:Icons.Shapes}" IconTone="Warning" ShowChevron="True" Subtitle="22 small combinations" Title="Molecules" />
+                    <ui:AppDivider />
+                    <ui:ListItem Command="{Binding OpenCommand}" CommandParameter="gallery-organisms" Icon="{x:Static ui:Icons.LayoutDashboard}" IconTone="Info" ShowChevron="True" Subtitle="9 complete sections" Title="Organisms" />
+                </VerticalStackLayout>
+            </ui:ListSection>
+
+            <ui:InlineAlert Message="Switch light/dark in Settings and come back: every component follows the theme." Title="Tip" Tone="Primary" />
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>
