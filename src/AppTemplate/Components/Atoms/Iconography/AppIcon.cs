@@ -9,7 +9,17 @@ public class AppIcon : Label
 {
     public static readonly BindableProperty GlyphProperty = BindableProperty.Create(
         nameof(Glyph), typeof(string), typeof(AppIcon), string.Empty,
-        propertyChanged: (b, _, n) => ((AppIcon)b).Text = (string?)n);
+        propertyChanged: (b, _, n) =>
+        {
+            var icon = (AppIcon)b;
+            icon.Text = (string?)n;
+            IconMirroring.Apply(icon, icon.Glyph, icon.MirrorInRtl);
+        });
+
+    /// <summary>Right-to-left: null (default) flips directional glyphs (chevrons, arrows) automatically; true/false forces it.</summary>
+    public static readonly BindableProperty MirrorInRtlProperty = BindableProperty.Create(
+        nameof(MirrorInRtl), typeof(bool?), typeof(AppIcon), null,
+        propertyChanged: (b, _, _) => IconMirroring.Apply((AppIcon)b, ((AppIcon)b).Glyph, ((AppIcon)b).MirrorInRtl));
 
     public static readonly BindableProperty IconSizeProperty = BindableProperty.Create(
         nameof(IconSize), typeof(double), typeof(AppIcon), 20d,
@@ -24,6 +34,13 @@ public class AppIcon : Label
         VerticalTextAlignment = TextAlignment.Center;
         SetDynamicResource(TextColorProperty, "TextPrimary");
         AutomationProperties.SetIsInAccessibleTree(this, false);
+        IconMirroring.Track(this, () => Glyph, () => MirrorInRtl);
+    }
+
+    public bool? MirrorInRtl
+    {
+        get => (bool?)GetValue(MirrorInRtlProperty);
+        set => SetValue(MirrorInRtlProperty, value);
     }
 
     /// <summary>A constant from <see cref="Icons"/>, e.g. Icons.House.</summary>

@@ -144,8 +144,8 @@ Every component below appears in the in-app Gallery (Components tab).
 | Component | Category | Key properties | Customization |
 |---|---|---|---|
 | `AppButton` | Buttons | `Text`, `Variant`, `Icon`, `IsLoading`, `Command`, `CommandParameter`, `Clicked` | `Size`, `ButtonColor`, `TextColor`, `BorderColor`, `CornerRadius` |
-| `IconButton` | Buttons | `Icon`, `Variant` (Ghost·Soft·Filled·Outline), `Description` (required), `Command` | `Size`, `IconSize`, `AccentColor`, `ContentColor` |
-| `AppIcon` | Iconography | `Glyph`, `IconSize` | `TextColor` |
+| `IconButton` | Buttons | `Icon`, `Variant` (Ghost·Soft·Filled·Outline), `Description` (required), `Command` | `Size`, `IconSize`, `AccentColor`, `ContentColor`, `MirrorInRtl` (directional glyphs flip in RTL automatically) |
+| `AppIcon` | Iconography | `Glyph`, `IconSize` | `TextColor`, `MirrorInRtl` (null = auto: chevrons/arrows flip in RTL, see `IconMirroring`) |
 | `IconTile` | Iconography | `Icon` | `Tone`, `IsSolid`, `Size`/`TileSize`, `IconSize`, `Shape`, `AccentColor`, `ContentColor` |
 | `Icons` | Iconography | `Icons.House`, `Icons.Search`, … (2,300+) | generated — do not edit |
 | `AppText` | Typography | `Text`, `Variant` (Display·Title1-3·Body·BodyStrong·Secondary·Label·Caption·Overline·Link·Error) | `Tone`, any Label property |

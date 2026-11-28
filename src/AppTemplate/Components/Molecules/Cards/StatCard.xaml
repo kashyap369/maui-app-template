@@ -11,7 +11,8 @@
     <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
         <Grid Margin="0,0,0,8" ColumnDefinitions="Auto,*,Auto">
             <ui:IconTile x:Name="IconView" Size="Sm" />
-            <ui:AppBadge x:Name="TrendBadge" Grid.Column="2" IsVisible="False" />
+            <!-- LeftToRight even in RTL: a signed number ("+4.2%") is reordered to "4.2%+" inside right-to-left text. -->
+        <ui:AppBadge x:Name="TrendBadge" Grid.Column="2" FlowDirection="LeftToRight" IsVisible="False" />
         </Grid>
         <Label x:Name="TitleLabel" Grid.Row="1" Style="{StaticResource TextCaption}" />
         <Label x:Name="ValueLabel" Grid.Row="2" Style="{StaticResource TextTitle2}" />

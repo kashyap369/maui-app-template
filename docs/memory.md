@@ -41,7 +41,9 @@ and chunk 2 (localization, analytics) are done. Next chunk: SQLite cache + devic
 | Windows | `AppTimePicker` shows the native WinUI hour / minute / AM segments (works, but looks unlike the other fields). | Later polish |
 | Android | `DisplayAlert` confirm dialogs use the stock square gray AlertDialog, not the kit look. | Phase 5 `ConfirmSheet` |
 | Android | BottomSheet scrim does not dim the status-bar / gesture-bar strips (edge-to-edge insets). | Later polish |
-| All (RTL) | Directional glyphs (chevrons in `ListItem`/Settings, `AppHeader` back arrow) are not mirrored in right-to-left; language switch + Arabic layout not yet checked on screen. | Next visual pass: flip directional `AppIcon`s when the effective FlowDirection is RTL |
+| All (RTL) | Arabic text renders in the system fallback font (Open Sans has no Arabic glyphs), so semibold weights look regular. | Per app: bundle an Arabic font (e.g. Noto Sans Arabic) and map it for `ar` |
+| All (i18n) | Component default texts stay English: `PasswordField` placeholder "Enter your password", `AppHeader` back button description "Back", Gallery pages. | Expose/translate when an app needs it (pattern: `LoginForm.EmailLabel`) |
+| Android (RTL) | Language switch + Arabic layout verified on Windows only; no emulator in the 2026-11-29 session. | Next Android session |
 | iOS (CI) | `dotnet workload install maui` pulls the newest iOS SDK (27.2), which requires Xcode 27.2; `macos-latest` has at most Xcode 26.6 → build error "requires Xcode 27.2". Local machine is on iOS SDK 26.5. | Parked by the owner (2026-11-29). Fix: pin the workload (`dotnet workload install maui --version <workload set matching Xcode 26.x>`), or wait for a runner image with Xcode 27.2 |
 
 ---
@@ -102,6 +104,7 @@ and chunk 2 (localization, analytics) are done. Next chunk: SQLite cache + devic
 | G21 | A test that switches language could change other tests' strings | `Strings.Culture` is static | Leave it null; resources follow `CurrentUICulture`, which is per async flow. `Languages.Apply` sets the thread/default cultures only. |
 | G22 | Arabic garbled / `§` became `Â§` after a scripted edit | PowerShell 5.1: BOM-less UTF-8 scripts read as ANSI; `Get-Content`/`Set-Content` default to ANSI | Edit with `[IO.File]::ReadAllText/WriteAllText` + `UTF8Encoding($false)`; save `.ps1` with non-ASCII text with a BOM. |
 | G23 | A multi-line PowerShell `.Replace()` did nothing | File has CRLF endings | Use the Edit tool for multi-line changes; check line endings first. |
+| G24 | Windows screenshots of the Arabic UI were mirrored (title bar text backwards) | `PrintWindow` on an RTL window draws into a mirrored DC | Flip the bitmap horizontally (`winshot -Flip`); the real screen is fine. |
 | G10 | PowerShell `cd` to the 8.3 temp path (`WIN11~1`) failed, and a command ran in the repo instead | Short path not resolvable by `Set-Location` | Resolve with `(Get-Item path).FullName` and `Set-Location -LiteralPath`. |
 
 ---
@@ -118,6 +121,21 @@ and chunk 2 (localization, analytics) are done. Next chunk: SQLite cache + devic
 ## Session log
 
 Newest first. Each entry: what changed, why, decisions, gotchas, what is unverified.
+
+### 2026-11-29 — Visual check: language switch + Arabic RTL (Windows)
+
+- **Verified on Windows:** Settings → العربية rebuilds the Shell in Arabic, right-to-left, staying on Settings;
+  Home, Molecules gallery (back arrow), sign-out dialog and Login all Arabic + RTL; the choice survives a restart;
+  validation messages in Arabic. Restored English afterwards.
+- **Fixed:** (1) directional glyphs did not mirror → `IconMirroring` (Atoms/Iconography): `AppIcon` and `IconButton`
+  flip chevrons/arrows automatically in RTL (`ScaleX = -1`), `MirrorInRtl` to force on/off. (2) `StatCard` trends
+  showed "4.2%+" → trend badge forced `FlowDirection=LeftToRight` (signed numbers reorder inside RTL text).
+- **Gotcha (G24):** `PrintWindow` captures of an RTL window come out **mirrored** (title bar too) — a mirrored DC,
+  not an app bug. The capture script flips the bitmap (`-Flip`). WinUI dialogs (`DisplayAlert`) are outside the
+  window's UIA tree: click them by coordinates. MAUI `Entry` on Windows exposes no ValuePattern and SendKeys did not
+  reach it; to change a saved setting for testing, edit `%LOCALAPPDATA%\User Name\com.companyname.apptemplate\
+  Settings\preferences.dat` (sandboxed runs also write a copy under `Packages\<host>\LocalCache\Local\…`).
+- **Unverified:** Android RTL (no emulator); `IconButton` press animation combined with the mirror (logic only).
 
 ### 2026-11-29 — Phase 4 chunk 2: localization + analytics
 

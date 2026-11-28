@@ -84,7 +84,7 @@ available) in light and dark; findings and fixes are logged.
 
 - [x] **Refresh tokens:** `AuthHeaderHandler` retries once after `POST auth/refresh` on 401 (single-flight lock), expires the session if refresh fails. Tests.
 - [x] **Connectivity:** `IConnectivityService` + an `OfflineBanner` ~~organism~~ molecule; facades skip network calls when offline and keep cached data.
-- [x] **Localization:** ~~`Resources/Strings/AppResources.resx`~~ `AppTemplate.Core/Resources/Strings.resx` (+ Arabic sample), `ILocalizationService`, language switch in Settings. RTL: `FlowDirection` applied; **visual check still open** (memory.md Known issues).
+- [x] **Localization:** ~~`Resources/Strings/AppResources.resx`~~ `AppTemplate.Core/Resources/Strings.resx` (+ Arabic sample), `ILocalizationService`, language switch in Settings. RTL: `FlowDirection` + mirrored directional icons, **verified on Windows 2026-11-29**; Android RTL still to check.
 - [x] **Logging & crash reporting:** `ILogger` everywhere (facades, auth handler, refresher; `ApiClient` still to do); pluggable crash provider (Sentry / App Center successor / Application Insights) behind `ICrashReporter`, `CrashLogger` as the default.
 - [x] **Analytics:** `IAnalytics` (Track/Screen) with a debug implementation; screen tracking from `BasePage`.
 - [ ] **Local cache:** optional SQLite (`sqlite-net-pcl`) cache behind a repository decorator (`CachedHomeRepository` example), as described in state-management.md §9.

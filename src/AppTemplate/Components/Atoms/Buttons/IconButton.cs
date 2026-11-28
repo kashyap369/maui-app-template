@@ -1,4 +1,5 @@
 using AppTemplate.Animations;
+using AppTemplate.Components.Atoms.Iconography;
 
 namespace AppTemplate.Components.Atoms.Buttons;
 
@@ -17,7 +18,17 @@ public class IconButton : Button
 {
     public static readonly BindableProperty IconProperty = BindableProperty.Create(
         nameof(Icon), typeof(string), typeof(IconButton), string.Empty,
-        propertyChanged: (b, _, n) => ((IconButton)b).Text = (string?)n);
+        propertyChanged: (b, _, n) =>
+        {
+            var button = (IconButton)b;
+            button.Text = (string?)n;
+            IconMirroring.Apply(button, button.Icon, button.MirrorInRtl);
+        });
+
+    /// <summary>Right-to-left: null (default) flips directional glyphs (back chevron…) automatically; true/false forces it.</summary>
+    public static readonly BindableProperty MirrorInRtlProperty = BindableProperty.Create(
+        nameof(MirrorInRtl), typeof(bool?), typeof(IconButton), null,
+        propertyChanged: (b, _, _) => IconMirroring.Apply((IconButton)b, ((IconButton)b).Icon, ((IconButton)b).MirrorInRtl));
 
     public static readonly BindableProperty VariantProperty = BindableProperty.Create(
         nameof(Variant), typeof(IconButtonVariant), typeof(IconButton), IconButtonVariant.Ghost,
@@ -50,9 +61,11 @@ public class IconButton : Button
         Behaviors.Add(new PressFeedbackBehavior { Scale = 0.92 });
         ApplySize();
         ApplyColors();
+        IconMirroring.Track(this, () => Icon, () => MirrorInRtl);
     }
 
     public string Icon { get => (string)GetValue(IconProperty); set => SetValue(IconProperty, value); }
+    public bool? MirrorInRtl { get => (bool?)GetValue(MirrorInRtlProperty); set => SetValue(MirrorInRtlProperty, value); }
     public IconButtonVariant Variant { get => (IconButtonVariant)GetValue(VariantProperty); set => SetValue(VariantProperty, value); }
     public ControlSize Size { get => (ControlSize)GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
     public double IconSize { get => (double)GetValue(IconSizeProperty); set => SetValue(IconSizeProperty, value); }

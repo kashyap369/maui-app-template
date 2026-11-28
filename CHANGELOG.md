@@ -19,6 +19,8 @@ Each version is a git tag `vX.Y.Z` and matches `TemplateInfo.TemplateVersion`. H
   Shell, applies RTL). Tabs, Login, Home, Settings and validation messages translated.
 - `LoginForm.EmailLabel` / `PasswordLabel` / `ForgotPasswordText` for translated texts.
 - Analytics: `IAnalytics` (screens, events, consent) + `AnalyticsEvents`, default `DebugAnalytics`; `BasePage` tracks screens.
+- Right-to-left: `IconMirroring`; `AppIcon` / `IconButton` flip directional glyphs (chevrons, arrows) automatically,
+  `MirrorInRtl` to override.
 
 ### Changed
 - `HomeFacade` constructor takes `IConnectivityService` (and an optional logger).
@@ -28,6 +30,7 @@ Each version is a git tag `vX.Y.Z` and matches `TemplateInfo.TemplateVersion`. H
 - `AppShell` is registered transient; `App` builds the Shell itself (`CreateShell`).
 
 ### Fixed
+- `StatCard` trend ("+4.2%") no longer reorders to "4.2%+" in right-to-left languages.
 - CI installs the full `maui` workload (restore evaluates every target framework); actions on v5.
 
 ## [0.3.0] — 2026-11-29
