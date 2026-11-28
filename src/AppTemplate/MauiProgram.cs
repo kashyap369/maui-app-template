@@ -1,4 +1,4 @@
-﻿using AppTemplate.Components.Atoms.Inputs;
+using AppTemplate.Components.Atoms.Inputs;
 using AppTemplate.Config;
 using AppTemplate.Core.Api;
 using AppTemplate.Core.Auth;
@@ -7,6 +7,7 @@ using AppTemplate.Core.Diagnostics;
 using AppTemplate.Core.Network;
 using AppTemplate.Core.Features.Auth;
 using AppTemplate.Core.Features.Home;
+using AppTemplate.Core.Localization;
 using AppTemplate.Features.Auth;
 using AppTemplate.Features.Gallery;
 using AppTemplate.Features.Home;
@@ -56,6 +57,8 @@ public static class MauiProgram
 #endif
 
         var app = builder.Build();
+        // Before any XAML exists: translated text ({x:Static res:Strings.*}) is read when a page is created.
+        app.Services.GetRequiredService<ILocalizationService>().Initialize();
         ConnectDiagnostics(app.Services);
         return app;
     }
@@ -84,6 +87,8 @@ public static class MauiProgram
         // Infrastructure behind Core interfaces. Swap an implementation here, nowhere else.
         services.AddSingleton<IConnectivityService, ConnectivityService>();
         services.AddSingleton<ICrashReporter, LocalCrashReporter>(); // or SentryCrashReporter, see LocalCrashReporter
+        services.AddSingleton<IAnalytics, DebugAnalytics>();          // or FirebaseAnalytics, see DebugAnalytics
+        services.AddSingleton<ILocalizationService, LocalizationService>();
 
         services.AddSingleton<ThemeService>();
         services.AddSingleton<INavigationService, NavigationService>();
@@ -143,7 +148,7 @@ public static class MauiProgram
     /// <summary>Shell + every page and ViewModel. Add two lines here for each new page.</summary>
     private static IServiceCollection AddFeatures(this IServiceCollection services)
     {
-        services.AddSingleton<AppShell>();
+        services.AddTransient<AppShell>(); // transient: rebuilt on a language change (App.ReloadShell)
 
         services.AddTransient<StartupPage>().AddTransient<StartupViewModel>();
         services.AddTransient<LoginPage>().AddTransient<LoginViewModel>();

@@ -53,6 +53,10 @@
                 <ui:Card>
                     <ui:LoginForm SubmitCommand="{Binding ToastCommand}" />
                 </ui:Card>
+                <ui:Card>
+                    <!-- Custom texts (how pages pass translations) -->
+                    <ui:LoginForm EmailLabel="Work email" ForgotPasswordCommand="{Binding ToastCommand}" ForgotPasswordText="Reset it" PasswordLabel="Passphrase" SubmitCommand="{Binding ToastCommand}" SubmitText="Continue" />
+                </ui:Card>
 
                 <ui:SectionHeader IsCompact="True" Title="RegisterForm (validated by the ViewModel)" />
                 <ui:Card>

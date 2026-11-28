@@ -10,6 +10,7 @@ namespace AppTemplate.Components.Organisms.Forms;
 ///               FormError="{Binding FormError}" IsBusy="{Binding IsBusy}"
 ///               SubmitCommand="{Binding LoginCommand}" ForgotPasswordCommand="{Binding ForgotPasswordCommand}" /&gt;
 /// </code>
+/// Texts (translate from the page): SubmitText · EmailLabel · PasswordLabel · ForgotPasswordText.
 /// </summary>
 public partial class LoginForm : ContentView
 {
@@ -40,6 +41,19 @@ public partial class LoginForm : ContentView
     public static readonly BindableProperty SubmitTextProperty = BindableProperty.Create(
         nameof(SubmitText), typeof(string), typeof(LoginForm), "Sign in",
         propertyChanged: (b, _, n) => ((LoginForm)b).SubmitButton.Text = (string)n);
+
+    // Visible texts: English defaults, so the kit works untranslated; pages pass {x:Static res:Strings.*}.
+    public static readonly BindableProperty EmailLabelProperty = BindableProperty.Create(
+        nameof(EmailLabel), typeof(string), typeof(LoginForm), "Email",
+        propertyChanged: (b, _, n) => ((LoginForm)b).EmailField.Title = (string)n);
+
+    public static readonly BindableProperty PasswordLabelProperty = BindableProperty.Create(
+        nameof(PasswordLabel), typeof(string), typeof(LoginForm), "Password",
+        propertyChanged: (b, _, n) => ((LoginForm)b).PasswordInput.Title = (string)n);
+
+    public static readonly BindableProperty ForgotPasswordTextProperty = BindableProperty.Create(
+        nameof(ForgotPasswordText), typeof(string), typeof(LoginForm), "Forgot password?",
+        propertyChanged: (b, _, n) => ((LoginForm)b).ForgotLink.Text = (string)n);
 
     public static readonly BindableProperty SubmitCommandProperty = BindableProperty.Create(
         nameof(SubmitCommand), typeof(ICommand), typeof(LoginForm), null,
@@ -76,6 +90,9 @@ public partial class LoginForm : ContentView
     public string? FormError { get => (string?)GetValue(FormErrorProperty); set => SetValue(FormErrorProperty, value); }
     public bool IsBusy { get => (bool)GetValue(IsBusyProperty); set => SetValue(IsBusyProperty, value); }
     public string SubmitText { get => (string)GetValue(SubmitTextProperty); set => SetValue(SubmitTextProperty, value); }
+    public string EmailLabel { get => (string)GetValue(EmailLabelProperty); set => SetValue(EmailLabelProperty, value); }
+    public string PasswordLabel { get => (string)GetValue(PasswordLabelProperty); set => SetValue(PasswordLabelProperty, value); }
+    public string ForgotPasswordText { get => (string)GetValue(ForgotPasswordTextProperty); set => SetValue(ForgotPasswordTextProperty, value); }
     public ICommand? SubmitCommand { get => (ICommand?)GetValue(SubmitCommandProperty); set => SetValue(SubmitCommandProperty, value); }
     public ICommand? ForgotPasswordCommand { get => (ICommand?)GetValue(ForgotPasswordCommandProperty); set => SetValue(ForgotPasswordCommandProperty, value); }
 

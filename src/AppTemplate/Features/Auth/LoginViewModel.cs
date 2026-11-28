@@ -1,5 +1,7 @@
 using AppTemplate.Common;
+using AppTemplate.Core.Diagnostics;
 using AppTemplate.Core.Features.Auth;
+using AppTemplate.Core.Resources;
 using AppTemplate.Core.Validation;
 using AppTemplate.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -11,7 +13,8 @@ namespace AppTemplate.Features.Auth;
 /// Page state for the login screen: field values, field errors, and the sign-in command.
 /// Rules come from Core <see cref="Validate"/>; the work is delegated to <see cref="AuthFacade"/>.
 /// </summary>
-public sealed partial class LoginViewModel(AuthFacade auth, INavigationService navigation, IDialogService dialogs) : ViewModelBase
+public sealed partial class LoginViewModel(
+    AuthFacade auth, INavigationService navigation, IDialogService dialogs, IAnalytics analytics) : ViewModelBase
 {
     [ObservableProperty]
     public partial string Email { get; set; } = string.Empty;
@@ -36,8 +39,8 @@ public sealed partial class LoginViewModel(AuthFacade auth, INavigationService n
     private async Task LoginAsync()
     {
         FormError = null;
-        EmailError = Validate.First(Validate.Required(Email, "Email"), Validate.Email(Email));
-        PasswordError = Validate.First(Validate.Required(Password, "Password"), Validate.MinLength(Password, 4, "Password"));
+        EmailError = Validate.First(Validate.Required(Email, Strings.Login_Email), Validate.Email(Email));
+        PasswordError = Validate.First(Validate.Required(Password, Strings.Login_Password), Validate.MinLength(Password, 4, Strings.Login_Password));
         if (!Validate.AllValid(EmailError, PasswordError)) return;
 
         IsBusy = true;
@@ -46,10 +49,14 @@ public sealed partial class LoginViewModel(AuthFacade auth, INavigationService n
             var error = await auth.LoginAsync(Email, Password);
             if (error is null)
             {
+                analytics.Track(AnalyticsEvents.LoginSucceeded);
                 Password = string.Empty; // never keep secrets in memory longer than needed
                 await navigation.GoToRootAsync(Routes.Main);
                 return;
             }
+
+            // The error KIND only - never the email or the server message (personal data, see IAnalytics).
+            analytics.Track(AnalyticsEvents.LoginFailed, new Dictionary<string, string> { ["kind"] = error.Kind.ToString() });
 
             // Map server field errors (ProblemDetails "errors") onto the fields; show the rest at form level.
             EmailError = error.For("email");
@@ -64,5 +71,5 @@ public sealed partial class LoginViewModel(AuthFacade auth, INavigationService n
 
     [RelayCommand]
     private Task ForgotPasswordAsync() =>
-        dialogs.AlertAsync("Forgot password", "Wire this to your API's reset-password endpoint (see docs/guide.md).");
+        dialogs.AlertAsync(Strings.Login_ForgotPasswordTitle, Strings.Login_ForgotPasswordMessage);
 }

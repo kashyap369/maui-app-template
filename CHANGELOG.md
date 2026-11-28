@@ -14,11 +14,18 @@ Each version is a git tag `vX.Y.Z` and matches `TemplateInfo.TemplateVersion`. H
 - `OfflineBanner` molecule (InlineAlert preset), shown on Home and in the Gallery.
 - `ICrashReporter` (+ `RecordingCrashReporter`) and the default `LocalCrashReporter`; global crashes routed to it,
   tagged with the signed-in user id. `ILogger<T>` in Core services.
+- Localization: `Core/Resources/Strings.resx` (English) + `Strings.ar.resx` (Arabic, right-to-left sample), typed
+  `Strings` class generated at build, `Languages` + `ILocalizationService`, language switch in Settings (rebuilds the
+  Shell, applies RTL). Tabs, Login, Home, Settings and validation messages translated.
+- `LoginForm.EmailLabel` / `PasswordLabel` / `ForgotPasswordText` for translated texts.
+- Analytics: `IAnalytics` (screens, events, consent) + `AnalyticsEvents`, default `DebugAnalytics`; `BasePage` tracks screens.
 
 ### Changed
 - `HomeFacade` constructor takes `IConnectivityService` (and an optional logger).
 - `AuthHeaderHandler` constructor takes `ITokenRefresher`.
 - `CrashLogger.Write("WinUI", …)` → `CrashLogger.Report(source, ex, isFatal)`.
+- `Validate.*` messages come from `Strings`; the `field` parameter is now optional (`null` = "This field", translated).
+- `AppShell` is registered transient; `App` builds the Shell itself (`CreateShell`).
 
 ### Fixed
 - CI installs the full `maui` workload (restore evaluates every target framework); actions on v5.

@@ -13,6 +13,7 @@
     xmlns:auth="clr-namespace:AppTemplate.Features.Auth"
     xmlns:gallery="clr-namespace:AppTemplate.Features.Gallery"
     xmlns:home="clr-namespace:AppTemplate.Features.Home"
+    xmlns:res="clr-namespace:AppTemplate.Core.Resources;assembly=AppTemplate.Core"
     xmlns:settings="clr-namespace:AppTemplate.Features.Settings"
     xmlns:startup="clr-namespace:AppTemplate.Features.Startup"
     xmlns:ui="http://schemas.apptemplate.app/ui"
@@ -24,18 +25,18 @@
     <ShellContent ContentTemplate="{DataTemplate auth:LoginPage}" Route="login" />
 
     <TabBar Route="main">
-        <ShellContent ContentTemplate="{DataTemplate home:HomePage}" Route="home" Title="Home">
+        <ShellContent ContentTemplate="{DataTemplate home:HomePage}" Route="home" Title="{x:Static res:Strings.Tab_Home}">
             <ShellContent.Icon>
                 <FontImageSource FontFamily="Lucide" Glyph="{x:Static ui:Icons.House}" Size="22" />
             </ShellContent.Icon>
         </ShellContent>
         <!-- Component gallery: remove this tab (or wrap it in a debug-only check) before shipping. -->
-        <ShellContent ContentTemplate="{DataTemplate gallery:GalleryPage}" Route="gallery" Title="Components">
+        <ShellContent ContentTemplate="{DataTemplate gallery:GalleryPage}" Route="gallery" Title="{x:Static res:Strings.Tab_Components}">
             <ShellContent.Icon>
                 <FontImageSource FontFamily="Lucide" Glyph="{x:Static ui:Icons.LayoutGrid}" Size="22" />
             </ShellContent.Icon>
         </ShellContent>
-        <ShellContent ContentTemplate="{DataTemplate settings:SettingsPage}" Route="settings" Title="Settings">
+        <ShellContent ContentTemplate="{DataTemplate settings:SettingsPage}" Route="settings" Title="{x:Static res:Strings.Tab_Settings}">
             <ShellContent.Icon>
                 <FontImageSource FontFamily="Lucide" Glyph="{x:Static ui:Icons.Settings}" Size="22" />
             </ShellContent.Icon>

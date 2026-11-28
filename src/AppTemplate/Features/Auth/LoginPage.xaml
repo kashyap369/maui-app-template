@@ -8,25 +8,31 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:res="clr-namespace:AppTemplate.Core.Resources;assembly=AppTemplate.Core"
     xmlns:ui="http://schemas.apptemplate.app/ui"
     xmlns:vm="clr-namespace:AppTemplate.Features.Auth"
     x:DataType="vm:LoginViewModel">
 
-    <ui:AuthLayout Subtitle="Sign in to continue" Title="Welcome back">
+    <!-- Every visible text comes from Strings.resx ({x:Static}): read once when the page is built, zero binding cost. -->
+    <ui:AuthLayout Subtitle="{x:Static res:Strings.Login_Subtitle}" Title="{x:Static res:Strings.Login_Title}">
         <ui:LoginForm
             Email="{Binding Email}"
             EmailError="{Binding EmailError}"
+            EmailLabel="{x:Static res:Strings.Login_Email}"
             ForgotPasswordCommand="{Binding ForgotPasswordCommand}"
+            ForgotPasswordText="{x:Static res:Strings.Login_ForgotPassword}"
             FormError="{Binding FormError}"
             IsBusy="{Binding IsBusy}"
             Password="{Binding Password}"
             PasswordError="{Binding PasswordError}"
-            SubmitCommand="{Binding LoginCommand}" />
+            PasswordLabel="{x:Static res:Strings.Login_Password}"
+            SubmitCommand="{Binding LoginCommand}"
+            SubmitText="{x:Static res:Strings.Login_Submit}" />
 
         <ui:AuthLayout.Footer>
             <ui:InlineAlert
-                Message="Mock API is on: any valid email signs in. Use the password 'wrong' to see the error state."
-                Title="Demo mode"
+                Message="{x:Static res:Strings.Login_DemoMessage}"
+                Title="{x:Static res:Strings.Login_DemoTitle}"
                 Tone="Info" />
         </ui:AuthLayout.Footer>
     </ui:AuthLayout>

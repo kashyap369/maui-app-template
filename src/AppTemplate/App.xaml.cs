@@ -1,22 +1,27 @@
 ﻿using AppTemplate.Core.Auth;
 using AppTemplate.Core.Features.Home;
+using AppTemplate.Core.Localization;
+using AppTemplate.Core.Resources;
 using AppTemplate.Services;
 
 namespace AppTemplate;
 
 public partial class App : Application
 {
-    private readonly AppShell _shell;
+    private readonly IServiceProvider _services;
     private readonly ThemeService _theme;
+    private readonly ILocalizationService _localization;
 
-    public App(AppShell shell, ThemeService theme, SessionStore session, HomeFacade home,
-               INavigationService navigation, IToastService toast)
+    public App(IServiceProvider services, ThemeService theme, ILocalizationService localization, SessionStore session,
+               HomeFacade home, INavigationService navigation, IToastService toast)
     {
         InitializeComponent();
-        _shell = shell;
+        _services = services;
         _theme = theme;
+        _localization = localization;
 
         // Apply the saved theme before the first page renders (no light flash in dark mode).
+        // (The saved language is applied even earlier, in MauiProgram, before any XAML is created.)
         theme.Initialize(this);
 
         // ONE place reacts to the session ending: clear per-user caches, then go to login.
@@ -25,15 +30,35 @@ public partial class App : Application
             home.Reset();
             await navigation.GoToRootAsync(Routes.Login);
             if (reason == SessionEndReason.Expired)
-                await toast.ShowAsync("Your session expired. Please sign in again.");
+                await toast.ShowAsync(Strings.App_SessionExpired);
         });
+
+        // Translations are read when a page is built, so a language change rebuilds the Shell.
+        localization.LanguageChanged += (_, _) => MainThread.BeginInvokeOnMainThread(ReloadShell);
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        var window = new Window(_shell) { Title = AppInfo.Current.Name };
+        var window = new Window(CreateShell()) { Title = AppInfo.Current.Name };
         // The native window doesn't exist yet during theme.Initialize, so set the system bar icons once it does.
         window.Created += (_, _) => _theme.ApplySystemBars();
         return window;
+    }
+
+    private AppShell CreateShell()
+    {
+        var shell = _services.GetRequiredService<AppShell>(); // transient: a fresh Shell, fresh pages
+        // Right-to-left languages mirror the whole UI; children inherit FlowDirection.
+        shell.FlowDirection = _localization.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        return shell;
+    }
+
+    /// <summary>Swap in a new Shell already showing the Settings tab (where the language was changed).</summary>
+    private void ReloadShell()
+    {
+        if (Windows.Count == 0) return;
+        var shell = CreateShell();
+        shell.ShowTab(Routes.Settings); // set before it is shown: the Startup page is never created
+        Windows[0].Page = shell;
     }
 }

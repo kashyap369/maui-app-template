@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:res="clr-namespace:AppTemplate.Core.Resources;assembly=AppTemplate.Core"
     xmlns:ui="http://schemas.apptemplate.app/ui"
     xmlns:vm="clr-namespace:AppTemplate.Features.Home"
     x:DataType="vm:HomeViewModel">
@@ -12,14 +13,14 @@
         IsRefreshing="{Binding IsRefreshing}"
         RefreshCommand="{Binding RefreshCommand}"
         Subtitle="{Binding Greeting}"
-        Title="Home"
+        Title="{x:Static res:Strings.Home_Title}"
         TrailingCommand="{Binding ShowNotificationsCommand}"
-        TrailingDescription="Notifications"
+        TrailingDescription="{x:Static res:Strings.Home_Notifications}"
         TrailingIcon="{x:Static ui:Icons.Bell}">
 
         <ui:StateView
-            EmptyMessage="Your dashboard fills up as soon as you have activity."
-            EmptyTitle="Nothing to show yet"
+            EmptyMessage="{x:Static res:Strings.Home_EmptyMessage}"
+            EmptyTitle="{x:Static res:Strings.Home_EmptyTitle}"
             ErrorMessage="{Binding Home.ErrorMessage}"
             RetryCommand="{Binding RetryCommand}"
             State="{Binding Home.State}">
@@ -28,7 +29,7 @@
 
                 <!-- Inside the content on purpose: offline WITH cached data shows this banner;
                      offline WITHOUT data shows StateView's error (HomeFacade.OfflineMessage) instead. -->
-                <ui:OfflineBanner IsOffline="{Binding IsOffline}" />
+                <ui:OfflineBanner IsOffline="{Binding IsOffline}" Message="{x:Static res:Strings.Home_OfflineBanner}" />
 
                 <!-- Stats: 2 columns that wrap. BindableLayout is right for a handful of items;
                      use CollectionView for long or unbounded lists. -->
@@ -56,7 +57,7 @@
                 </FlexLayout>
 
                 <VerticalStackLayout Spacing="{StaticResource Space2}">
-                    <Label Style="{StaticResource TextOverline}" Text="Recent activity" />
+                    <Label Style="{StaticResource TextOverline}" Text="{x:Static res:Strings.Home_RecentActivity}" />
                     <ui:Card Padding="16,4">
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding Activity}">
                             <BindableLayout.ItemTemplate>

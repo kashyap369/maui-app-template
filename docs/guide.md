@@ -462,7 +462,10 @@ Validate on submit, clear on edit. Add new rules to `Core/Validation/Validate.cs
 | Platform-specific value | `{OnPlatform Android=16, iOS=20, Default=18}` in XAML; `DeviceInfo.Platform` in C# |
 | Platform-specific native tweak | Handler mapper (see `BorderlessHandlers.cs`) — filter on your own subclass |
 | Debug-only UI | `#if DEBUG` in C#; e.g. register the Gallery tab only in Debug |
-| Localization | Add `Resources/Strings/AppResources.resx` (+ `.fr.resx` …), use `{x:Static res:AppResources.Key}` |
+| Translated text in XAML | `xmlns:res="clr-namespace:<App>.Core.Resources;assembly=<App>.Core"` then `Text="{x:Static res:Strings.Orders_Title}"`. Add the key to `Strings.resx` **and** every `Strings.<code>.resx` (a test fails otherwise) |
+| Translated text in C# | `Strings.Orders_Empty`; with values `string.Format(Strings.Orders_Count, n)`. Validation: pass the translated field name, `Validate.Required(Name, Strings.Orders_Name)` |
+| Add a language | Copy `Strings.ar.resx` to `Strings.<code>.resx`, translate every value (keep `{0}` placeholders), add `new("<code>", "<native name>")` to `Languages.Supported`. It appears in Settings → Language |
+| Track an event | Add a name to `AnalyticsEvents`, then `analytics.Track(AnalyticsEvents.OrderPlaced, new Dictionary<string, string> { ["items"] = "3" })`. Screens are tracked by `BasePage` |
 | Status bar color | CommunityToolkit `StatusBarBehavior` on the page |
 | Haptics | `HapticFeedback.Default.Perform(HapticFeedbackType.Click)` on important taps |
 

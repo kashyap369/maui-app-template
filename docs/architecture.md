@@ -165,8 +165,36 @@ Tests use `FakeConnectivityService.Set(false)`.
   `AddSingleton<ICrashReporter, …>` line in `MauiProgram.AddPlatform`. Report handled-but-unexpected exceptions
   with `reporter.Report(ex, "Where")`.
 
+### Analytics
+
+`IAnalytics` (Core/Diagnostics): `Screen(name)` + `Track(event, properties)` + `IsEnabled` (consent). `BasePage`
+reports every page appearance (name = class without "Page"; override `ScreenName`). Event names live in
+`AnalyticsEvents`. Default `DebugAnalytics` only logs and persists the consent flag; swap the one
+`AddSingleton<IAnalytics, …>` line for Firebase / PostHog / Mixpanel. Never send personal data (emails, names,
+typed text) as properties — send kinds and counts (`LoginFailed` sends `kind=Unauthorized`, not the email).
+
 `ApiClient` **does not throw** for HTTP or network problems; callers branch on `result.IsSuccess`. Exceptions mean
 bugs. `async void` is allowed only for event handlers, and those must catch (see `BasePage.OnAppearing`).
+
+## 6b. Localization
+
+```
+src/AppTemplate.Core/Resources/Strings.resx      English (neutral) — the typed Strings class is generated at build
+src/AppTemplate.Core/Resources/Strings.ar.resx   one file per language (Arabic = right-to-left sample)
+Core/Localization/Languages.cs                   Supported list + Resolve(choice, device) + Apply(culture)  (tested)
+Services/LocalizationService.cs                  ILocalizationService: Preferences + LanguageChanged
+```
+
+- Strings live in **Core**, not the app: validation messages and facade messages (`HomeFacade.OfflineMessage`)
+  are user-facing and are produced there. XAML reads them with `{x:Static res:Strings.Key}`.
+- **Startup:** `MauiProgram` calls `ILocalizationService.Initialize()` right after `Build()`, before any XAML exists.
+  "System" follows the device when its language is translated, else English.
+- **Switching:** Settings → `SetLanguage(code)` → `LanguageChanged` → `App.ReloadShell()` builds a **new** Shell
+  (`AppShell` is transient), sets `FlowDirection` (RTL for Arabic), pre-selects the Settings tab with
+  `AppShell.ShowTab` (no Startup page, no navigation race — G5), and swaps `Window.Page`. Pages are recreated, so
+  `x:Static` text is re-read; no runtime binding per string. Singleton facades keep their data (no re-download).
+- **Components** never read `Strings`: they have English defaults and text properties (`LoginForm.EmailLabel` …)
+  that pages fill with translations. The kit stays reusable across apps.
 
 ## 7. Session lifecycle
 

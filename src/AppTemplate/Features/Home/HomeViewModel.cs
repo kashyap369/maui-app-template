@@ -5,6 +5,7 @@ using AppTemplate.Components.Molecules.Cards;
 using AppTemplate.Core.Auth;
 using AppTemplate.Core.Features.Home;
 using AppTemplate.Core.Network;
+using AppTemplate.Core.Resources;
 using AppTemplate.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -26,7 +27,7 @@ public sealed partial class HomeViewModel(HomeFacade home, SessionStore session,
     /// <summary>Bound directly from XAML: Home.State, Home.ErrorMessage.</summary>
     public HomeFacade Home { get; } = home;
 
-    public string Greeting => session.CurrentUser is { } user ? $"Good to see you, {user.FirstName}" : "Welcome";
+    public string Greeting => session.CurrentUser is { } user ? string.Format(Strings.Home_Greeting, user.FirstName) : Strings.Home_Welcome;
 
     [ObservableProperty]
     public partial IReadOnlyList<StatTile> Stats { get; private set; } = [];
@@ -75,7 +76,7 @@ public sealed partial class HomeViewModel(HomeFacade home, SessionStore session,
     private Task OpenActivityAsync(ActivityRow row) => toast.ShowAsync($"Open \"{row.Title}\" - add a details page (docs/guide.md)");
 
     [RelayCommand]
-    private Task ShowNotificationsAsync() => toast.ShowAsync("No new notifications");
+    private Task ShowNotificationsAsync() => toast.ShowAsync(Strings.Home_NoNotifications);
 
     private void OnHomeChanged(object? sender, PropertyChangedEventArgs e)
     {

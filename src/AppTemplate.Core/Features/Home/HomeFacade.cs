@@ -2,6 +2,7 @@ using AppTemplate.Core.Api;
 using AppTemplate.Core.Common;
 using AppTemplate.Core.Config;
 using AppTemplate.Core.Network;
+using AppTemplate.Core.Resources;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -16,7 +17,8 @@ namespace AppTemplate.Core.Features.Home;
 /// </summary>
 public sealed partial class HomeFacade : ObservableObject
 {
-    public const string OfflineMessage = "You're offline. Connect to the internet and try again.";
+    /// <summary>Shown on a first load while offline. Translated (Strings.Home_Offline).</summary>
+    public static string OfflineMessage => Strings.Home_Offline;
 
     private readonly IHomeRepository _repository;
     private readonly AppSettings _settings;

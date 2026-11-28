@@ -211,7 +211,7 @@ Every component below appears in the in-app Gallery (Components tab).
 | Component | Category | Key properties | Notes / customization |
 |---|---|---|---|
 | `AppHeader` | Navigation | `Title`, `Subtitle`, `IsLargeTitle`, `ShowBack`, `BackCommand`, `TrailingIcon`, `TrailingDescription`, `TrailingCommand` | Rendered by `ScreenLayout`. |
-| `LoginForm` | Forms | `Email`, `Password` (two-way), `EmailError`, `PasswordError`, `FormError`, `IsBusy`, `SubmitText`, `SubmitCommand`, `ForgotPasswordCommand` | Shakes on a new `FormError`. |
+| `LoginForm` | Forms | `Email`, `Password` (two-way), `EmailError`, `PasswordError`, `FormError`, `IsBusy`, `SubmitText`, `SubmitCommand`, `ForgotPasswordCommand` | Shakes on a new `FormError`. Texts for translation: `EmailLabel`, `PasswordLabel`, `ForgotPasswordText` (English defaults). |
 | `RegisterForm` | Forms | `FullName`, `Email`, `Password`, `ConfirmPassword`, `AcceptTerms` (two-way) + one `…Error` each, `FormError`, `IsBusy`, `SubmitCommand`, `TermsCommand` | `SubmitText`, `TermsText`, `ShowConfirmPassword`, `ShowTerms`, `ButtonColor` |
 | `StateView` | DataDisplay | `State` (`ScreenState`), content, `LoadingView`, `Empty*`, `ErrorTitle`, `ErrorMessage`, `RetryCommand` | Loading/content/empty/error, cross-faded, lazy. |
 | `ListSection` | DataDisplay | `Title`, `ActionText`, `ActionCommand`, content (rows), `FooterText` | `IsCompactHeader`, `CardColor`, `CornerRadius`, `ContentPadding` |
