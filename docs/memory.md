@@ -21,7 +21,9 @@ the gotchas already paid for, and an append-only session log.
 | Demo features | Startup, Login, Home (dashboard), Gallery, Settings — all on mock repositories |
 | Docs | overview, goal, techstack, architecture, atomic-design, design-system, state-management, performance, guide, platforms, rules, plan, memory |
 | Scripts | `new-app.ps1` (verified: renamed copy builds + tests pass), `update-icons.ps1` |
-| Repository | Not under git yet; will be pushed to GitHub (plan.md Phase 3) |
+| Repository | Private GitHub repo [kashyap369/maui-app-template](https://github.com/kashyap369/maui-app-template), marked as a **template repository**; branch `main` |
+| Version | **v0.3.0** (tag + GitHub release; `TemplateInfo.TemplateVersion`); history in `CHANGELOG.md` |
+| CI | `.github/workflows/ci.yml`: Windows + Android (Release, warnings as errors) + tests required; iOS/Mac Catalyst job optional (`continue-on-error`) |
 
 ### What's next
 

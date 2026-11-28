@@ -64,14 +64,16 @@ available) in light and dark; findings and fixes are logged.
 
 **Goal:** the template lives on GitHub, every push is built and tested, and apps know which template version they started from.
 
-- [ ] `git init`, first commit, push to GitHub (owner's account). Add `.gitattributes` (`* text=auto`, `*.ttf binary`, `*.png binary`).
-- [ ] GitHub Actions workflow `.github/workflows/ci.yml`: `windows-latest` → restore workloads, build Windows + Android,
+- [x] `git init`, first commit, push to GitHub (owner's account). Add `.gitattributes` (`* text=auto`, `*.ttf binary`, `*.png binary`).
+      → private repo [kashyap369/maui-app-template](https://github.com/kashyap369/maui-app-template).
+- [x] GitHub Actions workflow `.github/workflows/ci.yml`: `windows-latest` → restore workloads, build Windows + Android,
       `dotnet test`; optional `macos-latest` job for iOS/Catalyst build.
-- [ ] `CHANGELOG.md` (Keep a Changelog format) starting at v0.1 / v0.2; tag releases `v0.2.0`…
-- [ ] Record the template version in the app: `TemplateVersion` constant + a line in `new-app.ps1` output, so apps can
-      diff against newer template releases.
-- [ ] Mark the repo as a GitHub **template repository** ("Use this template" button) — keep `new-app.ps1` for the rename.
-- [ ] Document "porting improvements back from an app" in rules.md §10.
+- [x] `CHANGELOG.md` (Keep a Changelog format) starting at v0.1 / v0.2; tag releases `v0.2.0`…
+      → v0.1.0 / v0.2.0 documented (no commits exist for them); first tag + GitHub release is **v0.3.0**.
+- [x] Record the template version in the app: `TemplateVersion` constant + a line in `new-app.ps1` output, so apps can
+      diff against newer template releases. → `AppTemplate.Core/Config/TemplateInfo.cs`.
+- [x] Mark the repo as a GitHub **template repository** ("Use this template" button) — keep `new-app.ps1` for the rename.
+- [x] Document "porting improvements back from an app" in rules.md §10 (+ the release procedure).
 
 **Done when:** a push to `main` runs CI green; a tagged release exists; README shows the CI badge.
 
