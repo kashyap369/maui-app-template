@@ -19,7 +19,7 @@ public partial class App : MauiWinUIApplication
 		this.InitializeComponent();
 
 		// WinUI reports UI-thread exceptions here, not on AppDomain.UnhandledException.
-		UnhandledException += (_, e) => AppTemplate.Services.CrashLogger.Write("WinUI", e.Exception);
+		UnhandledException += (_, e) => AppTemplate.Services.CrashLogger.Report("WinUI", e.Exception, isFatal: !e.Handled);
 	}
 
 	protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();

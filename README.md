@@ -16,7 +16,7 @@ AppEntry   SelectField   RegisterForm  AuthLayout    HomePage
 IconTile   StatCard      StateView                   SettingsPage
 OtpInput   MediaCard     BottomSheet
 AppBadge   ListItem      ProfileHeader
-...26      ...22         ...9
+...26      ...23         ...9
 ```
 
 ## What you get
@@ -25,7 +25,7 @@ AppBadge   ListItem      ProfileHeader
 |---|---|
 | **Design tokens** | Palette → semantic tokens → styles. Rebrand by editing one file. |
 | **Themes** | Light / Dark / System, switchable at runtime, persisted. |
-| **UI kit** | 26 atoms, 22 molecules, 9 organisms, 2 layouts, plus every built-in control styled. |
+| **UI kit** | 26 atoms, 23 molecules, 9 organisms, 2 layouts, plus every built-in control styled. |
 | **Customization** | Every component: `Tone`, `Size` (Sm/Md/Lg), `CornerRadius` and per-instance `…Color` overrides; tokens for global changes. |
 | **Icons** | Lucide (2,300+ icons) as a font, with a typed `Icons.*` class. |
 | **Motion** | Motion tokens, reusable animations (fade, pop, shake, pulse, press), XAML behaviors, Lottie. |

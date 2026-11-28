@@ -6,6 +6,23 @@ Each version is a git tag `vX.Y.Z` and matches `TemplateInfo.TemplateVersion`. H
 
 ## [Unreleased]
 
+### Added
+- Refresh tokens: `ITokenRefresher` / `TokenRefresher` (single-flight), `AuthHeaderHandler` refreshes once on 401 and
+  retries; rejected refresh expires the session, unavailable refresh (offline/5xx) keeps it. `RefreshRequest` / `AuthTokens` DTOs.
+- Connectivity: `IConnectivityService` (+ `FakeConnectivityService`), MAUI `ConnectivityService`; `HomeFacade` skips
+  the API while offline, keeps cached data and reloads when back online.
+- `OfflineBanner` molecule (InlineAlert preset), shown on Home and in the Gallery.
+- `ICrashReporter` (+ `RecordingCrashReporter`) and the default `LocalCrashReporter`; global crashes routed to it,
+  tagged with the signed-in user id. `ILogger<T>` in Core services.
+
+### Changed
+- `HomeFacade` constructor takes `IConnectivityService` (and an optional logger).
+- `AuthHeaderHandler` constructor takes `ITokenRefresher`.
+- `CrashLogger.Write("WinUI", …)` → `CrashLogger.Report(source, ex, isFatal)`.
+
+### Fixed
+- CI installs the full `maui` workload (restore evaluates every target framework); actions on v5.
+
 ## [0.3.0] — 2026-11-29
 
 First version under git. Includes the Phase 2 platform fixes (Windows + Android) and Phase 3 (repository, CI, versioning).

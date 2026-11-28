@@ -4,6 +4,7 @@ using AppTemplate.Components.Atoms.Iconography;
 using AppTemplate.Components.Molecules.Cards;
 using AppTemplate.Core.Auth;
 using AppTemplate.Core.Features.Home;
+using AppTemplate.Core.Network;
 using AppTemplate.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -20,7 +21,7 @@ public sealed record ActivityRow(string Id, string Title, string Subtitle, strin
 /// Home dashboard. The DATA lives in <see cref="HomeFacade"/> (singleton, cached); this ViewModel maps it
 /// to display models and handles refresh/retry. Notice there is no HTTP and no styling here.
 /// </summary>
-public sealed partial class HomeViewModel(HomeFacade home, SessionStore session, IToastService toast) : ViewModelBase
+public sealed partial class HomeViewModel(HomeFacade home, SessionStore session, IToastService toast, IConnectivityService connectivity) : ViewModelBase
 {
     /// <summary>Bound directly from XAML: Home.State, Home.ErrorMessage.</summary>
     public HomeFacade Home { get; } = home;
@@ -36,17 +37,29 @@ public sealed partial class HomeViewModel(HomeFacade home, SessionStore session,
     [ObservableProperty]
     public partial bool IsRefreshing { get; set; }
 
+    /// <summary>Drives the OfflineBanner. Cached data stays visible while offline (HomeFacade).</summary>
+    [ObservableProperty]
+    public partial bool IsOffline { get; private set; }
+
     public override async Task OnAppearingAsync()
     {
         // Subscribe while visible, unsubscribe when hidden: a singleton facade must never
         // keep a page's ViewModel alive (classic MAUI memory leak).
         Home.PropertyChanged += OnHomeChanged;
+        connectivity.Changed += OnConnectivityChanged;
+        IsOffline = !connectivity.IsOnline;
         OnPropertyChanged(nameof(Greeting));
         Map();
         await Home.LoadAsync(); // no-op when the cache is fresh
     }
 
-    public override void OnDisappearing() => Home.PropertyChanged -= OnHomeChanged;
+    public override void OnDisappearing()
+    {
+        Home.PropertyChanged -= OnHomeChanged;
+        connectivity.Changed -= OnConnectivityChanged;
+    }
+
+    private void OnConnectivityChanged(object? sender, bool isOnline) => IsOffline = !isOnline;
 
     [RelayCommand]
     private async Task RefreshAsync()

@@ -3,6 +3,8 @@ using AppTemplate.Config;
 using AppTemplate.Core.Api;
 using AppTemplate.Core.Auth;
 using AppTemplate.Core.Config;
+using AppTemplate.Core.Diagnostics;
+using AppTemplate.Core.Network;
 using AppTemplate.Core.Features.Auth;
 using AppTemplate.Core.Features.Home;
 using AppTemplate.Features.Auth;
@@ -53,7 +55,22 @@ public static class MauiProgram
         builder.Logging.AddDebug();
 #endif
 
-        return builder.Build();
+        var app = builder.Build();
+        ConnectDiagnostics(app.Services);
+        return app;
+    }
+
+    /// <summary>Global crashes → the registered <see cref="ICrashReporter"/>; reports tagged with the signed-in user id.</summary>
+    private static void ConnectDiagnostics(IServiceProvider services)
+    {
+        var reporter = services.GetRequiredService<ICrashReporter>();
+        CrashLogger.Attach(reporter);
+
+        var session = services.GetRequiredService<SessionStore>();
+        session.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(SessionStore.CurrentUser)) reporter.SetUser(session.CurrentUser?.Id);
+        };
     }
 
     /// <summary>MAUI essentials behind interfaces, so services can be tested with fakes.</summary>
@@ -61,7 +78,12 @@ public static class MauiProgram
     {
         services.AddSingleton(Preferences.Default);
         services.AddSingleton(SecureStorage.Default);
+        services.AddSingleton(Connectivity.Current);
         services.AddSingleton(TimeProvider.System);
+
+        // Infrastructure behind Core interfaces. Swap an implementation here, nowhere else.
+        services.AddSingleton<IConnectivityService, ConnectivityService>();
+        services.AddSingleton<ICrashReporter, LocalCrashReporter>(); // or SentryCrashReporter, see LocalCrashReporter
 
         services.AddSingleton<ThemeService>();
         services.AddSingleton<INavigationService, NavigationService>();
@@ -76,6 +98,18 @@ public static class MauiProgram
     {
         services.AddSingleton(settings);
         services.AddSingleton<SessionStore>();
+
+        // Refresh calls go through a SEPARATE client without AuthHeaderHandler, so a 401 on refresh can't recurse.
+        const string refreshClient = "AuthRefresh";
+        services.AddHttpClient(refreshClient, client =>
+        {
+            client.BaseAddress = new Uri(settings.ApiBaseUrl);
+            client.Timeout = settings.RequestTimeout;
+        });
+        services.AddSingleton<ITokenRefresher>(sp => new TokenRefresher(
+            sp.GetRequiredService<ITokenStore>(),
+            new ApiClient(sp.GetRequiredService<IHttpClientFactory>().CreateClient(refreshClient)),
+            sp.GetRequiredService<ILogger<TokenRefresher>>()));
 
         // One long-lived HttpClient (recommended on mobile) with the auth middleware in its pipeline.
         services.AddTransient<AuthHeaderHandler>();

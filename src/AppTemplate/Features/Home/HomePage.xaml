@@ -26,6 +26,10 @@
 
             <VerticalStackLayout Spacing="{StaticResource Space6}">
 
+                <!-- Inside the content on purpose: offline WITH cached data shows this banner;
+                     offline WITHOUT data shows StateView's error (HomeFacade.OfflineMessage) instead. -->
+                <ui:OfflineBanner IsOffline="{Binding IsOffline}" />
+
                 <!-- Stats: 2 columns that wrap. BindableLayout is right for a handful of items;
                      use CollectionView for long or unbounded lists. -->
                 <FlexLayout

@@ -17,8 +17,8 @@ The phased roadmap for the template itself. Apps built from the template keep th
 | 0 | Template foundation (v0.1) | ✅ Done 2026-11-22 |
 | 1 | UI kit expansion + customization contract (v0.2) | ✅ Done 2026-11-22 |
 | 2 | Verify on every platform | 🟡 Windows + Android done 2026-11-28 · iOS / Mac need a Mac |
-| 3 | Repository, CI and versioning | ⏭️ **Next** (iOS/Mac part of Phase 2 parked: no Mac) |
-| 4 | App infrastructure services | Planned |
+| 3 | Repository, CI and versioning | ✅ Done 2026-11-29 (v0.3.0, CI green on `main`) |
+| 4 | App infrastructure services | 🟡 In progress — chunk 1 done 2026-11-29 (refresh, connectivity, logging/crashes) |
 | 5 | Remaining components | Planned |
 | 6 | Developer experience (scaffolding) | Planned |
 | 7 | Quality: tests, accessibility, performance baseline | Planned |
@@ -60,7 +60,7 @@ only through UI Automation (screenshots from the agent's session are blank, memo
 **Done when:** all four targets build with 0 warnings and the walkthrough passes on Windows, Android and iOS (Mac if
 available) in light and dark; findings and fixes are logged.
 
-## Phase 3 — Repository, CI and versioning
+## Phase 3 — Repository, CI and versioning ✅
 
 **Goal:** the template lives on GitHub, every push is built and tested, and apps know which template version they started from.
 
@@ -75,16 +75,17 @@ available) in light and dark; findings and fixes are logged.
 - [x] Mark the repo as a GitHub **template repository** ("Use this template" button) — keep `new-app.ps1` for the rename.
 - [x] Document "porting improvements back from an app" in rules.md §10 (+ the release procedure).
 
-**Done when:** a push to `main` runs CI green; a tagged release exists; README shows the CI badge.
+**Done when:** a push to `main` runs CI green; a tagged release exists; README shows the CI badge. ✅ All three true
+(iOS/Catalyst CI job optional and red on Xcode version — memory.md Known issues).
 
 ## Phase 4 — App infrastructure services
 
 **Goal:** the non-UI plumbing almost every app needs, behind interfaces, with fakes and tests.
 
-- [ ] **Refresh tokens:** `AuthHeaderHandler` retries once after `POST auth/refresh` on 401 (single-flight lock), expires the session if refresh fails. Tests.
-- [ ] **Connectivity:** `IConnectivityService` + an `OfflineBanner` organism; facades skip network calls when offline and keep cached data.
+- [x] **Refresh tokens:** `AuthHeaderHandler` retries once after `POST auth/refresh` on 401 (single-flight lock), expires the session if refresh fails. Tests.
+- [x] **Connectivity:** `IConnectivityService` + an `OfflineBanner` ~~organism~~ molecule; facades skip network calls when offline and keep cached data.
 - [ ] **Localization:** `Resources/Strings/AppResources.resx` (+ one sample language), `ILocalizationService`, language switch in Settings, RTL check.
-- [ ] **Logging & crash reporting:** `ILogger` everywhere; pluggable crash provider (Sentry / App Center successor / Application Insights) behind `ICrashReporter`, `CrashLogger` as the default.
+- [x] **Logging & crash reporting:** `ILogger` everywhere (facades, auth handler, refresher; `ApiClient` still to do); pluggable crash provider (Sentry / App Center successor / Application Insights) behind `ICrashReporter`, `CrashLogger` as the default.
 - [ ] **Analytics:** `IAnalytics` (Track/Screen) with a debug implementation; screen tracking from `BasePage`.
 - [ ] **Local cache:** optional SQLite (`sqlite-net-pcl`) cache behind a repository decorator (`CachedHomeRepository` example), as described in state-management.md §9.
 - [ ] **Device services:** `IPermissionService`, `IMediaPicker` (camera/photos), `IShareService`, `ILauncherService` wrappers.

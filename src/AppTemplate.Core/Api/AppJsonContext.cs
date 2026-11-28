@@ -13,6 +13,8 @@ namespace AppTemplate.Core.Api;
 [JsonSerializable(typeof(ProblemDetailsDto))]
 [JsonSerializable(typeof(LoginRequest))]
 [JsonSerializable(typeof(AuthResponse))]
+[JsonSerializable(typeof(RefreshRequest))]
+[JsonSerializable(typeof(AuthTokens))]
 [JsonSerializable(typeof(UserProfile))]
 [JsonSerializable(typeof(DashboardSummary))]
 public partial class AppJsonContext : JsonSerializerContext;

@@ -12,25 +12,25 @@ the gotchas already paid for, and an append-only session log.
 | Area | State |
 |---|---|
 | Solution | `AppTemplate.slnx`: `src/AppTemplate` (MAUI), `src/AppTemplate.Core` (net10.0), `tests/AppTemplate.Core.Tests` |
-| Builds | Windows ✅ 0 warnings · Android ✅ 0 warnings · iOS / Mac Catalyst ⚠️ not built yet (needs a Mac) |
-| Tests | 34 / 34 passing (validation, API client error mapping, auth/session, home facade caching) |
+| Builds | Windows ✅ 0 warnings · Android ✅ 0 warnings (locally and in CI) · iOS / Mac Catalyst ❌ CI job fails on Xcode version (see Known issues), parked |
+| Tests | 51 / 51 passing (validation, API client error mapping, auth/session, refresh tokens, home facade caching + offline) |
 | Runtime check | **Visually verified (Phase 2, 2026-11-28)** on Windows and Android, light + dark: login (validation, error, keyboard), Home, every Gallery page, bottom sheet, OTP, carousel, Settings, sign-out. iOS / Mac Catalyst not run (needs a Mac). |
 | Verified on | **Windows 11 Pro 10.0.26200** (unpackaged Debug, 1440×753 window) · **Android 15 / API 35** emulator `pixel_7_-_api_35` (1080×2400, Gboard) · iOS — not yet · Mac Catalyst — not yet |
-| UI kit | 26 atoms, 22 molecules, 9 organisms, 2 layouts, styled native controls; all follow the customization contract (Tone / Size / CornerRadius / …Color) |
+| UI kit | 26 atoms, 23 molecules, 9 organisms, 2 layouts, styled native controls; all follow the customization contract (Tone / Size / CornerRadius / …Color) |
 | Gallery | Hub + Tokens / Atoms / Molecules / Organisms pages (`gallery-*` routes) |
 | Demo features | Startup, Login, Home (dashboard), Gallery, Settings — all on mock repositories |
 | Docs | overview, goal, techstack, architecture, atomic-design, design-system, state-management, performance, guide, platforms, rules, plan, memory |
 | Scripts | `new-app.ps1` (verified: renamed copy builds + tests pass), `update-icons.ps1` |
 | Repository | Private GitHub repo [kashyap369/maui-app-template](https://github.com/kashyap369/maui-app-template), marked as a **template repository**; branch `main` |
 | Version | **v0.3.0** (tag + GitHub release; `TemplateInfo.TemplateVersion`); history in `CHANGELOG.md` |
-| CI | `.github/workflows/ci.yml`: Windows + Android (Release, warnings as errors) + tests required; iOS/Mac Catalyst job optional (`continue-on-error`) |
+| CI | `.github/workflows/ci.yml`: Windows + Android (Release, warnings as errors) + tests required — **green on `main`** (2026-11-29); iOS/Mac Catalyst job optional (`continue-on-error`), currently red |
+| Infrastructure (Phase 4) | Done: refresh tokens (single-flight), connectivity + `OfflineBanner`, `ILogger` + `ICrashReporter`. Next: localization, analytics, SQLite cache, device services, push (design), deep links |
 
 ### What's next
 
-The roadmap lives in **[plan.md](plan.md)**. Phase 2 is done for Windows + Android; **iOS simulator + Mac Catalyst
-still need a Mac** (checklist in plan.md Phase 2). **Decision 2026-11-29:** no Mac available, so the iOS/Mac part is
-parked and the **next session starts Phase 3** (git + GitHub + CI). Add a `macos-latest` CI job there so iOS/Catalyst
-at least compile on every push. Visual iOS check later via a borrowed/rented Mac or VS Hot Restart to an iPhone.
+The roadmap lives in **[plan.md](plan.md)**. Phases 0, 1, 3 done; Phase 2 done for Windows + Android (iOS/Mac
+parked: no Mac). **Phase 4 is in progress in chunks**; chunk 1 (refresh tokens, connectivity, logging/crash reporting)
+is done. Next chunk: localization + analytics, then SQLite cache + device services, then push design + deep links.
 
 ### Known issues (logged, not fixed)
 
@@ -41,6 +41,7 @@ at least compile on every push. Visual iOS check later via a borrowed/rented Mac
 | Windows | `AppTimePicker` shows the native WinUI hour / minute / AM segments (works, but looks unlike the other fields). | Later polish |
 | Android | `DisplayAlert` confirm dialogs use the stock square gray AlertDialog, not the kit look. | Phase 5 `ConfirmSheet` |
 | Android | BottomSheet scrim does not dim the status-bar / gesture-bar strips (edge-to-edge insets). | Later polish |
+| iOS (CI) | `dotnet workload install maui` pulls the newest iOS SDK (27.2), which requires Xcode 27.2; `macos-latest` has at most Xcode 26.6 → build error "requires Xcode 27.2". Local machine is on iOS SDK 26.5. | Parked by the owner (2026-11-29). Fix: pin the workload (`dotnet workload install maui --version <workload set matching Xcode 26.x>`), or wait for a runner image with Xcode 27.2 |
 
 ---
 
@@ -66,6 +67,9 @@ at least compile on every push. Visual iOS check later via a borrowed/rented Mac
 | D16 | 2026-11-22 | `AppButton.ButtonColor` builds a code Style (BasedOn the variant) with derived pressed/hover/disabled shades | VisualState setters beat local values (G11) | Setting BackgroundColor locally |
 | D17 | 2026-11-22 | Shared bases: `FramedInputBase` (picker/date/time frames) and `FieldBase` (label + control + error/hint) | New inputs/fields get identical behavior for free | Copy-pasting frame/field code |
 | D18 | 2026-11-22 | Gallery split into hub + one page per level | One long page with ~350 elements is slow to open | Single gallery page |
+| D19 | 2026-11-29 | GitHub private repo + template flag; SemVer tags `vX.Y.Z` = `TemplateInfo.TemplateVersion`; CI required on Windows + Android only | `main` always green; apps can diff template versions; no Mac yet | `dotnet new` template package (Phase 6), required macOS job |
+| D20 | 2026-11-29 | Refresh failure split into **Rejected** (expire session) vs **Unavailable** (keep session) | Going through a tunnel must not sign the user out | Expire on any refresh failure |
+| D21 | 2026-11-29 | Infrastructure as Core interfaces (`IConnectivityService`, `ICrashReporter`, `ITokenRefresher`) + MAUI/SDK impls registered in `MauiProgram` | Testable with fakes; vendor SDK swap is one line | Calling MAUI `Connectivity` / Sentry directly from facades |
 
 ---
 
@@ -108,6 +112,38 @@ at least compile on every push. Visual iOS check later via a borrowed/rented Mac
 ## Session log
 
 Newest first. Each entry: what changed, why, decisions, gotchas, what is unverified.
+
+### 2026-11-29 — Phase 3 (repo, CI, versioning) + Phase 4 chunk 1 (refresh, connectivity, crash reporting)
+
+- **Phase 3:** `git init`; private GitHub repo `kashyap369/maui-app-template` (created with `gh`, installed via winget;
+  owner ran `gh auth login`), marked as a template repository. `.gitattributes`, `.github/workflows/ci.yml`,
+  `CHANGELOG.md` (0.1.0 / 0.2.0 / 0.3.0), `TemplateInfo.TemplateVersion` = 0.3.0 printed by `new-app.ps1`, tag +
+  GitHub release `v0.3.0`, CI badge in README, release + porting procedures in rules.md §10. CI green on `main`.
+- **CI gotcha:** restore evaluates **every** TargetFramework in the csproj, so each runner needs the full `maui`
+  workload (Windows also targets ios/maccatalyst) — installing only `maui-windows maui-android` failed with
+  "workloads must be installed: ios". Actions bumped to v5 (Node 20 deprecation).
+- **iOS CI** fails on Xcode version (Known issues). Owner decided to leave iOS for now; job stays optional.
+- **Tag note:** `v0.3.0` points at the first commit, whose CI was red only because of the workflow bug; app code
+  is identical to the green commit. Tag left in place (no re-tagging published tags).
+- **Phase 4 chunk 1:**
+  - Refresh tokens: `ITokenRefresher` / `TokenRefresher` (single-flight `SemaphoreSlim`, skips the call if another
+    request already refreshed), `AuthHeaderHandler` retries once with a cloned request (body buffered first).
+    Rejected → session expires; Unavailable (offline/5xx) → session kept. Separate `AuthRefresh` HttpClient without
+    the handler (no recursion). DTOs `RefreshRequest` / `AuthTokens`.
+  - Connectivity: `IConnectivityService` + `FakeConnectivityService` (Core/**Network** — not "Connectivity", G1/G2),
+    `ConnectivityService` (MAUI; Internet only; events on UI thread). `HomeFacade` skips the API offline, keeps
+    cached data, reloads when back online. `OfflineBanner` molecule (InlineAlert preset; `InlineAlert` got a
+    protected `ShouldShow`/`UpdateVisibility` hook) on Home + Gallery + catalog. Plan said "organism"; it is one
+    job with 2-3 atoms, so molecule (atomic-design §1 "pick the smaller level").
+  - Logging/crashes: `Microsoft.Extensions.Logging.Abstractions` in Core; optional `ILogger<T>` on TokenRefresher,
+    AuthHeaderHandler, HomeFacade. `ICrashReporter` + `RecordingCrashReporter` (Core/Diagnostics), `LocalCrashReporter`
+    (app) as default; `CrashLogger.Attach` routes global crashes to it; user id tagged on session change.
+  - Tests 34 → 51. Docs: architecture.md §6 (refresh flow, connectivity, logging), atomic-design catalog.
+- **Verified:** Windows + Android Debug builds 0 warnings; 51/51 tests; Release + warnings-as-errors builds earlier
+  in the session; CI green on `main` for the Phase 3 commit.
+- **Unverified:** OfflineBanner and offline Home **not checked on screen** (toggle airplane mode on the emulator);
+  refresh flow against a real API (only unit tests, mock mode never returns 401); `LocalCrashReporter` output on a
+  real crash; `ApiClient` itself still has no logging.
 
 ### 2026-11-28 — Phase 2: platform verification (Windows + Android)
 

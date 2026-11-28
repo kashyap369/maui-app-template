@@ -202,6 +202,7 @@ Every component below appears in the in-app Gallery (Components tab).
 | `LabeledProgress` | Data | `Title`, `Progress`, `ValueText` (default %) | `Tone`, `AccentColor`, `BarHeight` |
 | `EmptyState` | Feedback | `Title`, `Message`, `Icon`, `AnimationFile`, `ActionText`, `ActionCommand` | — |
 | `InlineAlert` | Feedback | `Tone`, `Title`, `Message` (hides itself when empty) | `Icon`, `AccentColor`, `CornerRadius` |
+| `OfflineBanner` | Feedback | `IsOffline` (shows only while true); InlineAlert preset: Warning, wifi-off, default text | all InlineAlert props |
 | `SegmentedControl` | Navigation | `ItemsSource`, `SelectedIndex` (two-way), `SelectionChangedCommand` | `Size`, `AccentColor`, `SelectedColor`, `TrackColor` |
 | `TabStrip` | Navigation | `ItemsSource`, `SelectedIndex` (two-way, animated underline), `SelectionChangedCommand` | `AccentColor`, `IndicatorHeight`, `FontSize` |
 

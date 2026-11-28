@@ -120,8 +120,50 @@ startup  ──►  login  ──►  main (TabBar)
 | Validation (client) | ViewModel with `Validate.*` | Message under the field (`FormField.Error`) |
 | Validation (server, 400/422 ProblemDetails) | `ApiError.For("field")` in the ViewModel | Message under the matching field, else `InlineAlert` |
 | Network / timeout / 5xx | `ApiClient` → `ApiError` → facade sets `State = Error` | `StateView` error state with Retry (or stale data kept) |
-| 401 on an authenticated call | `AuthHeaderHandler` → `SessionStore.ExpireAsync()` → `App` | Back to login + "session expired" toast |
-| Bug (unhandled exception) | `CrashLogger` (AppDomain, TaskScheduler, WinUI) | Crash, with `{AppData}/logs/crash.log` written |
+| Offline | Facade checks `IConnectivityService.IsOnline` **before** calling the API | Cached data + `OfflineBanner`; or `StateView` error with the offline message on a first load. Reloads by itself when back online |
+| 401 on an authenticated call | `AuthHeaderHandler` → `ITokenRefresher` (once, single-flight) → retry | Nothing, when the refresh works |
+| 401 and the refresh is **rejected** | `AuthHeaderHandler` → `SessionStore.ExpireAsync()` → `App` | Back to login + "session expired" toast |
+| 401 and the refresh is **unavailable** (offline / 5xx) | session kept, caller gets `ApiErrorKind.Unauthorized` | Normal error state; user stays signed in |
+| Bug (unhandled exception) | `CrashLogger` (AppDomain, TaskScheduler, WinUI) → `ICrashReporter` | Crash; `LocalCrashReporter` writes `{AppData}/logs/crash.log` |
+
+### Refresh tokens
+
+```
+request ─► AuthHeaderHandler: add "Bearer <access>" ─► API ─► 401?
+                 │ no ──► return response
+                 └ yes ─► TokenRefresher.RefreshAsync(failedToken)   (SemaphoreSlim: one refresh at a time)
+                            ├ token already changed by a concurrent call ──► Refreshed (no API call)
+                            ├ POST auth/refresh {refreshToken} via a client WITHOUT AuthHeaderHandler
+                            │    200 {accessToken, refreshToken?} ──► save (keep old refresh token if none sent) ──► Refreshed
+                            │    401/403/400/404 or no refresh token ──► Rejected  ──► session expires
+                            │    network / timeout / 5xx            ──► Unavailable ──► session kept, 401 returned
+                 Refreshed ─► clone the request (body buffered up front) with the new token ─► API
+                              401 again ──► session expires (account revoked)
+```
+
+Backend contract: `POST auth/refresh` body `{ "refreshToken": "..." }` → `{ "accessToken": "...", "refreshToken": "..." | null }`
+(`RefreshRequest` / `AuthTokens` in `AuthModels.cs`). Route in `ApiEndpoints.Auth.Refresh`.
+
+### Connectivity
+
+`IConnectivityService` (Core/Network) → `ConnectivityService` (MAUI `Connectivity`, `Internet` only = online; a
+captive portal counts as offline). `Changed` is raised on the UI thread. Pattern for a facade, as in `HomeFacade`:
+skip the call when offline and keep cached data; subscribe to `Changed` in the (singleton) facade and reload when
+back online if the screen was showing an error or stale data. Pages show `<ui:OfflineBanner IsOffline="{Binding IsOffline}" />`
+inside their content; the ViewModel subscribes in `OnAppearingAsync` and unsubscribes in `OnDisappearing`.
+Tests use `FakeConnectivityService.Set(false)`.
+
+### Logging and crash reporting
+
+- **Logging:** inject `ILogger<T>` (Core classes take it as an optional last parameter and fall back to `NullLogger`,
+  so tests don't need it). Log *kinds and status codes*, never tokens, passwords, emails or response bodies.
+  Debug builds write to the debugger output; Release has no provider until you add one.
+- **Crashes:** `ICrashReporter` (Core/Diagnostics). Default `LocalCrashReporter` = crash.log + `ILogger`.
+  `CrashLogger.Register()` hooks global handlers before DI exists; after `Build()`, `CrashLogger.Attach(reporter)`
+  routes them to the registered reporter, and the reporter is tagged with the signed-in user **id** on every session change.
+  **Swap to Sentry / Application Insights / Crashlytics:** implement `ICrashReporter` over the SDK and change the one
+  `AddSingleton<ICrashReporter, …>` line in `MauiProgram.AddPlatform`. Report handled-but-unexpected exceptions
+  with `reporter.Report(ex, "Where")`.
 
 `ApiClient` **does not throw** for HTTP or network problems; callers branch on `result.IsSuccess`. Exceptions mean
 bugs. `async void` is allowed only for event handlers, and those must catch (see `BasePage.OnAppearing`).

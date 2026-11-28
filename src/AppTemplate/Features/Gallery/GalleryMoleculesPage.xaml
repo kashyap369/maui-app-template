@@ -9,7 +9,7 @@
     xmlns:vm="clr-namespace:AppTemplate.Features.Gallery"
     x:DataType="vm:GalleryViewModel">
 
-    <ui:ScreenLayout ShowBack="True" Subtitle="22 small combinations" Title="Molecules">
+    <ui:ScreenLayout ShowBack="True" Subtitle="23 small combinations" Title="Molecules">
         <VerticalStackLayout Spacing="{StaticResource Space6}">
 
             <!-- Form fields -->
@@ -110,6 +110,9 @@
             <ui:InlineAlert Message="Storage is almost full." Tone="Warning" />
             <ui:InlineAlert Message="Payment failed. Check your card." Title="Error" Tone="Danger" />
             <ui:InlineAlert AccentColor="#7C3AED" Icon="{x:Static ui:Icons.Gift}" Message="Custom color and icon." Title="Promo" />
+            <ui:OfflineBanner IsOffline="True" />
+            <ui:OfflineBanner IsOffline="True" Icon="{x:Static ui:Icons.CloudOff}" Message="Changes will sync when you're back online." Title="OfflineBanner, custom" Tone="Info" />
+            <ui:OfflineBanner IsOffline="False" Message="Hidden: IsOffline=False (this line never shows)" />
             <ui:Card>
                 <ui:EmptyState ActionText="Create project" AnimationFile="Lottie/empty.json" Message="Projects you create show up here." Title="No projects yet" />
             </ui:Card>

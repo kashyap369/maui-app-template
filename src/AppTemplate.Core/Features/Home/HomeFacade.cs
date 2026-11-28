@@ -1,18 +1,43 @@
 using AppTemplate.Core.Api;
 using AppTemplate.Core.Common;
 using AppTemplate.Core.Config;
+using AppTemplate.Core.Network;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace AppTemplate.Core.Features.Home;
 
 /// <summary>
 /// Feature state for the home dashboard. Registered as a singleton, so the data survives tab switches
 /// and is only re-fetched when stale (see <see cref="AppSettings.CacheDuration"/>) or on pull-to-refresh.
+/// Offline: no network call is made; cached data stays on screen, and the load re-runs when the device
+/// comes back online.
 /// </summary>
-public sealed partial class HomeFacade(IHomeRepository repository, AppSettings settings, TimeProvider clock) : ObservableObject
+public sealed partial class HomeFacade : ObservableObject
 {
+    public const string OfflineMessage = "You're offline. Connect to the internet and try again.";
+
+    private readonly IHomeRepository _repository;
+    private readonly AppSettings _settings;
+    private readonly TimeProvider _clock;
+    private readonly IConnectivityService _connectivity;
+    private readonly ILogger _log;
     private DateTimeOffset _loadedAt = DateTimeOffset.MinValue;
     private CancellationTokenSource? _cts;
+
+    public HomeFacade(IHomeRepository repository, AppSettings settings, TimeProvider clock,
+        IConnectivityService connectivity, ILogger<HomeFacade>? logger = null)
+    {
+        _repository = repository;
+        _settings = settings;
+        _clock = clock;
+        _connectivity = connectivity;
+        _log = logger ?? NullLogger<HomeFacade>.Instance;
+
+        // Singleton facade + singleton service: subscribing for the app's lifetime is safe (no page leak).
+        _connectivity.Changed += OnConnectivityChanged;
+    }
 
     [ObservableProperty]
     public partial ScreenState State { get; private set; } = ScreenState.Idle;
@@ -23,12 +48,23 @@ public sealed partial class HomeFacade(IHomeRepository repository, AppSettings s
     [ObservableProperty]
     public partial string? ErrorMessage { get; private set; }
 
-    public bool IsStale => clock.GetUtcNow() - _loadedAt > settings.CacheDuration;
+    public bool IsStale => _clock.GetUtcNow() - _loadedAt > _settings.CacheDuration;
 
     /// <param name="force">True for pull-to-refresh; false uses the cache when it is fresh.</param>
     public async Task LoadAsync(bool force = false)
     {
         if (!force && Summary is not null && !IsStale) return;
+
+        if (!_connectivity.IsOnline)
+        {
+            // Don't even try: keep cached content, or show the offline error on a first load.
+            if (Summary is null)
+            {
+                ErrorMessage = OfflineMessage;
+                State = ScreenState.Error;
+            }
+            return;
+        }
 
         // Cancel an in-flight load so a slow old response can never overwrite a newer one.
         _cts?.Cancel();
@@ -38,18 +74,19 @@ public sealed partial class HomeFacade(IHomeRepository repository, AppSettings s
         // Keep showing old content while refreshing; only show skeletons on the first load.
         if (Summary is null) State = ScreenState.Loading;
 
-        var result = await repository.GetSummaryAsync(ct);
+        var result = await _repository.GetSummaryAsync(ct);
         if (ct.IsCancellationRequested) return;
 
         if (result.IsSuccess)
         {
             Summary = result.Data;
-            _loadedAt = clock.GetUtcNow();
+            _loadedAt = _clock.GetUtcNow();
             ErrorMessage = null;
             State = Summary!.Stats.Count == 0 && Summary.RecentActivity.Count == 0 ? ScreenState.Empty : ScreenState.Content;
         }
         else if (result.Error!.Kind != ApiErrorKind.Cancelled)
         {
+            _log.LogWarning("Dashboard load failed: {Kind} {Status}", result.Error.Kind, result.Error.StatusCode);
             ErrorMessage = result.Error.Message;
             State = Summary is null ? ScreenState.Error : ScreenState.Content; // stale data beats an error screen
         }
@@ -63,5 +100,12 @@ public sealed partial class HomeFacade(IHomeRepository repository, AppSettings s
         ErrorMessage = null;
         _loadedAt = DateTimeOffset.MinValue;
         State = ScreenState.Idle;
+    }
+
+    private void OnConnectivityChanged(object? sender, bool isOnline)
+    {
+        // Back online: recover an offline error screen, or refresh stale data. Idle = never requested; leave it.
+        if (isOnline && State != ScreenState.Idle && (State == ScreenState.Error || IsStale))
+            _ = LoadAsync(force: true);
     }
 }

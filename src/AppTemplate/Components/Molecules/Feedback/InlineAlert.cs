@@ -84,13 +84,19 @@ public class InlineAlert : Border
         };
     }
 
+    /// <summary>Whether the alert shows. Default: when it has text. Subclasses add conditions (see <see cref="OfflineBanner"/>).</summary>
+    protected virtual bool ShouldShow(bool hasText) => hasText;
+
+    /// <summary>Re-evaluates <see cref="ShouldShow"/>; call when a subclass condition changes.</summary>
+    protected void UpdateVisibility() => IsVisible = ShouldShow(_title.IsVisible || _message.IsVisible);
+
     private void UpdateText()
     {
         _title.Text = Title;
         _title.IsVisible = !string.IsNullOrEmpty(Title);
         _message.Text = Message;
         _message.IsVisible = !string.IsNullOrEmpty(Message);
-        IsVisible = _title.IsVisible || _message.IsVisible;
+        UpdateVisibility();
         SemanticProperties.SetDescription(this, string.Join(". ", new[] { Title, Message }.Where(s => !string.IsNullOrEmpty(s))));
     }
 }

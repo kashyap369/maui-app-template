@@ -23,7 +23,7 @@
                     <ui:AppDivider />
                     <ui:ListItem Command="{Binding OpenCommand}" CommandParameter="gallery-atoms" Icon="{x:Static ui:Icons.Atom}" IconTone="Success" ShowChevron="True" Subtitle="26 single elements" Title="Atoms" />
                     <ui:AppDivider />
-                    <ui:ListItem Command="{Binding OpenCommand}" CommandParameter="gallery-molecules" Icon="{x:Static ui:Icons.Shapes}" IconTone="Warning" ShowChevron="True" Subtitle="22 small combinations" Title="Molecules" />
+                    <ui:ListItem Command="{Binding OpenCommand}" CommandParameter="gallery-molecules" Icon="{x:Static ui:Icons.Shapes}" IconTone="Warning" ShowChevron="True" Subtitle="23 small combinations" Title="Molecules" />
                     <ui:AppDivider />
                     <ui:ListItem Command="{Binding OpenCommand}" CommandParameter="gallery-organisms" Icon="{x:Static ui:Icons.LayoutDashboard}" IconTone="Info" ShowChevron="True" Subtitle="9 complete sections" Title="Organisms" />
                 </VerticalStackLayout>
