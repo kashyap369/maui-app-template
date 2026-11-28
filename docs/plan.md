@@ -18,7 +18,7 @@ The phased roadmap for the template itself. Apps built from the template keep th
 | 1 | UI kit expansion + customization contract (v0.2) | ✅ Done 2026-11-22 |
 | 2 | Verify on every platform | 🟡 Windows + Android done 2026-11-28 · iOS / Mac need a Mac |
 | 3 | Repository, CI and versioning | ✅ Done 2026-11-29 (v0.3.0, CI green on `main`) |
-| 4 | App infrastructure services | 🟡 In progress — chunks 1-2 done 2026-11-29 (refresh, connectivity, logging/crashes, localization, analytics) |
+| 4 | App infrastructure services | 🟡 In progress — chunks 1-3 done 2026-11-29 (refresh, connectivity, logging/crashes, localization, analytics, cache, device services) |
 | 5 | Remaining components | Planned |
 | 6 | Developer experience (scaffolding) | Planned |
 | 7 | Quality: tests, accessibility, performance baseline | Planned |
@@ -87,8 +87,8 @@ available) in light and dark; findings and fixes are logged.
 - [x] **Localization:** ~~`Resources/Strings/AppResources.resx`~~ `AppTemplate.Core/Resources/Strings.resx` (+ Arabic sample), `ILocalizationService`, language switch in Settings. RTL: `FlowDirection` + mirrored directional icons, **verified on Windows 2026-11-29**; Android RTL still to check.
 - [x] **Logging & crash reporting:** `ILogger` everywhere (facades, auth handler, refresher; `ApiClient` still to do); pluggable crash provider (Sentry / App Center successor / Application Insights) behind `ICrashReporter`, `CrashLogger` as the default.
 - [x] **Analytics:** `IAnalytics` (Track/Screen) with a debug implementation; screen tracking from `BasePage`.
-- [ ] **Local cache:** optional SQLite (`sqlite-net-pcl`) cache behind a repository decorator (`CachedHomeRepository` example), as described in state-management.md §9.
-- [ ] **Device services:** `IPermissionService`, `IMediaPicker` (camera/photos), `IShareService`, `ILauncherService` wrappers.
+- [x] **Local cache:** SQLite (~~`sqlite-net-pcl`~~ `Microsoft.Data.Sqlite`, D24) cache behind a repository decorator (`CachedHomeRepository` example), as described in state-management.md §9.
+- [x] **Device services:** `IPermissionService`, ~~`IMediaPicker`~~ `IMediaService` (camera/photos; MAUI owns the other name), `IShareService`, `ILauncherService` wrappers.
 - [ ] **Push notifications (design only):** document the FCM/APNs approach and an `IPushService` interface; implementation per app.
 - [ ] **Deep links:** app links / universal links routed through Shell; sample `myapp://orders/42`.
 - [ ] Update architecture.md, state-management.md and guide.md recipes for each service.

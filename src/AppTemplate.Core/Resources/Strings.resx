@@ -55,4 +55,14 @@
   <data name="Validation_MinLength" xml:space="preserve"><value>{0} must be at least {1} characters.</value></data>
   <data name="Validation_MaxLength" xml:space="preserve"><value>{0} must be at most {1} characters.</value></data>
   <data name="Validation_Mismatch" xml:space="preserve"><value>Values do not match.</value></data>
+  <data name="Common_OpenSettings" xml:space="preserve"><value>Open Settings</value></data>
+  <data name="Settings_ChangePhoto" xml:space="preserve"><value>Change photo</value></data>
+  <data name="Settings_TakePhoto" xml:space="preserve"><value>Take photo</value></data>
+  <data name="Settings_ChoosePhoto" xml:space="preserve"><value>Choose from library</value></data>
+  <data name="Settings_CameraBlockedTitle" xml:space="preserve"><value>Camera access is off</value></data>
+  <data name="Settings_CameraBlockedMessage" xml:space="preserve"><value>Allow camera access in Settings to take a photo.</value></data>
+  <data name="Settings_ShareApp" xml:space="preserve"><value>Share the app</value></data>
+  <data name="Settings_ShareAppText" xml:space="preserve"><value>Take a look at this app</value></data>
+  <data name="Settings_LinkFailed" xml:space="preserve"><value>Couldn&apos;t open the link.</value></data>
+  <data name="Settings_NotSupported" xml:space="preserve"><value>Not available on this device.</value></data>
 </root>

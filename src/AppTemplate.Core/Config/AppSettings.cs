@@ -16,4 +16,10 @@ public sealed record AppSettings
 
     /// <summary>How long cached read models (dashboard, lists) are considered fresh.</summary>
     public TimeSpan CacheDuration { get; init; } = TimeSpan.FromMinutes(1);
+
+    /// <summary>Opened by Settings → Help &amp; support (in-app browser). Replace with your help center.</summary>
+    public Uri SupportUrl { get; init; } = new("https://example.com/support");
+
+    /// <summary>Shared by Settings → Share app (store page or landing page).</summary>
+    public Uri ShareUrl { get; init; } = new("https://example.com/app");
 }

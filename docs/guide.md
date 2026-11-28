@@ -456,7 +456,10 @@ Validate on submit, clear on edit. Add new rules to `Core/Validation/Validate.cs
 | Quick feedback | `await toast.ShowAsync("Saved");` |
 | Pull to refresh | `ScreenLayout RefreshCommand="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}"` — set `IsRefreshing = false` in a `finally` |
 | Sticky bottom button | `<ui:ScreenLayout.Footer>` |
-| Open a URL / dial / email | `await Launcher.Default.OpenAsync(uri)`, `PhoneDialer.Default.Open(n)`, `Email.Default.ComposeAsync(msg)` — wrap in a service if a ViewModel needs it |
+| Open a URL / dial / email | Inject `ILauncherService`: `await launcher.OpenUrlAsync(uri)` (in-app browser), `ComposeEmailAsync`, `DialAsync` |
+| Photo from camera / library | Inject `IMediaService`: `var r = await media.PickPhotoAsync();` then `if (r.Outcome == MediaOutcome.Picked) Upload(r.Media!.FullPath)`. See `SettingsViewModel.ChangePhotoAsync` for the denied → "Open Settings" flow |
+| Share | Inject `IShareService`: `await share.ShareTextAsync(text, title, link)` |
+| Offline reads for a feature | Copy `CachedHomeRepository` (new key + DTO), register it around your repository in `MauiProgram.AddCore` (state-management.md §9) |
 | Remote image | `<Image Source="{Binding PhotoUrl}" Aspect="AspectFill" />` (cached by default) or `AppAvatar Source` |
 | Wide screens (tablet/desktop) | Wrap content: `<Grid MaximumWidthRequest="{StaticResource ContentMaxWidth}">`; use `OnIdiom` for different column counts |
 | Platform-specific value | `{OnPlatform Android=16, iOS=20, Default=18}` in XAML; `DeviceInfo.Platform` in C# |

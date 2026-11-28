@@ -12,8 +12,8 @@ namespace AppTemplate.Core.Features.Home;
 /// <summary>
 /// Feature state for the home dashboard. Registered as a singleton, so the data survives tab switches
 /// and is only re-fetched when stale (see <see cref="AppSettings.CacheDuration"/>) or on pull-to-refresh.
-/// Offline: no network call is made; cached data stays on screen, and the load re-runs when the device
-/// comes back online.
+/// Offline: data already on screen stays (no call); a first load asks the repository, which serves its disk
+/// cache when it has one (<see cref="CachedHomeRepository"/>); the load re-runs when the device comes back online.
 /// </summary>
 public sealed partial class HomeFacade : ObservableObject
 {
@@ -57,16 +57,9 @@ public sealed partial class HomeFacade : ObservableObject
     {
         if (!force && Summary is not null && !IsStale) return;
 
-        if (!_connectivity.IsOnline)
-        {
-            // Don't even try: keep cached content, or show the offline error on a first load.
-            if (Summary is null)
-            {
-                ErrorMessage = OfflineMessage;
-                State = ScreenState.Error;
-            }
-            return;
-        }
+        // Offline with data on screen: keep it, don't call anything. Offline WITHOUT data: still ask the repository —
+        // a caching repository (CachedHomeRepository) answers from disk without touching the network.
+        if (!_connectivity.IsOnline && Summary is not null) return;
 
         // Cancel an in-flight load so a slow old response can never overwrite a newer one.
         _cts?.Cancel();
@@ -89,7 +82,7 @@ public sealed partial class HomeFacade : ObservableObject
         else if (result.Error!.Kind != ApiErrorKind.Cancelled)
         {
             _log.LogWarning("Dashboard load failed: {Kind} {Status}", result.Error.Kind, result.Error.StatusCode);
-            ErrorMessage = result.Error.Message;
+            ErrorMessage = _connectivity.IsOnline ? result.Error.Message : OfflineMessage;
             State = Summary is null ? ScreenState.Error : ScreenState.Content; // stale data beats an error screen
         }
     }

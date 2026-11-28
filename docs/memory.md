@@ -13,7 +13,7 @@ the gotchas already paid for, and an append-only session log.
 |---|---|
 | Solution | `AppTemplate.slnx`: `src/AppTemplate` (MAUI), `src/AppTemplate.Core` (net10.0), `tests/AppTemplate.Core.Tests` |
 | Builds | Windows ✅ 0 warnings · Android ✅ 0 warnings (locally and in CI) · iOS / Mac Catalyst ❌ CI job fails on Xcode version (see Known issues), parked |
-| Tests | 58 / 58 passing (validation, API client error mapping, auth/session, refresh tokens, home facade caching + offline, localization) |
+| Tests | 71 / 71 passing (validation, API client error mapping, auth/session, refresh tokens, home facade caching + offline, localization, SQLite cache + cached repository) |
 | Runtime check | **Visually verified (Phase 2, 2026-11-28)** on Windows and Android, light + dark: login (validation, error, keyboard), Home, every Gallery page, bottom sheet, OTP, carousel, Settings, sign-out. iOS / Mac Catalyst not run (needs a Mac). |
 | Verified on | **Windows 11 Pro 10.0.26200** (unpackaged Debug, 1440×753 window) · **Android 15 / API 35** emulator `pixel_7_-_api_35` (1080×2400, Gboard) · iOS — not yet · Mac Catalyst — not yet |
 | UI kit | 26 atoms, 23 molecules, 9 organisms, 2 layouts, styled native controls; all follow the customization contract (Tone / Size / CornerRadius / …Color) |
@@ -24,13 +24,13 @@ the gotchas already paid for, and an append-only session log.
 | Repository | Private GitHub repo [kashyap369/maui-app-template](https://github.com/kashyap369/maui-app-template), marked as a **template repository**; branch `main` |
 | Version | **v0.3.0** (tag + GitHub release; `TemplateInfo.TemplateVersion`); history in `CHANGELOG.md` |
 | CI | `.github/workflows/ci.yml`: Windows + Android (Release, warnings as errors) + tests required — **green on `main`** (2026-11-29); iOS/Mac Catalyst job optional (`continue-on-error`), currently red |
-| Infrastructure (Phase 4) | Done: refresh tokens (single-flight), connectivity + `OfflineBanner`, `ILogger` + `ICrashReporter`, localization (en + ar/RTL), analytics. Next: SQLite cache, device services, push (design), deep links |
+| Infrastructure (Phase 4) | Done: refresh tokens (single-flight), connectivity + `OfflineBanner`, `ILogger` + `ICrashReporter`, localization (en + ar/RTL), analytics, SQLite cache, device services. Next: push (design), deep links |
 
 ### What's next
 
 The roadmap lives in **[plan.md](plan.md)**. Phases 0, 1, 3 done; Phase 2 done for Windows + Android (iOS/Mac
 parked: no Mac). **Phase 4 is in progress in chunks**; chunk 1 (refresh tokens, connectivity, logging/crash reporting)
-and chunk 2 (localization, analytics) are done. Next chunk: SQLite cache + device services, then push design + deep links.
+chunk 2 (localization, analytics) and chunk 3 (SQLite cache, device services) are done. Last chunk: push notifications (design) + deep links.
 
 ### Known issues (logged, not fixed)
 
@@ -72,6 +72,7 @@ and chunk 2 (localization, analytics) are done. Next chunk: SQLite cache + devic
 | D18 | 2026-11-22 | Gallery split into hub + one page per level | One long page with ~350 elements is slow to open | Single gallery page |
 | D19 | 2026-11-29 | GitHub private repo + template flag; SemVer tags `vX.Y.Z` = `TemplateInfo.TemplateVersion`; CI required on Windows + Android only | `main` always green; apps can diff template versions; no Mac yet | `dotnet new` template package (Phase 6), required macOS job |
 | D20 | 2026-11-29 | Refresh failure split into **Rejected** (expire session) vs **Unavailable** (keep session) | Going through a tunnel must not sign the user out | Expire on any refresh failure |
+| D24 | 2026-11-29 | Cache on `Microsoft.Data.Sqlite` as a key/JSON store in Core | Microsoft-maintained, no reflection mapping (trim/AOT-safe), testable with a real DB in Core tests | `sqlite-net-pcl` (plan's suggestion; reflection ORM), JSON files |
 | D22 | 2026-11-29 | Translations in `Core/Resources/Strings*.resx` (typed class generated at build) | Validation and facade messages are user-facing and produced in Core; one string table | App-only `AppResources.resx` |
 | D23 | 2026-11-29 | `{x:Static res:Strings.Key}` + rebuild the Shell on language change | Zero per-string binding cost, compile-checked keys, trim-safe | Translate markup extension with live indexer bindings |
 | D21 | 2026-11-29 | Infrastructure as Core interfaces (`IConnectivityService`, `ICrashReporter`, `ITokenRefresher`) + MAUI/SDK impls registered in `MauiProgram` | Testable with fakes; vendor SDK swap is one line | Calling MAUI `Connectivity` / Sentry directly from facades |
@@ -104,6 +105,7 @@ and chunk 2 (localization, analytics) are done. Next chunk: SQLite cache + devic
 | G21 | A test that switches language could change other tests' strings | `Strings.Culture` is static | Leave it null; resources follow `CurrentUICulture`, which is per async flow. `Languages.Apply` sets the thread/default cultures only. |
 | G22 | Arabic garbled / `§` became `Â§` after a scripted edit | PowerShell 5.1: BOM-less UTF-8 scripts read as ANSI; `Get-Content`/`Set-Content` default to ANSI | Edit with `[IO.File]::ReadAllText/WriteAllText` + `UTF8Encoding($false)`; save `.ps1` with non-ASCII text with a BOM. |
 | G23 | A multi-line PowerShell `.Replace()` did nothing | File has CRLF endings | Use the Edit tool for multi-line changes; check line endings first. |
+| G25 | A cache test took 60 s | Deleting a row while the same store's SELECT reader was still open (shared cache) waits for the busy timeout | Close readers before writing; no shared-cache mode; `DefaultTimeout = 5`. |
 | G24 | Windows screenshots of the Arabic UI were mirrored (title bar text backwards) | `PrintWindow` on an RTL window draws into a mirrored DC | Flip the bitmap horizontally (`winshot -Flip`); the real screen is fine. |
 | G10 | PowerShell `cd` to the 8.3 temp path (`WIN11~1`) failed, and a command ran in the repo instead | Short path not resolvable by `Set-Location` | Resolve with `(Get-Item path).FullName` and `Set-Location -LiteralPath`. |
 
@@ -121,6 +123,28 @@ and chunk 2 (localization, analytics) are done. Next chunk: SQLite cache + devic
 ## Session log
 
 Newest first. Each entry: what changed, why, decisions, gotchas, what is unverified.
+
+### 2026-11-29 — Phase 4 chunk 3: local cache + device services
+
+- **Cache:** `ICacheStore` (Core/Caching) = key → JSON + saved time; `SqliteCacheStore` on **Microsoft.Data.Sqlite**
+  (D24) in Core, file `AppDataDirectory/cache.db`, WAL, 5 s lock timeout, errors = miss; `InMemoryCacheStore` for tests.
+  `CachedHomeRepository` decorator wraps the fake or real Home repository in `MauiProgram`: online → API → write
+  cache; network/timeout/5xx → cache; offline → cache, no request; auth/validation errors never masked; MaxAge 7 days.
+  `HomeFacade` offline first load now asks the repository. `App` clears the cache on sign-out (per-user data).
+- **Device services:** Core/DeviceServices: `IPermissionService` (Granted/Denied/Blocked), `IMediaService`
+  (camera + library → copy in cache dir), `IShareService`, `ILauncherService` + fakes. App: `Services/DeviceServices.cs`
+  over MAUI (`MediaPicker.PickPhotosAsync` — .NET 10 API). Android `CAMERA` + `<queries>`; iOS/Mac
+  `NSCamera`/`NSPhotoLibraryUsageDescription`. Settings: Change photo (action sheet → avatar), Share the app,
+  Help & support (in-app browser to `AppSettings.SupportUrl`). 10 new strings (en + ar).
+- **Bug caught by a test (G25):** deleting a corrupt cache entry while the SELECT reader was still open blocked for
+  the 30 s busy timeout (twice, shared-cache mode) → read is closed before any write; shared cache removed.
+- **Tests:** 58 → 71 (SQLite round-trip/restart/upsert/corrupt/broken path, decorator rules, facade offline + cache).
+- **Verified:** Windows Debug + Android Debug + Android **Release with warnings as errors** builds clean; 71/71 tests;
+  Windows run: signed in, Home loaded, `cache.db` written, Settings shows the new rows.
+- **Unverified:** change-photo / share / help **not clicked** at runtime (would open OS pickers/browser on the owner's
+  machine); camera + permission flow on Android/iOS; cold start offline from the cache on a device.
+- **Note:** automated clicks during the RTL check flipped the owner's saved theme to Dark and language to System;
+  restored to Light + English in `preferences.dat`.
 
 ### 2026-11-29 — Visual check: language switch + Arabic RTL (Windows)
 

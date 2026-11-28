@@ -176,6 +176,22 @@ typed text) as properties — send kinds and counts (`LoginFailed` sends `kind=U
 `ApiClient` **does not throw** for HTTP or network problems; callers branch on `result.IsSuccess`. Exceptions mean
 bugs. `async void` is allowed only for event handlers, and those must catch (see `BasePage.OnAppearing`).
 
+## 6a. Device services
+
+ViewModels never call MAUI statics (`Permissions`, `MediaPicker`, `Share`, `Launcher`, `Browser`) directly:
+
+| Interface (Core/DeviceServices) | App implementation (Services/DeviceServices.cs) | Notes |
+|---|---|---|
+| `IPermissionService` | `PermissionService` | `Granted` / `Denied` / `Blocked` (only Settings can fix); `OpenAppSettings()` |
+| `IMediaService` | `MediaService` | Camera (asks permission) + library (system picker, no permission); result copied to the cache dir |
+| `IShareService` | `ShareService` | Text/link or file through the OS share sheet |
+| `ILauncherService` | `LauncherService` | In-app browser, external URL, email, dialer; returns `false` when unsupported |
+
+Fakes for tests live next to the interfaces (`FakePermissionService`, `FakeMediaService`, `Recording…`). Platform
+setup: Android `CAMERA` + `<queries>` (package visibility) in `AndroidManifest.xml`; iOS/Mac usage strings in
+`Info.plist`. **Remove what your app doesn't use** — stores reject unexplained permissions. Demo: Settings → Change
+photo / Share the app / Help & support. Ask for a permission right before the feature, never at startup.
+
 ## 6b. Localization
 
 ```

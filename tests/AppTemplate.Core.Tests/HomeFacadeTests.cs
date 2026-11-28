@@ -13,17 +13,33 @@ public class HomeFacadeTests
     private readonly FakeConnectivityService _net = new();
 
     [Fact]
-    public async Task Offline_first_load_shows_offline_error_without_calling_the_api()
+    public async Task Offline_first_load_without_a_cache_shows_the_offline_message()
     {
         _net.Set(false);
-        var repo = new CountingRepository(Ok());
+        var repo = new CountingRepository(ApiResult<DashboardSummary>.Fail(ApiErrorKind.Network, "raw network error"));
         var facade = new HomeFacade(repo, _settings, _clock, _net);
 
         await facade.LoadAsync();
 
-        Assert.Equal(0, repo.Calls);
+        Assert.Equal(1, repo.Calls); // asked once: a caching repository could have answered from disk
         Assert.Equal(ScreenState.Error, facade.State);
         Assert.Equal(HomeFacade.OfflineMessage, facade.ErrorMessage);
+    }
+
+    [Fact]
+    public async Task Offline_first_load_shows_what_the_repository_cached()
+    {
+        var cache = new Caching.InMemoryCacheStore(_clock);
+        var api = new CountingRepository(Ok());
+        var cached = new CachedHomeRepository(api, cache, _net, _clock);
+        await cached.GetSummaryAsync(); // online once: fills the cache
+        _net.Set(false);
+
+        var facade = new HomeFacade(cached, _settings, _clock, _net);
+        await facade.LoadAsync();
+
+        Assert.Equal(1, api.Calls); // no network call while offline
+        Assert.Equal(ScreenState.Content, facade.State);
     }
 
     [Fact]
@@ -45,13 +61,15 @@ public class HomeFacadeTests
     public async Task Coming_back_online_reloads_after_an_offline_error()
     {
         _net.Set(false);
-        var repo = new CountingRepository(Ok());
+        var repo = new CountingRepository(ApiResult<DashboardSummary>.Fail(ApiErrorKind.Network, "offline"));
         var facade = new HomeFacade(repo, _settings, _clock, _net);
         await facade.LoadAsync();
+        Assert.Equal(ScreenState.Error, facade.State);
 
+        repo.Result = Ok();
         _net.Set(true); // the fake repository completes synchronously, so the reload is done here
 
-        Assert.Equal(1, repo.Calls);
+        Assert.Equal(2, repo.Calls);
         Assert.Equal(ScreenState.Content, facade.State);
     }
 
@@ -138,11 +156,12 @@ public class HomeFacadeTests
     private sealed class CountingRepository(ApiResult<DashboardSummary> result) : IHomeRepository
     {
         public int Calls { get; private set; }
+        public ApiResult<DashboardSummary> Result { get; set; } = result;
 
         public Task<ApiResult<DashboardSummary>> GetSummaryAsync(CancellationToken ct = default)
         {
             Calls++;
-            return Task.FromResult(result);
+            return Task.FromResult(Result);
         }
     }
 

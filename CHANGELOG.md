@@ -19,6 +19,11 @@ Each version is a git tag `vX.Y.Z` and matches `TemplateInfo.TemplateVersion`. H
   Shell, applies RTL). Tabs, Login, Home, Settings and validation messages translated.
 - `LoginForm.EmailLabel` / `PasswordLabel` / `ForgotPasswordText` for translated texts.
 - Analytics: `IAnalytics` (screens, events, consent) + `AnalyticsEvents`, default `DebugAnalytics`; `BasePage` tracks screens.
+- Local cache: `ICacheStore` + `SqliteCacheStore` (Microsoft.Data.Sqlite) + `InMemoryCacheStore`;
+  `CachedHomeRepository` decorator (API first, cache on network/5xx failure or offline); cleared on sign-out.
+- Device services: `IPermissionService`, `IMediaService`, `IShareService`, `ILauncherService` (+ fakes) with MAUI
+  implementations; Settings demos change photo, share, help link. Android `CAMERA` + `<queries>`, iOS/Mac usage strings.
+- `AppSettings.SupportUrl` / `ShareUrl`.
 - Right-to-left: `IconMirroring`; `AppIcon` / `IconButton` flip directional glyphs (chevrons, arrows) automatically,
   `MirrorInRtl` to override.
 
@@ -27,6 +32,7 @@ Each version is a git tag `vX.Y.Z` and matches `TemplateInfo.TemplateVersion`. H
 - `AuthHeaderHandler` constructor takes `ITokenRefresher`.
 - `CrashLogger.Write("WinUI", …)` → `CrashLogger.Report(source, ex, isFatal)`.
 - `Validate.*` messages come from `Strings`; the `field` parameter is now optional (`null` = "This field", translated).
+- `HomeFacade` offline first load now asks the repository (a caching repository can answer) instead of failing immediately.
 - `AppShell` is registered transient; `App` builds the Shell itself (`CreateShell`).
 
 ### Fixed

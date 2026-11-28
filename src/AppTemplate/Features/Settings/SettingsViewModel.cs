@@ -1,6 +1,8 @@
 using AppTemplate.Animations;
 using AppTemplate.Common;
 using AppTemplate.Core.Auth;
+using AppTemplate.Core.Config;
+using AppTemplate.Core.DeviceServices;
 using AppTemplate.Core.Diagnostics;
 using AppTemplate.Core.Features.Auth;
 using AppTemplate.Core.Localization;
@@ -13,8 +15,14 @@ namespace AppTemplate.Features.Settings;
 
 public sealed partial class SettingsViewModel(
     ThemeService theme, ILocalizationService localization, IAnalytics analytics,
-    SessionStore session, AuthFacade auth, IDialogService dialogs, IToastService toast) : ViewModelBase
+    SessionStore session, AuthFacade auth, IDialogService dialogs, IToastService toast,
+    IMediaService media, IPermissionService permissions, IShareService share, ILauncherService launcher,
+    AppSettings settings) : ViewModelBase
 {
+    /// <summary>The photo picked in this session (demo: a real app uploads it and stores the URL on the profile).</summary>
+    [ObservableProperty]
+    public partial ImageSource? AvatarSource { get; private set; }
+
     public IReadOnlyList<string> ThemeOptions { get; } =
         [Strings.Settings_ThemeSystem, Strings.Settings_ThemeLight, Strings.Settings_ThemeDark];
 
@@ -59,6 +67,43 @@ public sealed partial class SettingsViewModel(
 
     [RelayCommand]
     private Task EditProfileAsync() => toast.ShowAsync(Strings.Settings_EditProfileHint);
+
+    /// <summary>Device-services demo: camera or library → permission handling → show the picked photo.</summary>
+    [RelayCommand]
+    private async Task ChangePhotoAsync()
+    {
+        var options = media.IsCaptureSupported
+            ? new[] { Strings.Settings_TakePhoto, Strings.Settings_ChoosePhoto }
+            : [Strings.Settings_ChoosePhoto];
+        var choice = await dialogs.ActionSheetAsync(Strings.Settings_ChangePhoto, Strings.Common_Cancel, options);
+        if (choice is null) return;
+
+        var result = choice == Strings.Settings_TakePhoto ? await media.CapturePhotoAsync() : await media.PickPhotoAsync();
+        switch (result.Outcome)
+        {
+            case MediaOutcome.Picked:
+                AvatarSource = ImageSource.FromFile(result.Media!.FullPath);
+                break;
+            case MediaOutcome.PermissionDenied:
+                // Denied twice / "don't ask again": the OS won't prompt any more, only Settings can fix it.
+                if (await dialogs.ConfirmAsync(Strings.Settings_CameraBlockedTitle, Strings.Settings_CameraBlockedMessage,
+                        Strings.Common_OpenSettings, Strings.Common_Cancel))
+                    permissions.OpenAppSettings();
+                break;
+            case MediaOutcome.NotSupported:
+                await toast.ShowAsync(Strings.Settings_NotSupported);
+                break;
+        }
+    }
+
+    [RelayCommand]
+    private Task ShareAppAsync() => share.ShareTextAsync(Strings.Settings_ShareAppText, Strings.Settings_ShareApp, settings.ShareUrl);
+
+    [RelayCommand]
+    private async Task OpenHelpAsync()
+    {
+        if (!await launcher.OpenUrlAsync(settings.SupportUrl)) await toast.ShowAsync(Strings.Settings_LinkFailed);
+    }
 
     [RelayCommand]
     private async Task SignOutAsync()

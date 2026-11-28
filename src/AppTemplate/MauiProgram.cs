@@ -3,6 +3,8 @@ using AppTemplate.Config;
 using AppTemplate.Core.Api;
 using AppTemplate.Core.Auth;
 using AppTemplate.Core.Config;
+using AppTemplate.Core.Caching;
+using AppTemplate.Core.DeviceServices;
 using AppTemplate.Core.Diagnostics;
 using AppTemplate.Core.Network;
 using AppTemplate.Core.Features.Auth;
@@ -89,6 +91,16 @@ public static class MauiProgram
         services.AddSingleton<ICrashReporter, LocalCrashReporter>(); // or SentryCrashReporter, see LocalCrashReporter
         services.AddSingleton<IAnalytics, DebugAnalytics>();          // or FirebaseAnalytics, see DebugAnalytics
         services.AddSingleton<ILocalizationService, LocalizationService>();
+        services.AddSingleton<ICacheStore>(sp => new SqliteCacheStore(
+            Path.Combine(FileSystem.AppDataDirectory, "cache.db"),
+            sp.GetRequiredService<TimeProvider>(),
+            sp.GetRequiredService<ILogger<SqliteCacheStore>>()));
+
+        // Device features (Core/DeviceServices interfaces; platform setup: AndroidManifest + Info.plist).
+        services.AddSingleton<IPermissionService, PermissionService>();
+        services.AddSingleton<IMediaService, MediaService>();
+        services.AddSingleton<IShareService, ShareService>();
+        services.AddSingleton<ILauncherService, LauncherService>();
 
         services.AddSingleton<ThemeService>();
         services.AddSingleton<INavigationService, NavigationService>();
@@ -131,13 +143,20 @@ public static class MauiProgram
         if (settings.UseMockApi)
         {
             services.AddSingleton<IAuthRepository, FakeAuthRepository>();
-            services.AddSingleton<IHomeRepository, FakeHomeRepository>();
+            services.AddSingleton<FakeHomeRepository>();
         }
         else
         {
             services.AddSingleton<IAuthRepository, AuthRepository>();
-            services.AddSingleton<IHomeRepository, HomeRepository>();
+            services.AddSingleton<HomeRepository>();
         }
+
+        // Decorator: persistent cache around whichever Home repository is in use (offline start, instant paint).
+        services.AddSingleton<IHomeRepository>(sp => new CachedHomeRepository(
+            settings.UseMockApi ? sp.GetRequiredService<FakeHomeRepository>() : sp.GetRequiredService<HomeRepository>(),
+            sp.GetRequiredService<ICacheStore>(),
+            sp.GetRequiredService<IConnectivityService>(),
+            sp.GetRequiredService<TimeProvider>()));
 
         // Facades hold feature state, so they are singletons.
         services.AddSingleton<AuthFacade>();

@@ -55,4 +55,14 @@
   <data name="Validation_MinLength" xml:space="preserve"><value>يجب ألا يقل {0} عن {1} أحرف.</value></data>
   <data name="Validation_MaxLength" xml:space="preserve"><value>يجب ألا يزيد {0} عن {1} حرفًا.</value></data>
   <data name="Validation_Mismatch" xml:space="preserve"><value>القيم غير متطابقة.</value></data>
+  <data name="Common_OpenSettings" xml:space="preserve"><value>فتح الإعدادات</value></data>
+  <data name="Settings_ChangePhoto" xml:space="preserve"><value>تغيير الصورة</value></data>
+  <data name="Settings_TakePhoto" xml:space="preserve"><value>التقاط صورة</value></data>
+  <data name="Settings_ChoosePhoto" xml:space="preserve"><value>اختيار من المعرض</value></data>
+  <data name="Settings_CameraBlockedTitle" xml:space="preserve"><value>الوصول إلى الكاميرا متوقف</value></data>
+  <data name="Settings_CameraBlockedMessage" xml:space="preserve"><value>اسمح بالوصول إلى الكاميرا من الإعدادات لالتقاط صورة.</value></data>
+  <data name="Settings_ShareApp" xml:space="preserve"><value>مشاركة التطبيق</value></data>
+  <data name="Settings_ShareAppText" xml:space="preserve"><value>ألقِ نظرة على هذا التطبيق</value></data>
+  <data name="Settings_LinkFailed" xml:space="preserve"><value>تعذّر فتح الرابط.</value></data>
+  <data name="Settings_NotSupported" xml:space="preserve"><value>غير متاح على هذا الجهاز.</value></data>
 </root>

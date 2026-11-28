@@ -141,10 +141,25 @@ short-lived one (ViewModel/page), so the page is never collected.
 
 ## 9. Persistence & offline
 
-The template keeps feature data in memory. When an app needs offline support, add a local cache behind the
-repository (e.g. SQLite via `sqlite-net-pcl`, or JSON files in `FileSystem.AppDataDirectory`):
-`repository → try API → on success write cache → on failure read cache`. The facade and UI don't change — that is
-the point of the repository boundary.
+Facades keep feature data in memory; a **persistent cache sits behind the repository**, so the facade and UI don't
+change — that is the point of the repository boundary.
+
+```
+ICacheStore (Core/Caching)          key → JSON + saved time. SqliteCacheStore (Microsoft.Data.Sqlite, AppDataDirectory/cache.db)
+                                    in the app; InMemoryCacheStore in tests.
+CachedHomeRepository (decorator)    online  → API → ok: write cache, return │ network/timeout/5xx: cached data if any
+                                    offline → cached data, no request
+                                    401/403/400 are never hidden behind stale data; entries older than MaxAge (7 days) are ignored.
+```
+
+- Registered in `MauiProgram.AddCore` around whichever repository is active (fake or real).
+- **Per-user data:** `App` clears the cache on sign-out (`session.Ended`), like `HomeFacade.Reset()`.
+- A broken cache never breaks the app: read/write errors are logged and treated as a miss; an entry whose JSON no
+  longer matches the DTO (app update) is deleted.
+- New feature with offline reads: copy `CachedHomeRepository`, change the key and DTO, register the DTO in
+  `AppJsonContext`. Need queries over many rows (search, paging)? Add your own tables next to `cache` — the
+  key/JSON cache is for read models, not a domain database.
+- `HomeFacade` offline: data on screen stays (no call); a first load still asks the repository so the cache can answer.
 
 ## 10. Decision cheat-sheet
 

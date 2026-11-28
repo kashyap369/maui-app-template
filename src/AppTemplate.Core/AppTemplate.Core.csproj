@@ -9,6 +9,8 @@
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
+    <!-- Local cache (Caching/SqliteCacheStore). Bundles the native SQLite for every platform. -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
   </ItemGroup>
 
   <!-- Translations: Resources/Strings.resx (English, neutral) + Strings.<culture>.resx. The typed Strings class is

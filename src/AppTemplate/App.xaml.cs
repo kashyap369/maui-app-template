@@ -1,4 +1,5 @@
 ﻿using AppTemplate.Core.Auth;
+using AppTemplate.Core.Caching;
 using AppTemplate.Core.Features.Home;
 using AppTemplate.Core.Localization;
 using AppTemplate.Core.Resources;
@@ -13,7 +14,7 @@ public partial class App : Application
     private readonly ILocalizationService _localization;
 
     public App(IServiceProvider services, ThemeService theme, ILocalizationService localization, SessionStore session,
-               HomeFacade home, INavigationService navigation, IToastService toast)
+               HomeFacade home, ICacheStore cache, INavigationService navigation, IToastService toast)
     {
         InitializeComponent();
         _services = services;
@@ -28,6 +29,7 @@ public partial class App : Application
         session.Ended += (_, reason) => MainThread.BeginInvokeOnMainThread(async () =>
         {
             home.Reset();
+            await cache.ClearAsync(); // the disk cache holds this user's data: the next user must never see it
             await navigation.GoToRootAsync(Routes.Login);
             if (reason == SessionEndReason.Expired)
                 await toast.ShowAsync(Strings.App_SessionExpired);
