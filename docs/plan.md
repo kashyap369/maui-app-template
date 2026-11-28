@@ -18,8 +18,8 @@ The phased roadmap for the template itself. Apps built from the template keep th
 | 1 | UI kit expansion + customization contract (v0.2) | ✅ Done 2026-11-22 |
 | 2 | Verify on every platform | 🟡 Windows + Android done 2026-11-28 · iOS / Mac need a Mac |
 | 3 | Repository, CI and versioning | ✅ Done 2026-11-29 (v0.3.0, CI green on `main`) |
-| 4 | App infrastructure services | 🟡 In progress — chunks 1-3 done 2026-11-29 (refresh, connectivity, logging/crashes, localization, analytics, cache, device services) |
-| 5 | Remaining components | Planned |
+| 4 | App infrastructure services | ✅ Done 2026-11-29 |
+| 5 | Remaining components | ⏭️ **Next** |
 | 6 | Developer experience (scaffolding) | Planned |
 | 7 | Quality: tests, accessibility, performance baseline | Planned |
 | 8 | Reference app + visual docs | Planned |
@@ -78,20 +78,20 @@ available) in light and dark; findings and fixes are logged.
 **Done when:** a push to `main` runs CI green; a tagged release exists; README shows the CI badge. ✅ All three true
 (iOS/Catalyst CI job optional and red on Xcode version — memory.md Known issues).
 
-## Phase 4 — App infrastructure services
+## Phase 4 — App infrastructure services ✅
 
 **Goal:** the non-UI plumbing almost every app needs, behind interfaces, with fakes and tests.
 
 - [x] **Refresh tokens:** `AuthHeaderHandler` retries once after `POST auth/refresh` on 401 (single-flight lock), expires the session if refresh fails. Tests.
 - [x] **Connectivity:** `IConnectivityService` + an `OfflineBanner` ~~organism~~ molecule; facades skip network calls when offline and keep cached data.
-- [x] **Localization:** ~~`Resources/Strings/AppResources.resx`~~ `AppTemplate.Core/Resources/Strings.resx` (+ Arabic sample), `ILocalizationService`, language switch in Settings. RTL: `FlowDirection` + mirrored directional icons, **verified on Windows 2026-11-29**; Android RTL still to check.
+- [x] **Localization:** ~~`Resources/Strings/AppResources.resx`~~ `AppTemplate.Core/Resources/Strings.resx` (+ Hindi sample), `ILocalizationService`, language switch in Settings. RTL support (`FlowDirection` + mirrored icons) verified with Arabic on Windows + Android 2026-11-29; Arabic then replaced by Hindi (owner's choice).
 - [x] **Logging & crash reporting:** `ILogger` everywhere (facades, auth handler, refresher; `ApiClient` still to do); pluggable crash provider (Sentry / App Center successor / Application Insights) behind `ICrashReporter`, `CrashLogger` as the default.
 - [x] **Analytics:** `IAnalytics` (Track/Screen) with a debug implementation; screen tracking from `BasePage`.
 - [x] **Local cache:** SQLite (~~`sqlite-net-pcl`~~ `Microsoft.Data.Sqlite`, D24) cache behind a repository decorator (`CachedHomeRepository` example), as described in state-management.md §9.
 - [x] **Device services:** `IPermissionService`, ~~`IMediaPicker`~~ `IMediaService` (camera/photos; MAUI owns the other name), `IShareService`, `ILauncherService` wrappers.
-- [ ] **Push notifications (design only):** document the FCM/APNs approach and an `IPushService` interface; implementation per app.
-- [ ] **Deep links:** app links / universal links routed through Shell; sample `myapp://orders/42`.
-- [ ] Update architecture.md, state-management.md and guide.md recipes for each service.
+- [x] **Push notifications (design only):** document the FCM/APNs approach and an `IPushService` interface; implementation per app. → architecture.md §6c, `NoPushService`, tap → deep link wired.
+- [x] **Deep links:** app links / universal links routed through Shell; sample `myapp://orders/42`. → `DeepLinkRouter` + `DeepLinkService`; `apptemplate://gallery/atoms` verified on Android; https links documented (need a domain).
+- [x] Update architecture.md, state-management.md and guide.md recipes for each service.
 
 **Done when:** each service has an interface in Core or Services, a real + fake implementation, DI registration,
 tests for its logic, and a docs entry.

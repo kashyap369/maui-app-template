@@ -14,7 +14,7 @@ Each version is a git tag `vX.Y.Z` and matches `TemplateInfo.TemplateVersion`. H
 - `OfflineBanner` molecule (InlineAlert preset), shown on Home and in the Gallery.
 - `ICrashReporter` (+ `RecordingCrashReporter`) and the default `LocalCrashReporter`; global crashes routed to it,
   tagged with the signed-in user id. `ILogger<T>` in Core services.
-- Localization: `Core/Resources/Strings.resx` (English) + `Strings.ar.resx` (Arabic, right-to-left sample), typed
+- Localization: `Core/Resources/Strings.resx` (English) + `Strings.hi.resx` (Hindi sample; right-to-left languages also supported), typed
   `Strings` class generated at build, `Languages` + `ILocalizationService`, language switch in Settings (rebuilds the
   Shell, applies RTL). Tabs, Login, Home, Settings and validation messages translated.
 - `LoginForm.EmailLabel` / `PasswordLabel` / `ForgotPasswordText` for translated texts.
@@ -24,6 +24,10 @@ Each version is a git tag `vX.Y.Z` and matches `TemplateInfo.TemplateVersion`. H
 - Device services: `IPermissionService`, `IMediaService`, `IShareService`, `ILauncherService` (+ fakes) with MAUI
   implementations; Settings demos change photo, share, help link. Android `CAMERA` + `<queries>`, iOS/Mac usage strings.
 - `AppSettings.SupportUrl` / `ShareUrl`.
+- Deep links: `DeepLinkRouter` + `DeepLinkInbox` (Core), `DeepLinkService` (waits for startup and sign-in);
+  `apptemplate://home|settings|gallery[/section]`; Android intent filter, iOS/Mac URL scheme, `AppSettings.DeepLinkScheme` / `WebLinkBase`.
+- Push notifications (design): `IPushService` + `PushMessage` + `NoPushService`; tapped notification → deep link;
+  unregister on sign-out. FCM/APNs flow and setup checklist in docs/architecture.md §6c.
 - Right-to-left: `IconMirroring`; `AppIcon` / `IconButton` flip directional glyphs (chevrons, arrows) automatically,
   `MirrorInRtl` to override.
 

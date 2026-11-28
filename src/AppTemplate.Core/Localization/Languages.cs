@@ -20,7 +20,8 @@ public static class Languages
     public static IReadOnlyList<AppLanguage> Supported { get; } =
     [
         new("en", "English"),
-        new("ar", "العربية"), // sample: right-to-left
+        new("hi", "हिन्दी"), // sample second language
+        // Right-to-left languages work too (FlowDirection + IconMirroring), e.g. new("ur", "اردو") with Strings.ur.resx.
     ];
 
     public static bool IsSupported(string? code) =>
@@ -28,7 +29,7 @@ public static class Languages
 
     /// <summary>
     /// The culture to use. An explicit supported choice wins; otherwise the device culture when its language is
-    /// supported (keeps the region, e.g. ar-SA); otherwise the fallback (English).
+    /// supported (keeps the region, e.g. hi-IN); otherwise the fallback (English).
     /// </summary>
     public static CultureInfo Resolve(string? selectedCode, CultureInfo deviceCulture)
     {

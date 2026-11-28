@@ -10,6 +10,8 @@ using AppTemplate.Core.Network;
 using AppTemplate.Core.Features.Auth;
 using AppTemplate.Core.Features.Home;
 using AppTemplate.Core.Localization;
+using AppTemplate.Core.Push;
+using Microsoft.Maui.LifecycleEvents;
 using AppTemplate.Features.Auth;
 using AppTemplate.Features.Gallery;
 using AppTemplate.Features.Home;
@@ -47,6 +49,7 @@ public static class MauiProgram
             });
 
         BorderlessHandlers.Register();
+        builder.ConfigureLifecycleEvents(ForwardDeepLinks);
 
         var settings = AppEnvironment.Create();
         builder.Services
@@ -62,7 +65,33 @@ public static class MauiProgram
         // Before any XAML exists: translated text ({x:Static res:Strings.*}) is read when a page is created.
         app.Services.GetRequiredService<ILocalizationService>().Initialize();
         ConnectDiagnostics(app.Services);
+
+        // A tapped notification is just another way a deep link arrives.
+        var deepLinks = app.Services.GetRequiredService<DeepLinkService>();
+        app.Services.GetRequiredService<IPushService>().MessageTapped += (_, message) => deepLinks.Receive(message.Link?.ToString());
         return app;
+    }
+
+    /// <summary>
+    /// Platform → <see cref="DeepLinkService"/>. Android: the intent that started (or re-entered, SingleTop) MainActivity.
+    /// iOS / Mac: custom-scheme OpenUrl and universal links (ContinueUserActivity). Windows (unpackaged): no
+    /// protocol activation — see docs/architecture.md §6d.
+    /// </summary>
+    private static void ForwardDeepLinks(ILifecycleBuilder events)
+    {
+#if ANDROID || IOS || MACCATALYST
+        static void Forward(string? url) =>
+            IPlatformApplication.Current?.Services.GetService<DeepLinkService>()?.Receive(url);
+#endif
+#if ANDROID
+        events.AddAndroid(android => android
+            .OnCreate((activity, _) => Forward(activity.Intent?.DataString))
+            .OnNewIntent((_, intent) => Forward(intent?.DataString)));
+#elif IOS || MACCATALYST
+        events.AddiOS(ios => ios
+            .OpenUrl((_, url, _) => { Forward(url?.AbsoluteString); return true; })
+            .ContinueUserActivity((_, activity, _) => { Forward(activity?.WebPageUrl?.AbsoluteString); return true; }));
+#endif
     }
 
     /// <summary>Global crashes → the registered <see cref="ICrashReporter"/>; reports tagged with the signed-in user id.</summary>
@@ -101,6 +130,8 @@ public static class MauiProgram
         services.AddSingleton<IMediaService, MediaService>();
         services.AddSingleton<IShareService, ShareService>();
         services.AddSingleton<ILauncherService, LauncherService>();
+        services.AddSingleton<IPushService, NoPushService>(); // design only: plug FCM/APNs here (architecture.md §6c)
+        services.AddSingleton<DeepLinkService>();
 
         services.AddSingleton<ThemeService>();
         services.AddSingleton<INavigationService, NavigationService>();

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hindi sample translation. Machine-assisted: have a native speaker review before shipping. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_SessionExpired" xml:space="preserve"><value>आपका सत्र समाप्त हो गया है। कृपया फिर से साइन इन करें।</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>रद्द करें</value></data>
+  <data name="Tab_Home" xml:space="preserve"><value>होम</value></data>
+  <data name="Tab_Components" xml:space="preserve"><value>कंपोनेंट</value></data>
+  <data name="Tab_Settings" xml:space="preserve"><value>सेटिंग्स</value></data>
+  <data name="Login_Title" xml:space="preserve"><value>फिर से स्वागत है</value></data>
+  <data name="Login_Subtitle" xml:space="preserve"><value>जारी रखने के लिए साइन इन करें</value></data>
+  <data name="Login_Email" xml:space="preserve"><value>ईमेल</value></data>
+  <data name="Login_Password" xml:space="preserve"><value>पासवर्ड</value></data>
+  <data name="Login_Submit" xml:space="preserve"><value>साइन इन करें</value></data>
+  <data name="Login_ForgotPassword" xml:space="preserve"><value>पासवर्ड भूल गए?</value></data>
+  <data name="Login_ForgotPasswordTitle" xml:space="preserve"><value>पासवर्ड भूल गए</value></data>
+  <data name="Login_ForgotPasswordMessage" xml:space="preserve"><value>इसे अपने API के पासवर्ड रीसेट एंडपॉइंट से जोड़ें (docs/guide.md देखें)।</value></data>
+  <data name="Login_DemoTitle" xml:space="preserve"><value>डेमो मोड</value></data>
+  <data name="Login_DemoMessage" xml:space="preserve"><value>मॉक API चालू है: कोई भी मान्य ईमेल साइन इन करता है। त्रुटि स्थिति देखने के लिए पासवर्ड &apos;wrong&apos; डालें।</value></data>
+  <data name="Home_Title" xml:space="preserve"><value>होम</value></data>
+  <data name="Home_Greeting" xml:space="preserve"><value>आपको देखकर अच्छा लगा, {0}</value></data>
+  <data name="Home_Welcome" xml:space="preserve"><value>स्वागत है</value></data>
+  <data name="Home_Notifications" xml:space="preserve"><value>सूचनाएँ</value></data>
+  <data name="Home_NoNotifications" xml:space="preserve"><value>कोई नई सूचना नहीं</value></data>
+  <data name="Home_EmptyTitle" xml:space="preserve"><value>अभी दिखाने के लिए कुछ नहीं है</value></data>
+  <data name="Home_EmptyMessage" xml:space="preserve"><value>गतिविधि शुरू होते ही आपका डैशबोर्ड भर जाएगा।</value></data>
+  <data name="Home_RecentActivity" xml:space="preserve"><value>हाल की गतिविधि</value></data>
+  <data name="Home_Offline" xml:space="preserve"><value>आप ऑफ़लाइन हैं। इंटरनेट से जुड़ें और फिर से कोशिश करें।</value></data>
+  <data name="Home_OfflineBanner" xml:space="preserve"><value>आप ऑफ़लाइन हैं। सहेजा गया डेटा दिखाया जा रहा है।</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>सेटिंग्स</value></data>
+  <data name="Settings_Appearance" xml:space="preserve"><value>रूप-रंग</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>थीम</value></data>
+  <data name="Settings_ThemeSystem" xml:space="preserve"><value>सिस्टम</value></data>
+  <data name="Settings_ThemeLight" xml:space="preserve"><value>लाइट</value></data>
+  <data name="Settings_ThemeDark" xml:space="preserve"><value>डार्क</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>भाषा</value></data>
+  <data name="Settings_LanguageSystem" xml:space="preserve"><value>सिस्टम</value></data>
+  <data name="Settings_ReduceMotion" xml:space="preserve"><value>एनिमेशन कम करें</value></data>
+  <data name="Settings_ReduceMotionHint" xml:space="preserve"><value>सजावटी एनिमेशन बंद करता है</value></data>
+  <data name="Settings_Preferences" xml:space="preserve"><value>प्राथमिकताएँ</value></data>
+  <data name="Settings_Notifications" xml:space="preserve"><value>सूचनाएँ</value></data>
+  <data name="Settings_NotificationsHint" xml:space="preserve"><value>पुश और ईमेल</value></data>
+  <data name="Settings_Privacy" xml:space="preserve"><value>गोपनीयता और सुरक्षा</value></data>
+  <data name="Settings_PrivacyHint" xml:space="preserve"><value>पासवर्ड, सत्र</value></data>
+  <data name="Settings_Help" xml:space="preserve"><value>सहायता और समर्थन</value></data>
+  <data name="Settings_SignOut" xml:space="preserve"><value>साइन आउट करें</value></data>
+  <data name="Settings_SignOutConfirm" xml:space="preserve"><value>क्या आप वाकई साइन आउट करना चाहते हैं?</value></data>
+  <data name="Settings_EditProfileHint" xml:space="preserve"><value>Features/Profile में प्रोफ़ाइल पेज जोड़ें (docs/guide.md देखें)</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>संस्करण {0} ({1})</value></data>
+  <data name="Validation_ThisField" xml:space="preserve"><value>यह फ़ील्ड</value></data>
+  <data name="Validation_Required" xml:space="preserve"><value>{0} आवश्यक है।</value></data>
+  <data name="Validation_Email" xml:space="preserve"><value>मान्य ईमेल पता दर्ज करें।</value></data>
+  <data name="Validation_MinLength" xml:space="preserve"><value>{0} कम से कम {1} अक्षरों का होना चाहिए।</value></data>
+  <data name="Validation_MaxLength" xml:space="preserve"><value>{0} अधिकतम {1} अक्षरों का हो सकता है।</value></data>
+  <data name="Validation_Mismatch" xml:space="preserve"><value>मान मेल नहीं खाते।</value></data>
+  <data name="Common_OpenSettings" xml:space="preserve"><value>सेटिंग्स खोलें</value></data>
+  <data name="Settings_ChangePhoto" xml:space="preserve"><value>फ़ोटो बदलें</value></data>
+  <data name="Settings_TakePhoto" xml:space="preserve"><value>फ़ोटो लें</value></data>
+  <data name="Settings_ChoosePhoto" xml:space="preserve"><value>गैलरी से चुनें</value></data>
+  <data name="Settings_CameraBlockedTitle" xml:space="preserve"><value>कैमरा एक्सेस बंद है</value></data>
+  <data name="Settings_CameraBlockedMessage" xml:space="preserve"><value>फ़ोटो लेने के लिए सेटिंग्स में कैमरा एक्सेस की अनुमति दें।</value></data>
+  <data name="Settings_ShareApp" xml:space="preserve"><value>ऐप शेयर करें</value></data>
+  <data name="Settings_ShareAppText" xml:space="preserve"><value>यह ऐप देखें</value></data>
+  <data name="Settings_LinkFailed" xml:space="preserve"><value>लिंक नहीं खुल सका।</value></data>
+  <data name="Settings_NotSupported" xml:space="preserve"><value>इस डिवाइस पर उपलब्ध नहीं है।</value></data>
+</root>

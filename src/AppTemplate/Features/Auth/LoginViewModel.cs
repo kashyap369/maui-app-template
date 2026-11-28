@@ -14,7 +14,8 @@ namespace AppTemplate.Features.Auth;
 /// Rules come from Core <see cref="Validate"/>; the work is delegated to <see cref="AuthFacade"/>.
 /// </summary>
 public sealed partial class LoginViewModel(
-    AuthFacade auth, INavigationService navigation, IDialogService dialogs, IAnalytics analytics) : ViewModelBase
+    AuthFacade auth, INavigationService navigation, IDialogService dialogs, IAnalytics analytics,
+    DeepLinkService deepLinks) : ViewModelBase
 {
     [ObservableProperty]
     public partial string Email { get; set; } = string.Empty;
@@ -52,6 +53,7 @@ public sealed partial class LoginViewModel(
                 analytics.Track(AnalyticsEvents.LoginSucceeded);
                 Password = string.Empty; // never keep secrets in memory longer than needed
                 await navigation.GoToRootAsync(Routes.Main);
+                await deepLinks.OpenPendingAsync(); // the link that was waiting for sign-in
                 return;
             }
 

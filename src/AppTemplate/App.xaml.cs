@@ -2,6 +2,7 @@
 using AppTemplate.Core.Caching;
 using AppTemplate.Core.Features.Home;
 using AppTemplate.Core.Localization;
+using AppTemplate.Core.Push;
 using AppTemplate.Core.Resources;
 using AppTemplate.Services;
 
@@ -14,7 +15,8 @@ public partial class App : Application
     private readonly ILocalizationService _localization;
 
     public App(IServiceProvider services, ThemeService theme, ILocalizationService localization, SessionStore session,
-               HomeFacade home, ICacheStore cache, INavigationService navigation, IToastService toast)
+               HomeFacade home, ICacheStore cache, DeepLinkService deepLinks, IPushService push,
+               INavigationService navigation, IToastService toast)
     {
         InitializeComponent();
         _services = services;
@@ -30,6 +32,8 @@ public partial class App : Application
         {
             home.Reset();
             await cache.ClearAsync(); // the disk cache holds this user's data: the next user must never see it
+            deepLinks.Reset();        // a link waiting for this user must not open for the next
+            await push.UnregisterAsync(); // and stop this user's notifications (also tell your API)
             await navigation.GoToRootAsync(Routes.Login);
             if (reason == SessionEndReason.Expired)
                 await toast.ShowAsync(Strings.App_SessionExpired);

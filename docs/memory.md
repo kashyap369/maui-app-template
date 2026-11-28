@@ -13,7 +13,7 @@ the gotchas already paid for, and an append-only session log.
 |---|---|
 | Solution | `AppTemplate.slnx`: `src/AppTemplate` (MAUI), `src/AppTemplate.Core` (net10.0), `tests/AppTemplate.Core.Tests` |
 | Builds | Windows ✅ 0 warnings · Android ✅ 0 warnings (locally and in CI) · iOS / Mac Catalyst ❌ CI job fails on Xcode version (see Known issues), parked |
-| Tests | 71 / 71 passing (validation, API client error mapping, auth/session, refresh tokens, home facade caching + offline, localization, SQLite cache + cached repository) |
+| Tests | 88 / 88 passing (validation, API client, auth/session, refresh tokens, home facade caching + offline, localization, SQLite cache + cached repository, deep links) |
 | Runtime check | **Visually verified (Phase 2, 2026-11-28)** on Windows and Android, light + dark: login (validation, error, keyboard), Home, every Gallery page, bottom sheet, OTP, carousel, Settings, sign-out. iOS / Mac Catalyst not run (needs a Mac). |
 | Verified on | **Windows 11 Pro 10.0.26200** (unpackaged Debug, 1440×753 window) · **Android 15 / API 35** emulator `pixel_7_-_api_35` (1080×2400, Gboard) · iOS — not yet · Mac Catalyst — not yet |
 | UI kit | 26 atoms, 23 molecules, 9 organisms, 2 layouts, styled native controls; all follow the customization contract (Tone / Size / CornerRadius / …Color) |
@@ -24,13 +24,13 @@ the gotchas already paid for, and an append-only session log.
 | Repository | Private GitHub repo [kashyap369/maui-app-template](https://github.com/kashyap369/maui-app-template), marked as a **template repository**; branch `main` |
 | Version | **v0.3.0** (tag + GitHub release; `TemplateInfo.TemplateVersion`); history in `CHANGELOG.md` |
 | CI | `.github/workflows/ci.yml`: Windows + Android (Release, warnings as errors) + tests required — **green on `main`** (2026-11-29); iOS/Mac Catalyst job optional (`continue-on-error`), currently red |
-| Infrastructure (Phase 4) | Done: refresh tokens (single-flight), connectivity + `OfflineBanner`, `ILogger` + `ICrashReporter`, localization (en + ar/RTL), analytics, SQLite cache, device services. Next: push (design), deep links |
+| Infrastructure (Phase 4) | Done: refresh tokens (single-flight), connectivity + `OfflineBanner`, `ILogger` + `ICrashReporter`, localization (en + hi; RTL supported), analytics, SQLite cache, device services, deep links, push (design). **Phase 4 done.** |
 
 ### What's next
 
 The roadmap lives in **[plan.md](plan.md)**. Phases 0, 1, 3 done; Phase 2 done for Windows + Android (iOS/Mac
 parked: no Mac). **Phase 4 is in progress in chunks**; chunk 1 (refresh tokens, connectivity, logging/crash reporting)
-chunk 2 (localization, analytics) and chunk 3 (SQLite cache, device services) are done. Last chunk: push notifications (design) + deep links.
+chunk 2 (localization, analytics), chunk 3 (SQLite cache, device services) and chunk 4 (deep links, push design) are done: **Phase 4 is complete. Next: Phase 5 (remaining components).**
 
 ### Known issues (logged, not fixed)
 
@@ -41,9 +41,8 @@ chunk 2 (localization, analytics) and chunk 3 (SQLite cache, device services) ar
 | Windows | `AppTimePicker` shows the native WinUI hour / minute / AM segments (works, but looks unlike the other fields). | Later polish |
 | Android | `DisplayAlert` confirm dialogs use the stock square gray AlertDialog, not the kit look. | Phase 5 `ConfirmSheet` |
 | Android | BottomSheet scrim does not dim the status-bar / gesture-bar strips (edge-to-edge insets). | Later polish |
-| All (RTL) | Arabic text renders in the system fallback font (Open Sans has no Arabic glyphs), so semibold weights look regular. | Per app: bundle an Arabic font (e.g. Noto Sans Arabic) and map it for `ar` |
+| All (i18n) | Hindi (and any non-Latin script) renders in the system fallback font: Open Sans has no Devanagari glyphs, so semibold weights look regular. | Per app: bundle a matching font (e.g. Noto Sans Devanagari) |
 | All (i18n) | Component default texts stay English: `PasswordField` placeholder "Enter your password", `AppHeader` back button description "Back", Gallery pages. | Expose/translate when an app needs it (pattern: `LoginForm.EmailLabel`) |
-| Android (RTL) | Language switch + Arabic layout verified on Windows only; no emulator in the 2026-11-29 session. | Next Android session |
 | iOS (CI) | `dotnet workload install maui` pulls the newest iOS SDK (27.2), which requires Xcode 27.2; `macos-latest` has at most Xcode 26.6 → build error "requires Xcode 27.2". Local machine is on iOS SDK 26.5. | Parked by the owner (2026-11-29). Fix: pin the workload (`dotnet workload install maui --version <workload set matching Xcode 26.x>`), or wait for a runner image with Xcode 27.2 |
 
 ---
@@ -72,6 +71,8 @@ chunk 2 (localization, analytics) and chunk 3 (SQLite cache, device services) ar
 | D18 | 2026-11-22 | Gallery split into hub + one page per level | One long page with ~350 elements is slow to open | Single gallery page |
 | D19 | 2026-11-29 | GitHub private repo + template flag; SemVer tags `vX.Y.Z` = `TemplateInfo.TemplateVersion`; CI required on Windows + Android only | `main` always green; apps can diff template versions; no Mac yet | `dotnet new` template package (Phase 6), required macOS job |
 | D20 | 2026-11-29 | Refresh failure split into **Rejected** (expire session) vs **Unavailable** (keep session) | Going through a tunnel must not sign the user out | Expire on any refresh failure |
+| D25 | 2026-11-29 | Sample second language = **Hindi**; Arabic removed (RTL code kept) | Owner's audience is Indian; RTL support stays generic and tested on screen | Shipping Arabic as the sample |
+| D26 | 2026-11-29 | Push = interface + no-op + documented FCM flow; no provider package in the template | Provider choice, Firebase project and certificates are per app; a fake provider would mislead | Shipping Plugin.Firebase pre-wired |
 | D24 | 2026-11-29 | Cache on `Microsoft.Data.Sqlite` as a key/JSON store in Core | Microsoft-maintained, no reflection mapping (trim/AOT-safe), testable with a real DB in Core tests | `sqlite-net-pcl` (plan's suggestion; reflection ORM), JSON files |
 | D22 | 2026-11-29 | Translations in `Core/Resources/Strings*.resx` (typed class generated at build) | Validation and facade messages are user-facing and produced in Core; one string table | App-only `AppResources.resx` |
 | D23 | 2026-11-29 | `{x:Static res:Strings.Key}` + rebuild the Shell on language change | Zero per-string binding cost, compile-checked keys, trim-safe | Translate markup extension with live indexer bindings |
@@ -124,6 +125,29 @@ chunk 2 (localization, analytics) and chunk 3 (SQLite cache, device services) ar
 
 Newest first. Each entry: what changed, why, decisions, gotchas, what is unverified.
 
+### 2026-11-29 — Phase 4 chunk 4: deep links + push design (Phase 4 done); Arabic → Hindi
+
+- **Deep links:** Core/Links: `DeepLinkRouter` (custom scheme + https base, `{name}` captures, query merged, foreign
+  hosts/schemes rejected, builder may return null) and `DeepLinkInbox` (waits for app-ready + sign-in, newest only,
+  cleared on sign-out). App: `DeepLinkService` (route table in `CreateRouter`: home, settings, gallery,
+  gallery/{tokens|atoms|molecules|organisms}), `StartupViewModel` → `MarkReadyAsync`, `LoginViewModel` →
+  `OpenPendingAsync`. Platform: `MauiProgram.ForwardDeepLinks` lifecycle events (Android OnCreate/OnNewIntent,
+  iOS/Mac OpenUrl/ContinueUserActivity); `MainActivity` `[IntentFilter]` for `apptemplate`; https App Links filter
+  commented (needs assetlinks.json); `CFBundleURLTypes` in iOS + Mac Info.plist. `AppSettings.DeepLinkScheme`, `WebLinkBase`.
+- **Push (design only, D26):** `IPushService` + `PushMessage` (data `link`) + `NoPushService` registered; tap → deep
+  link wired in `MauiProgram`; unregister on sign-out in `App`. Flow + Firebase setup checklist in architecture.md §6c.
+- **Language (D25):** owner asked to drop Arabic and use an Indian language → `Strings.hi.resx` (Hindi, 61 keys,
+  machine-assisted), `Languages.Supported` = en + hi. RTL support code stays (works for Urdu etc.).
+- **Verified on the Android emulator** (`pixel_7_-_api_35`, adb at `C:\Program Files (x86)\Android\android-sdk`):
+  cold-start link `apptemplate://gallery/atoms` → restored session → Atoms page; warm link `apptemplate://settings`
+  → Settings; invalid link ignored, no crash. Part-3 rows (Change photo / Share / Help) render. **Arabic RTL on
+  Android** (before removal): mirrored layout, chevrons, trend order correct. **Hindi** on Android: Settings, tabs,
+  labels in Devanagari. Emulator and Windows left in English.
+- **Tests:** 71 → 88 (router matching/rejection, inbox rules, push link parsing; localization tests moved to Hindi).
+  Windows + Android Debug + Android Release (warnings as errors) builds clean.
+- **Unverified:** iOS/Mac link handling (no Mac); https App/Universal Links (need a real domain); push with a real
+  provider (design only); deep links on Windows (unpackaged: not supported, documented).
+
 ### 2026-11-29 — Phase 4 chunk 3: local cache + device services
 
 - **Cache:** `ICacheStore` (Core/Caching) = key → JSON + saved time; `SqliteCacheStore` on **Microsoft.Data.Sqlite**
@@ -135,7 +159,7 @@ Newest first. Each entry: what changed, why, decisions, gotchas, what is unverif
   (camera + library → copy in cache dir), `IShareService`, `ILauncherService` + fakes. App: `Services/DeviceServices.cs`
   over MAUI (`MediaPicker.PickPhotosAsync` — .NET 10 API). Android `CAMERA` + `<queries>`; iOS/Mac
   `NSCamera`/`NSPhotoLibraryUsageDescription`. Settings: Change photo (action sheet → avatar), Share the app,
-  Help & support (in-app browser to `AppSettings.SupportUrl`). 10 new strings (en + ar).
+  Help & support (in-app browser to `AppSettings.SupportUrl`). 10 new strings (en + ar; ar later replaced by hi).
 - **Bug caught by a test (G25):** deleting a corrupt cache entry while the SELECT reader was still open blocked for
   the 30 s busy timeout (twice, shared-cache mode) → read is closed before any write; shared cache removed.
 - **Tests:** 58 → 71 (SQLite round-trip/restart/upsert/corrupt/broken path, decorator rules, facade offline + cache).

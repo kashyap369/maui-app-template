@@ -10,18 +10,18 @@ public class LocalizationTests
     [Fact]
     public void Explicit_supported_choice_wins_over_the_device()
     {
-        var culture = Languages.Resolve("ar", CultureInfo.GetCultureInfo("en-US"));
+        var culture = Languages.Resolve("hi", CultureInfo.GetCultureInfo("en-US"));
 
-        Assert.Equal("ar", culture.Name);
-        Assert.True(culture.TextInfo.IsRightToLeft);
+        Assert.Equal("hi", culture.Name);
+        Assert.False(culture.TextInfo.IsRightToLeft);
     }
 
     [Fact]
     public void System_choice_keeps_the_device_culture_when_its_language_is_supported()
     {
-        var culture = Languages.Resolve(Languages.SystemCode, CultureInfo.GetCultureInfo("ar-SA"));
+        var culture = Languages.Resolve(Languages.SystemCode, CultureInfo.GetCultureInfo("hi-IN"));
 
-        Assert.Equal("ar-SA", culture.Name); // region kept for number/date formatting
+        Assert.Equal("hi-IN", culture.Name); // region kept for number/date formatting
     }
 
     [Theory]
@@ -45,7 +45,7 @@ public class LocalizationTests
         }
         Assert.NotEqual(
             Strings.ResourceManager.GetString(nameof(Strings.Tab_Settings), CultureInfo.GetCultureInfo("en")),
-            Strings.ResourceManager.GetString(nameof(Strings.Tab_Settings), CultureInfo.GetCultureInfo("ar")));
+            Strings.ResourceManager.GetString(nameof(Strings.Tab_Settings), CultureInfo.GetCultureInfo("hi")));
     }
 
     [Fact]
@@ -74,8 +74,8 @@ public class LocalizationTests
         var previous = CultureInfo.CurrentUICulture;
         try
         {
-            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
-            Assert.Equal("أدخل بريدًا إلكترونيًا صالحًا.", Validate.Email("nope"));
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("hi");
+            Assert.Equal("मान्य ईमेल पता दर्ज करें।", Validate.Email("nope"));
 
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
             Assert.Equal("Enter a valid email address.", Validate.Email("nope"));

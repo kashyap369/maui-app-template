@@ -20,6 +20,14 @@ public sealed record AppSettings
     /// <summary>Opened by Settings → Help &amp; support (in-app browser). Replace with your help center.</summary>
     public Uri SupportUrl { get; init; } = new("https://example.com/support");
 
+    /// <summary>Custom URL scheme for deep links (<c>apptemplate://settings</c>). Must match MainActivity's
+    /// IntentFilter and Info.plist CFBundleURLSchemes (new-app.ps1 renames all three).</summary>
+    public string DeepLinkScheme { get; init; } = "apptemplate";
+
+    /// <summary>https links under this base open the app once the domain is verified (Android App Links / iOS Universal
+    /// Links, docs/architecture.md §6d). Null = custom scheme only.</summary>
+    public Uri? WebLinkBase { get; init; } = new("https://example.com/app/");
+
     /// <summary>Shared by Settings → Share app (store page or landing page).</summary>
     public Uri ShareUrl { get; init; } = new("https://example.com/app");
 }

@@ -196,7 +196,7 @@ photo / Share the app / Help & support. Ask for a permission right before the fe
 
 ```
 src/AppTemplate.Core/Resources/Strings.resx      English (neutral) — the typed Strings class is generated at build
-src/AppTemplate.Core/Resources/Strings.ar.resx   one file per language (Arabic = right-to-left sample)
+src/AppTemplate.Core/Resources/Strings.hi.resx   one file per language (Hindi sample)
 Core/Localization/Languages.cs                   Supported list + Resolve(choice, device) + Apply(culture)  (tested)
 Services/LocalizationService.cs                  ILocalizationService: Preferences + LanguageChanged
 ```
@@ -206,11 +206,69 @@ Services/LocalizationService.cs                  ILocalizationService: Preferenc
 - **Startup:** `MauiProgram` calls `ILocalizationService.Initialize()` right after `Build()`, before any XAML exists.
   "System" follows the device when its language is translated, else English.
 - **Switching:** Settings → `SetLanguage(code)` → `LanguageChanged` → `App.ReloadShell()` builds a **new** Shell
-  (`AppShell` is transient), sets `FlowDirection` (RTL for Arabic), pre-selects the Settings tab with
+  (`AppShell` is transient), sets `FlowDirection` (right-to-left for languages like Urdu/Arabic), pre-selects the Settings tab with
   `AppShell.ShowTab` (no Startup page, no navigation race — G5), and swaps `Window.Page`. Pages are recreated, so
   `x:Static` text is re-read; no runtime binding per string. Singleton facades keep their data (no re-download).
 - **Components** never read `Strings`: they have English defaults and text properties (`LoginForm.EmailLabel` …)
   that pages fill with translations. The kit stays reusable across apps.
+
+## 6c. Push notifications (design — implement per app)
+
+The template ships the **seam**, not a provider: `IPushService` (Core/Push) with `NoPushService` registered, and the
+wiring around it (tap → deep link, unregister on sign-out). An app plugs a provider in with one registration.
+
+```
+App start / sign-in ─► push.RegisterAsync() ─► OS permission (Android 13+, iOS) ─► device token
+                       └─► POST {api}/devices { token, platform, appVersion }      (your API stores token ↔ user)
+Backend event ────────► FCM HTTP v1 API (Android directly; iOS through APNs, key uploaded to Firebase)
+                        payload: notification { title, body } + data { "link": "apptemplate://orders/42" }
+Device ───────────────► foreground: MessageReceived (show an in-app toast; the OS shows nothing)
+                        background: OS shows it ─► user taps ─► MessageTapped ─► DeepLinkService.Receive(link)
+Sign-out ─────────────► push.UnregisterAsync() + DELETE {api}/devices/{token}       (App.xaml.cs, session.Ended)
+```
+
+**Recommended provider:** Firebase Cloud Messaging for both platforms (one backend API, one token type), via
+`Plugin.Firebase.CloudMessaging` (or `Shiny.Push`). Write `FirebasePushService : IPushService` and replace
+`AddSingleton<IPushService, NoPushService>()` in `MauiProgram.AddPlatform`.
+
+**Setup checklist (per app)**
+
+| Where | What |
+|---|---|
+| Firebase console | Project, Android app (package id) → `google-services.json`; iOS app (bundle id) → `GoogleService-Info.plist`; upload the APNs auth key (.p8) |
+| Android | `google-services.json` as `GoogleServicesJson` item; `POST_NOTIFICATIONS` permission (Android 13+, ask via `IPermissionService` → `AppPermission.Notifications`); a notification channel; default icon (monochrome) |
+| iOS | `GoogleService-Info.plist` as `BundleResource`; `Entitlements.plist` → `aps-environment` (development/production); Push Notifications capability on the App ID; real device (simulator push is limited) |
+| Your API | `POST/DELETE devices` (store per user, delete on 404/`UNREGISTERED` from FCM); send with the FCM HTTP v1 API using a service account |
+| Payload | Keep personal data out of the visible text; put a deep link in `data.link`; the app opens it like any link (validated, needs sign-in) |
+
+Rules: ask permission in context (after the user does something that benefits from notifications), not at first
+launch; re-register on every start (tokens rotate); never trust the payload — it is only a pointer to data the app
+fetches from the API.
+
+## 6d. Deep links
+
+```
+apptemplate://gallery/atoms              custom scheme: works everywhere it is registered, no server setup
+https://example.com/app/gallery/atoms    App Link (Android) / Universal Link (iOS): opens the app, falls back to the web
+        │
+        ▼ platform hook (MauiProgram.ForwardDeepLinks: Android OnCreate/OnNewIntent, iOS OpenUrl/ContinueUserActivity)
+        │ or a tapped push notification (IPushService.MessageTapped)
+DeepLinkService.Receive(url) ─► DeepLinkRouter.Match ─► DeepLinkInbox ─► opens when the app is ready AND signed in
+                                (unknown / foreign / malformed → ignored)    (StartupViewModel, LoginViewModel)
+```
+
+- **Add a link:** one `.Map("orders/{id}", p => …route or null…)` line in `DeepLinkService.CreateRouter`. Return null
+  for invalid values. Links require sign-in unless `requiresSignIn: false`.
+- **Treat parameters as untrusted input.** A link only opens a page; it never deletes, pays or sends anything by
+  itself — the user confirms on the page.
+- **Scheme** = `AppSettings.DeepLinkScheme`, also in `MainActivity` `[IntentFilter]` and `Info.plist`
+  `CFBundleURLSchemes` (iOS + Mac). `new-app.ps1` renames all of them.
+- **https links** need the domain to vouch for the app: Android `https://<host>/.well-known/assetlinks.json` (package +
+  signing SHA-256) and the commented `AutoVerify` filter in `MainActivity`; iOS `apple-app-site-association` +
+  Associated Domains entitlement (`applinks:<host>`). Until then only the custom scheme is active.
+- **Windows** (unpackaged) has no protocol activation; packaged (MSIX) apps can declare a protocol in the manifest.
+- **Test (Android emulator):** `adb shell am start -a android.intent.action.VIEW -d "apptemplate://gallery/atoms"`.
+  iOS simulator: `xcrun simctl openurl booted "apptemplate://settings"`.
 
 ## 7. Session lifecycle
 
