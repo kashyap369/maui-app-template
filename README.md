@@ -74,6 +74,9 @@ docs/                     reference docs (map: docs/overview.md)
 docs/learn/               learning track + tutorials for newcomers (start: docs/learn/00-start-here.md)
 .github/workflows/        CI
 scripts/new-app.ps1       rename the template into your app
+scripts/new-feature.ps1   scaffold a feature (Core + page + tests + wiring) in one command
+scripts/new-component.ps1 scaffold an atom / molecule / organism (+ Gallery section)
+tools/snippets/           Visual Studio snippets (VS Code: .vscode/apptemplate.code-snippets)
 scripts/update-icons.ps1  update the Lucide icon font + Icons class
 src/AppTemplate.Core/     plain .NET: API client, session, validation, feature facades & repositories
 src/AppTemplate/          the MAUI app: components, layouts, features (pages), styles, services

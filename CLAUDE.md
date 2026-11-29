@@ -53,7 +53,9 @@ tests/AppTemplate.Core.Tests/    xUnit tests for Core
 
 ## Component scaffolding rule (IMPORTANT)
 
-When asked to create an **atom, molecule or organism**:
+When asked to create an **atom, molecule or organism**, start with
+`./scripts/new-component.ps1 -Level <Atom|Molecule|Organism> -Category <Folder> -Name <Name> [-Xaml]` (it does steps 3–5
+and starts step 9), then:
 
 1. Decide the level with the test in [docs/atomic-design.md](docs/atomic-design.md) §1. When unsure, pick the smaller level.
 2. Check the catalog first — prefer a **new Variant/property** on an existing component over a new component.
@@ -73,6 +75,8 @@ When asked to create an **atom, molecule or organism**:
 A page = `Layout` + organisms/molecules + **compiled bindings** (`x:DataType`). No styling decisions, no logic in
 code-behind (view-only animation handlers are fine). ViewModel → Facade (Core) → Repository (Core) → `IApiClient`.
 Register page + ViewModel in `MauiProgram.AddFeatures`, routes in `Routes.cs` (+ `AppShell`).
+New feature: start with `./scripts/new-feature.ps1 -Name <Feature> [-Item <Row>]`; it does all of that wiring at the
+`[scaffold]` marker comments (never delete those lines).
 
 ## Build & test
 

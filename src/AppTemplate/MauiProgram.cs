@@ -200,6 +200,8 @@ public static class MauiProgram
         services.AddSingleton<AuthFacade>();
         services.AddSingleton<HomeFacade>();
 
+        // [scaffold] new-feature.ps1 adds repositories + facades above this line.
+
         // Tutorials (docs/learn/tutorials): feature state as singletons, like any facade.
         services.AddSingleton<Core.Features.Learn.TodoFacade>();
         services.AddSingleton<Core.Features.Learn.NotificationCenter>();
@@ -218,6 +220,7 @@ public static class MauiProgram
         services.AddTransient<GalleryTokensPage>().AddTransient<GalleryAtomsPage>()
                 .AddTransient<GalleryMoleculesPage>().AddTransient<GalleryOrganismsPage>();
         services.AddTransient<SettingsPage>().AddTransient<SettingsViewModel>();
+        // [scaffold] new-feature.ps1 adds pages above this line.
 
         // Tutorials (docs/learn/tutorials) - remove with the Gallery.
         services.AddTransient<Features.Learn.CounterPage>().AddTransient<Features.Learn.CounterViewModel>();

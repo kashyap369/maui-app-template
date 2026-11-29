@@ -1,0 +1,62 @@
+{
+  // Project snippets (VS Code). Visual Studio: import tools/snippets/AppTemplate.snippet
+  // (Tools > Code Snippets Manager > Import). Same shortcuts in both.
+  "Component BindableProperty (pushes into children)": {
+    "scope": "csharp",
+    "prefix": "bp",
+    "description": "BindableProperty + accessor; propertyChanged pushes the value into child views (no bindings inside components).",
+    "body": [
+      "public static readonly BindableProperty ${1:Name}Property = BindableProperty.Create(",
+      "    nameof(${1:Name}), typeof(${2:string}), typeof(${3:$TM_FILENAME_BASE}), ${4:null},",
+      "    propertyChanged: (b, _, _) => ((${3:$TM_FILENAME_BASE})b).${5:Apply}());",
+      "",
+      "public ${2:string} ${1:Name} { get => (${2:string})GetValue(${1:Name}Property); set => SetValue(${1:Name}Property, value); }$0"
+    ]
+  },
+  "Two-way BindableProperty": {
+    "scope": "csharp",
+    "prefix": "bp2",
+    "description": "Two-way BindableProperty (an input the component changes itself, e.g. SelectedIndex).",
+    "body": [
+      "public static readonly BindableProperty ${1:Value}Property = BindableProperty.Create(",
+      "    nameof(${1:Value}), typeof(${2:int}), typeof(${3:$TM_FILENAME_BASE}), ${4:0}, BindingMode.TwoWay,",
+      "    propertyChanged: (b, _, _) => ((${3:$TM_FILENAME_BASE})b).${5:Apply}());",
+      "",
+      "public ${2:int} ${1:Value} { get => (${2:int})GetValue(${1:Value}Property); set => SetValue(${1:Value}Property, value); }$0"
+    ]
+  },
+  "Color override with token fallback": {
+    "scope": "csharp",
+    "prefix": "bpcolor",
+    "description": "…Color override property; unset = theme token (customization contract).",
+    "body": [
+      "/// <summary>${4:Fill} override. Null = the ${2:Primary} token.</summary>",
+      "public static readonly BindableProperty ${1:Accent}ColorProperty = BindableProperty.Create(",
+      "    nameof(${1:Accent}Color), typeof(Color), typeof(${3:$TM_FILENAME_BASE}), null,",
+      "    propertyChanged: (b, _, n) => ((${3:$TM_FILENAME_BASE})b).SetColor(BackgroundColorProperty, (Color?)n, \"${2:Primary}\"));",
+      "",
+      "public Color? ${1:Accent}Color { get => (Color?)GetValue(${1:Accent}ColorProperty); set => SetValue(${1:Accent}ColorProperty, value); }$0"
+    ]
+  },
+  "ObservableProperty (partial property)": {
+    "scope": "csharp",
+    "prefix": "obs",
+    "description": "CommunityToolkit.Mvvm observable partial property for ViewModels / facades.",
+    "body": [
+      "[ObservableProperty]",
+      "public partial ${1:string} ${2:Name} { get; ${3:set;} }${4: = ${5:string.Empty};}$0"
+    ]
+  },
+  "RelayCommand (async)": {
+    "scope": "csharp",
+    "prefix": "cmd",
+    "description": "Async RelayCommand; XAML binds to <Name>Command.",
+    "body": [
+      "[RelayCommand]",
+      "private async Task ${1:Save}Async()",
+      "{",
+      "    $0",
+      "}"
+    ]
+  }
+}

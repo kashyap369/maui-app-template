@@ -27,6 +27,7 @@ public sealed class DeepLinkService(AppSettings settings, SessionStore session, 
         new DeepLinkRouter(settings.DeepLinkScheme, settings.WebLinkBase)
             .Map("home", _ => $"//{Routes.Main}/{Routes.Home}")
             .Map("settings", _ => $"//{Routes.Main}/{Routes.Settings}")
+            // [scaffold] new-feature.ps1 adds .Map lines above this line.
             .Map("gallery", _ => $"//{Routes.Main}/{Routes.Gallery}")
             .Map("gallery/{section}", p => p["section"].ToLowerInvariant() switch
             {

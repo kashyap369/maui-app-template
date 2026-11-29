@@ -185,6 +185,7 @@
                     <Label Text="Custom" TextColor="#92400E" />
                 </ui:Card>
             </Grid>
+            <!-- [scaffold] new-component.ps1 adds Gallery sections above this line. -->
         </VerticalStackLayout>
     </ui:ScreenLayout>
 </common:BasePage>

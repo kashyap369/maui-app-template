@@ -68,6 +68,12 @@ Before code, answer (and write it in `docs/memory.md` if it's a decision):
 
 ## Step 5 — Build the feature end to end (Orders)
 
+> **Shortcut:** `./scripts/new-feature.ps1 -Name Orders -Item Order` writes steps 5.1–5.5 and 5.7 for you (models,
+> repository + fake, facade, tests, page, ViewModel, routes, DI, JSON metadata, strings, deep link `<scheme>://orders`)
+> and the result builds and runs. Add `-WhatIf` to preview. Then read the steps below to understand and extend what it
+> generated: the real DTO, filters, the details page (5.6). The script inserts at the `[scaffold]` marker comments in
+> `ApiEndpoints`, `AppJsonContext`, `Routes`, `AppShell.xaml.cs`, `MauiProgram`, `DeepLinkService`; keep those lines.
+
 ### 5.1 Core: models — `src/<App>.Core/Features/Orders/OrdersModels.cs`
 
 ```csharp
@@ -406,6 +412,11 @@ That is the whole loop: **Core (models → repository → facade → tests) → 
 ## Step 6 — Add a new component
 
 Example: a `PriceTag` molecule (icon + formatted amount + optional strike-through old price).
+
+> **Shortcut:** `./scripts/new-component.ps1 -Level Molecule -Category Data -Name PriceTag [-Xaml]` creates the file(s)
+> with the BindableProperty pattern and the customization contract (`Tone`, `Size`, `CornerRadius`, `AccentColor`,
+> `ContentColor`), registers a new category in `XmlnsDefinitions.cs`, adds a starter Gallery section and prints the
+> catalog row. It refuses names that clash with MAUI types or existing components. Then do steps 2–4 below on it.
 
 1. Level? Composes atoms (`AppIcon` + labels) → **molecule**, category **Cards** or **Data** (new folder → add to
    `XmlnsDefinitions.cs`).

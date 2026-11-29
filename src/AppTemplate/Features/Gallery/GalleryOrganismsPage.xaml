@@ -144,6 +144,7 @@
                         </ui:TabletSplitLayout.DetailPlaceholder>
                     </ui:TabletSplitLayout>
                 </ui:Card>
+                <!-- [scaffold] new-component.ps1 adds Gallery sections above this line. -->
             </VerticalStackLayout>
         </ui:ScreenLayout>
 

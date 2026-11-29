@@ -20,7 +20,7 @@ the gotchas already paid for, and an append-only session log.
 | Gallery | Hub + Tokens / Atoms / Molecules / Organisms pages (`gallery-*` routes) |
 | Demo features | Startup, Login, Home (dashboard), Gallery, Settings — all on mock repositories |
 | Docs | Reference: overview, goal, techstack, architecture, atomic-design, design-system, state-management, performance, guide, platforms, rules, plan, memory. **Learning track** `docs/learn/` (start here, 01–04, glossary, 3 tutorials with screenshots in `docs/images/learn`) |
-| Scripts | `new-app.ps1` (verified: renamed copy builds + tests pass), `update-icons.ps1` |
+| Scripts | `new-app.ps1` (verified: renamed copy builds + tests pass), `update-icons.ps1`, `new-feature.ps1` + `new-component.ps1` (Phase 6, verified: generated code builds on Windows + Android and shows on screen) |
 | Repository | Private GitHub repo [kashyap369/maui-app-template](https://github.com/kashyap369/maui-app-template), marked as a **template repository**; branch `main` |
 | Version | **v0.3.0** (tag + GitHub release; `TemplateInfo.TemplateVersion`); history in `CHANGELOG.md` |
 | CI | `.github/workflows/ci.yml`: Windows + Android (Release, warnings as errors) + tests required — **green on `main`** (2026-11-29); iOS/Mac Catalyst job optional (`continue-on-error`), currently red |
@@ -33,8 +33,8 @@ parked: no Mac). **Phase 4 is in progress in chunks**; chunk 1 (refresh tokens, 
 chunk 2 (localization, analytics), chunk 3 (SQLite cache, device services) and chunk 4 (deep links, push design) are done: **Phase 4 is complete.** Owner then asked for newcomer docs: **Phase 9** (learning docs + public release) inserted before Phase 5; learning track + tutorials done, public-release basics (license, contributing, separating internal notes, going public) open.
 
 **Phase 5 done (2026-11-29).** All planned components built, in the Gallery and catalog, checked on Windows + Android;
-dialogs and toasts now use the kit's sheets / ToastHost; desktop content is centered (840). **Next:** Phase 6
-(scaffolding scripts), then 7 (quality), 8 (reference app). Phase 9 public-release items stay on hold (owner).
+dialogs and toasts now use the kit's sheets / ToastHost; desktop content is centered (840). **Phase 6 done (2026-11-29):** `new-feature.ps1`,
+`new-component.ps1`, snippets. **Next:** Phase 7 (quality), then 8 (reference app). Phase 9 public-release items stay on hold (owner).
 
 ### Known issues (logged, not fixed)
 
@@ -74,6 +74,7 @@ dialogs and toasts now use the kit's sheets / ToastHost; desktop content is cent
 | D18 | 2026-11-22 | Gallery split into hub + one page per level | One long page with ~350 elements is slow to open | Single gallery page |
 | D19 | 2026-11-29 | GitHub private repo + template flag; SemVer tags `vX.Y.Z` = `TemplateInfo.TemplateVersion`; CI required on Windows + Android only | `main` always green; apps can diff template versions; no Mac yet | `dotnet new` template package (Phase 6), required macOS job |
 | D20 | 2026-11-29 | Refresh failure split into **Rejected** (expire session) vs **Unavailable** (keep session) | Going through a tunnel must not sign the user out | Expire on any refresh failure |
+| D28 | 2026-11-29 | Scaffolding = PowerShell scripts inserting at `[scaffold]` marker comments; `dotnet new` packaging deferred | Scripts read the app name from `src/*.Core`, so they keep working after `new-app.ps1`; markers make insertions exact and fail loudly | Regex guessing of insertion points; a `dotnet new` template now (adds a packaging/versioning burden while the template still changes weekly) |
 | D27 | 2026-11-29 | Tutorials are real, runnable code inside the template (Features/Learn), removable with the Gallery | Readers run, read and change them; tests and screenshots stay true | Code snippets only in Markdown; a separate samples repo |
 | D25 | 2026-11-29 | Sample second language = **Hindi**; Arabic removed (RTL code kept) | Owner's audience is Indian; RTL support stays generic and tested on screen | Shipping Arabic as the sample |
 | D26 | 2026-11-29 | Push = interface + no-op + documented FCM flow; no provider package in the template | Provider choice, Firebase project and certificates are per app; a fake provider would mislead | Shipping Plugin.Firebase pre-wired |
@@ -115,6 +116,8 @@ dialogs and toasts now use the kit's sheets / ToastHost; desktop content is cent
 | G29 | `ChartCard`: `Tone.Primary` in a field initializer → CS0236 | `Card` (the base class) has a `Tone` property, so `Tone.X` resolved to the property | Name the new property `SeriesTone`; write `Components.Tone.X` inside Card subclasses. |
 | G30 | SearchResultsList stayed blank (loading) on Android | `StateView` starts in `Idle`; the wrapper's default `State` (Content) never raised propertyChanged, so it was never forwarded | Push initial values to inner components in the constructor when your default differs from theirs. |
 | G31 | Windows UIA `ScrollPattern.SetScrollPercent` sometimes jumped to the top on the first call | Lazily measured content | Call it twice or verify layout on Android with `adb shell input swipe`; Buttons (Invoke pattern) are reliable to click on Windows. |
+| G32 | Generated C# glued together (`</summary>public class`) | PowerShell here-strings (`@' '@`) drop their final newline | Join here-string pieces with an explicit "`n". |
+| G33 | Generated feature broke `LocalizationTests` | Every `Strings.<culture>.resx` must have every key | `new-feature.ps1` adds the keys to each translation too (English text + a "Translate" comment). |
 | G26 | A data-bound checkbox in a list kept toggling itself back | `AppCheckBox` runs `Command` with the checked value whenever `IsChecked` changes, including from a binding | **Fixed in Phase 5:** `Command` now runs only for user toggles. Tutorial 2 still uses an `IconButton` row (fine either way). |
 | G25 | A cache test took 60 s | Deleting a row while the same store's SELECT reader was still open (shared cache) waits for the busy timeout | Close readers before writing; no shared-cache mode; `DefaultTimeout = 5`. |
 | G24 | Windows screenshots of the Arabic UI were mirrored (title bar text backwards) | `PrintWindow` on an RTL window draws into a mirrored DC | Flip the bitmap horizontally (`winshot -Flip`); the real screen is fine. |
@@ -134,6 +137,25 @@ dialogs and toasts now use the kit's sheets / ToastHost; desktop content is cent
 ## Session log
 
 Newest first. Each entry: what changed, why, decisions, gotchas, what is unverified.
+
+### 2026-11-29 — Phase 6: scaffolding scripts + snippets
+
+- **`scripts/new-feature.ps1`** (`-Name`, `-Item`, `-Title`, `-Route`, `-WhatIf`): Core models / repository + fake /
+  facade, 5 facade tests, page + ViewModel, and wiring at `[scaffold]` markers (ApiEndpoints, AppJsonContext, Routes,
+  AppShell, MauiProgram repo-by-UseMockApi + facade + page, DeepLinkService `<scheme>://<route>`, Strings.resx and
+  every Strings.<culture>.resx).
+- **`scripts/new-component.ps1`** (`-Level`, `-Category`, `-Name`, `-Xaml`, `-WhatIf`): code (Border) or XAML
+  (ContentView) component with Text/Tone/Size/CornerRadius/AccentColor/ContentColor, xmlns line for new categories,
+  Gallery starter section, catalog row printed; rejects MAUI-clashing names (G1/G2/G12) and duplicates.
+- Shared helpers `scripts/scaffold-common.ps1` (ASCII only, G22; keeps each file's CRLF and BOM).
+- **Snippets:** `.vscode/apptemplate.code-snippets` (un-ignored in .gitignore) + `tools/snippets/AppTemplate.snippet`:
+  `bp`, `bp2`, `bpcolor`, `obs`, `cmd`.
+- Markers added (comments only) to ApiEndpoints, AppJsonContext, Routes, AppShell.xaml.cs, MauiProgram (2),
+  DeepLinkService, Gallery Atoms/Molecules/Organisms pages. Decision D28 (dotnet new deferred). Gotchas G32, G33.
+- Verified: generated `Orders`, `PriceTag`, `StatusPill -Xaml` (new category) → Windows + Android 0 warnings,
+  99/99 tests (94 + 5 generated); Orders opened via its deep link on Windows + Android; StatusPill in the Gallery.
+  Generated samples removed afterwards. **Not verified:** scripts under PowerShell 7 / macOS (written for 5.1;
+  paths use backslashes), Visual Studio snippet import (VS Code snippets only checked as valid JSON).
 
 ### 2026-11-29 — Phase 5 finished: charts, sheets, toasts, carousel, search list, split layout
 

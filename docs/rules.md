@@ -150,3 +150,13 @@ or adds something generic (a component, a gotcha, a token, a service):
 2. Register repository (real/fake) + facade in `AddCore`; `Reset()` in `App` on session end.
 3. App: ViewModel(s) + page(s) as above.
 4. `docs/memory.md` entry.
+
+## 11. Scaffolding
+
+- New feature: `./scripts/new-feature.ps1 -Name Orders [-Item Order] [-Title "My orders"] [-Route my-orders] [-WhatIf]`.
+- New component: `./scripts/new-component.ps1 -Level Molecule -Category Cards -Name PriceTag [-Xaml] [-WhatIf]`.
+- Both insert at `// [scaffold] ...` / `<!-- [scaffold] ... -->` marker lines. Keep those lines; if one is lost,
+  the script stops and names the file.
+- Generated code is a starting point that already builds: replace the sample DTO / fake data / sample body, then the
+  normal checklists above still apply (Gallery variants, catalog row, translations, tests).
+- Snippets: `bp`, `bp2`, `bpcolor`, `obs`, `cmd` (VS Code automatic; Visual Studio: import tools/snippets/AppTemplate.snippet).

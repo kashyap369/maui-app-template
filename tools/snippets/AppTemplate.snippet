@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Visual Studio snippets for this template. Import once: Tools > Code Snippets Manager > Language: C# > Import.
+  Type the shortcut, then Tab twice. VS Code gets the same shortcuts from .vscode/apptemplate.code-snippets.
+-->
+<CodeSnippets xmlns="http://schemas.microsoft.com/VisualStudio/2005/CodeSnippet">
+  <CodeSnippet Format="1.0.0">
+    <Header>
+      <Title>Component BindableProperty</Title>
+      <Shortcut>bp</Shortcut>
+      <Description>BindableProperty + accessor; propertyChanged pushes the value into child views (no bindings inside components).</Description>
+      <SnippetTypes><SnippetType>Expansion</SnippetType></SnippetTypes>
+    </Header>
+    <Snippet>
+      <Declarations>
+        <Literal><ID>name</ID><Default>Name</Default></Literal>
+        <Literal><ID>type</ID><Default>string</Default></Literal>
+        <Literal Editable="false"><ID>owner</ID><Function>ClassName()</Function><Default>Owner</Default></Literal>
+        <Literal><ID>default</ID><Default>null</Default></Literal>
+        <Literal><ID>apply</ID><Default>Apply</Default></Literal>
+      </Declarations>
+      <Code Language="csharp"><![CDATA[public static readonly BindableProperty $name$Property = BindableProperty.Create(
+    nameof($name$), typeof($type$), typeof($owner$), $default$,
+    propertyChanged: (b, _, _) => (($owner$)b).$apply$());
+
+public $type$ $name$ { get => ($type$)GetValue($name$Property); set => SetValue($name$Property, value); }$end$]]></Code>
+    </Snippet>
+  </CodeSnippet>
+  <CodeSnippet Format="1.0.0">
+    <Header>
+      <Title>Two-way BindableProperty</Title>
+      <Shortcut>bp2</Shortcut>
+      <Description>Two-way BindableProperty (an input the component changes itself, e.g. SelectedIndex).</Description>
+      <SnippetTypes><SnippetType>Expansion</SnippetType></SnippetTypes>
+    </Header>
+    <Snippet>
+      <Declarations>
+        <Literal><ID>name</ID><Default>Value</Default></Literal>
+        <Literal><ID>type</ID><Default>int</Default></Literal>
+        <Literal Editable="false"><ID>owner</ID><Function>ClassName()</Function><Default>Owner</Default></Literal>
+        <Literal><ID>default</ID><Default>0</Default></Literal>
+        <Literal><ID>apply</ID><Default>Apply</Default></Literal>
+      </Declarations>
+      <Code Language="csharp"><![CDATA[public static readonly BindableProperty $name$Property = BindableProperty.Create(
+    nameof($name$), typeof($type$), typeof($owner$), $default$, BindingMode.TwoWay,
+    propertyChanged: (b, _, _) => (($owner$)b).$apply$());
+
+public $type$ $name$ { get => ($type$)GetValue($name$Property); set => SetValue($name$Property, value); }$end$]]></Code>
+    </Snippet>
+  </CodeSnippet>
+  <CodeSnippet Format="1.0.0">
+    <Header>
+      <Title>ObservableProperty (partial property)</Title>
+      <Shortcut>obs</Shortcut>
+      <Description>CommunityToolkit.Mvvm observable partial property for ViewModels and facades.</Description>
+      <SnippetTypes><SnippetType>Expansion</SnippetType></SnippetTypes>
+    </Header>
+    <Snippet>
+      <Declarations>
+        <Literal><ID>type</ID><Default>string</Default></Literal>
+        <Literal><ID>name</ID><Default>Name</Default></Literal>
+        <Literal><ID>value</ID><Default>string.Empty</Default></Literal>
+      </Declarations>
+      <Code Language="csharp"><![CDATA[[ObservableProperty]
+public partial $type$ $name$ { get; set; } = $value$;$end$]]></Code>
+    </Snippet>
+  </CodeSnippet>
+  <CodeSnippet Format="1.0.0">
+    <Header>
+      <Title>RelayCommand (async)</Title>
+      <Shortcut>cmd</Shortcut>
+      <Description>Async RelayCommand; XAML binds to NameCommand.</Description>
+      <SnippetTypes><SnippetType>Expansion</SnippetType></SnippetTypes>
+    </Header>
+    <Snippet>
+      <Declarations>
+        <Literal><ID>name</ID><Default>Save</Default></Literal>
+      </Declarations>
+      <Code Language="csharp"><![CDATA[[RelayCommand]
+private async Task $name$Async()
+{
+    $end$
+}]]></Code>
+    </Snippet>
+  </CodeSnippet>
+</CodeSnippets>

@@ -21,7 +21,7 @@ The phased roadmap for the template itself. Apps built from the template keep th
 | 4 | App infrastructure services | ✅ Done 2026-11-29 |
 | 9 | Learning docs + public release | 🟡 Learning track + tutorials done 2026-11-29 · public-release basics open |
 | 5 | Remaining components | ✅ Done 2026-11-29 |
-| 6 | Developer experience (scaffolding) | Planned |
+| 6 | Developer experience (scaffolding) | ✅ Done 2026-11-29 |
 | 7 | Quality: tests, accessibility, performance baseline | Planned |
 | 8 | Reference app + visual docs | Planned |
 
@@ -122,19 +122,21 @@ tests for its logic, and a docs entry.
 
 **Done when:** every row is built, in the Gallery (light + dark), and in the catalog. ✅ (iOS / Mac not run: no Mac.)
 
-## Phase 6 — Developer experience (scaffolding)
+## Phase 6 — Developer experience (scaffolding) ✅
 
 **Goal:** creating a feature or component takes one command and always follows the rules.
 
-- [ ] `scripts/new-feature.ps1 -Name Orders` → Core (`Models`, `Repository` + `Fake`, `Facade`, test file) + App
+- [x] `scripts/new-feature.ps1 -Name Orders` → Core (`Models`, `Repository` + `Fake`, `Facade`, test file) + App
       (`Page.xaml`, `Page.xaml.cs`, `ViewModel`) + `Routes` + DI registration snippet.
-- [ ] `scripts/new-component.ps1 -Level Molecule -Category Cards -Name PriceTag [-Xaml]` → component file(s) with the
+- [x] `scripts/new-component.ps1 -Level Molecule -Category Cards -Name PriceTag [-Xaml]` → component file(s) with the
       BindableProperty + customization boilerplate, namespace registered in `XmlnsDefinitions.cs`, Gallery placeholder.
-- [ ] Consider packaging as a `dotnet new` template (`.template.config/template.json`) so `dotnet new apptemplate -n ShopKit`
+- [ ] ~~Consider~~ Deferred (D28): packaging as a `dotnet new` template (`.template.config/template.json`) so `dotnet new apptemplate -n ShopKit`
       replaces `new-app.ps1`.
-- [ ] VS Code / Visual Studio snippets for `BindableProperty` (`bp`) and `[ObservableProperty]` partial properties.
+- [x] VS Code / Visual Studio snippets for `BindableProperty` (`bp`) and `[ObservableProperty]` partial properties.
 
 **Done when:** a new feature and a new component can be generated, build with 0 warnings, and appear in the app.
+✅ Verified 2026-11-29: generated `Orders` (+5 tests) and `PriceTag` / `StatusPill` (-Xaml, new category) built with
+0 warnings on Windows + Android and showed on screen; the samples were then removed.
 
 ## Phase 7 — Quality: tests, accessibility, performance baseline
 

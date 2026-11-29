@@ -172,6 +172,7 @@
                     <ui:MessageComposer AttachCommand="{Binding ToastCommand}" Margin="0,8,0,0" SendCommand="{Binding SendMessageCommand}" ShowAttach="True" Text="{Binding Draft}" />
                 </VerticalStackLayout>
             </ui:Card>
+            <!-- [scaffold] new-component.ps1 adds Gallery sections above this line. -->
         </VerticalStackLayout>
     </ui:ScreenLayout>
 </common:BasePage>
