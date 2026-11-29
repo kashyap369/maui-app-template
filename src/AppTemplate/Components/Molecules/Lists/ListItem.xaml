@@ -17,7 +17,7 @@
         <ui:IconTile x:Name="IconTile" IsVisible="False" Tone="Neutral" />
         <ui:AppAvatar x:Name="Avatar" IsVisible="False" />
         <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-            <Label x:Name="TitleLabel" LineBreakMode="TailTruncation" MaxLines="1" Style="{StaticResource TextBodyStrong}" />
+            <Label x:Name="TitleLabel" LineBreakMode="TailTruncation" MaxLines="2" Style="{StaticResource TextBodyStrong}" />
             <Label x:Name="SubtitleLabel" IsVisible="False" LineBreakMode="TailTruncation" MaxLines="2" Style="{StaticResource TextSecondary}" />
         </VerticalStackLayout>
         <Label x:Name="TrailingLabel" Grid.Column="2" IsVisible="False" Style="{StaticResource TextCaption}" VerticalOptions="Center" />

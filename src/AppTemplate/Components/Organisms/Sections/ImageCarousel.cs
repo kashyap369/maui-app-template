@@ -199,7 +199,8 @@ public class ImageCarousel : VerticalStackLayout
             _text.Text = slide?.Caption;
             _text.IsVisible = !string.IsNullOrEmpty(slide?.Caption);
             _caption.IsVisible = _title.IsVisible || _text.IsVisible;
-            SemanticProperties.SetDescription(this, string.Join(". ", new[] { slide?.Title, slide?.Caption }.Where(s => !string.IsNullOrEmpty(s))) is { Length: > 0 } d ? d : "Image");
+            // On the tappable frame, not on this container: TalkBack focuses the clickable view (memory.md G8/G36).
+            SemanticProperties.SetDescription(Content, string.Join(". ", new[] { slide?.Title, slide?.Caption }.Where(s => !string.IsNullOrEmpty(s))) is { Length: > 0 } d ? d : "Image");
         }
     }
 }

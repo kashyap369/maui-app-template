@@ -225,3 +225,25 @@ public class ThemeSwitchTests
         Assert.Equal(Colors.Orange.WithAlpha(0.12f), customAlert.BackgroundColor); // override untouched
     }
 }
+
+// Phase 7 accessibility pass (memory.md 2026-11-29): what TalkBack and large system fonts need from the kit.
+public class AccessibilityTests
+{
+    [Fact]
+    public void SwitchRow_names_its_switch_after_the_title()
+    {
+        var row = new AppTemplate.Components.Molecules.Lists.SwitchRow { Title = "Notifications" };
+        var toggle = Ui.Find<Switch>(row).Single();
+
+        Assert.Equal("Notifications", SemanticProperties.GetDescription(toggle)); // not just "Switch, off"
+    }
+
+    [Fact]
+    public void Long_button_labels_end_in_an_ellipsis_at_large_font_sizes()
+    {
+        AppResources.Ensure();
+        var button = new AppButton { Text = "Primary (tap: loading for 2 s)" };
+
+        Assert.Equal(LineBreakMode.TailTruncation, Ui.Find<Button>(button).Single().LineBreakMode);
+    }
+}

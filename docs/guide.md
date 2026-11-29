@@ -89,7 +89,8 @@ public sealed record OrderDetails(string Id, string Number, string Customer, str
 public sealed record OrderLine(string Product, int Quantity, decimal Price);
 ```
 
-Register them for source-generated JSON in `Core/Api/AppJsonContext.cs`:
+Register them for source-generated JSON in `Core/Api/AppJsonContext.cs` (required: there is no reflection
+fallback, so a missing line throws `NotSupportedException` the first time that type is sent, received or cached):
 
 ```csharp
 [JsonSerializable(typeof(List<OrderSummary>))]

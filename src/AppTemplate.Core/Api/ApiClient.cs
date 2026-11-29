@@ -20,22 +20,26 @@ public interface IApiClient
 public sealed class ApiClient(HttpClient http) : IApiClient
 {
     /// <summary>
-    /// Web defaults (camelCase) + the source-generated context first, reflection as a fallback.
-    /// Register every DTO in <see cref="AppJsonContext"/> to keep serialization fast and trim-safe.
+    /// Web defaults (camelCase) + the source-generated <see cref="AppJsonContext"/> only — no reflection fallback,
+    /// so serialization is fast and trim-safe (0 trim warnings in Release). A DTO that is not registered there throws
+    /// <see cref="NotSupportedException"/> in Debug too, so you find it before a trimmed Release build does.
     /// </summary>
     public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
-        TypeInfoResolver = JsonTypeInfoResolver.Combine(AppJsonContext.Default, new DefaultJsonTypeInfoResolver()),
+        TypeInfoResolver = AppJsonContext.Default,
     };
+
+    /// <summary>Source-generated metadata for <typeparamref name="T"/> (trim-safe overloads take this, not options).</summary>
+    public static JsonTypeInfo<T> TypeInfo<T>() => (JsonTypeInfo<T>)JsonOptions.GetTypeInfo(typeof(T));
 
     public Task<ApiResult<T>> GetAsync<T>(string path, CancellationToken ct = default) =>
         SendAsync<T>(() => new HttpRequestMessage(HttpMethod.Get, path), ct);
 
     public Task<ApiResult<TResponse>> PostAsync<TRequest, TResponse>(string path, TRequest body, CancellationToken ct = default) =>
-        SendAsync<TResponse>(() => new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(body, options: JsonOptions) }, ct);
+        SendAsync<TResponse>(() => new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(body, TypeInfo<TRequest>()) }, ct);
 
     public Task<ApiResult<TResponse>> PutAsync<TRequest, TResponse>(string path, TRequest body, CancellationToken ct = default) =>
-        SendAsync<TResponse>(() => new HttpRequestMessage(HttpMethod.Put, path) { Content = JsonContent.Create(body, options: JsonOptions) }, ct);
+        SendAsync<TResponse>(() => new HttpRequestMessage(HttpMethod.Put, path) { Content = JsonContent.Create(body, TypeInfo<TRequest>()) }, ct);
 
     public Task<ApiResult<Unit>> DeleteAsync(string path, CancellationToken ct = default) =>
         SendAsync<Unit>(() => new HttpRequestMessage(HttpMethod.Delete, path), ct);
@@ -53,7 +57,7 @@ public sealed class ApiClient(HttpClient http) : IApiClient
             if (typeof(T) == typeof(Unit) || response.StatusCode == HttpStatusCode.NoContent || response.Content.Headers.ContentLength == 0)
                 return ApiResult<T>.Ok(default!);
 
-            var data = await response.Content.ReadFromJsonAsync<T>(JsonOptions, ct).ConfigureAwait(false);
+            var data = await response.Content.ReadFromJsonAsync(TypeInfo<T>(), ct).ConfigureAwait(false);
             return ApiResult<T>.Ok(data!);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -82,7 +86,7 @@ public sealed class ApiClient(HttpClient http) : IApiClient
         try
         {
             if (response.Content.Headers.ContentLength is not 0)
-                problem = await response.Content.ReadFromJsonAsync<ProblemDetailsDto>(JsonOptions, ct).ConfigureAwait(false);
+                problem = await response.Content.ReadFromJsonAsync(AppJsonContext.Default.ProblemDetailsDto, ct).ConfigureAwait(false);
         }
         catch (JsonException) { /* not ProblemDetails - fall back to status text */ }
         catch (NotSupportedException) { /* non-JSON content type */ }

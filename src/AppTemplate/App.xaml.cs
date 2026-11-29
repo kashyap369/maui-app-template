@@ -14,6 +14,7 @@ public partial class App : Application
     private readonly IServiceProvider _services;
     private readonly ThemeService _theme;
     private readonly ILocalizationService _localization;
+    private readonly DeepLinkService _deepLinks;
 
     public App(IServiceProvider services, ThemeService theme, ILocalizationService localization, SessionStore session,
                HomeFacade home, ICacheStore cache, DeepLinkService deepLinks, IPushService push,
@@ -24,6 +25,7 @@ public partial class App : Application
         _services = services;
         _theme = theme;
         _localization = localization;
+        _deepLinks = deepLinks;
 
         // Apply the saved theme before the first page renders (no light flash in dark mode).
         // (The saved language is applied even earlier, in MauiProgram, before any XAML is created.)
@@ -53,6 +55,9 @@ public partial class App : Application
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
+        // A new window starts at Startup again (Android: the user left with Back, the process stayed alive, a link
+        // re-opened it). Hold links until Startup is done, or its navigation to Home would cover the link's page.
+        _deepLinks.WindowCreated();
         var window = new Window(CreateShell()) { Title = AppInfo.Current.Name };
         // The native window doesn't exist yet during theme.Initialize, so set the system bar icons once it does.
         window.Created += (_, _) => _theme.ApplySystemBars();

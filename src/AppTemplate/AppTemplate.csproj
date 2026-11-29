@@ -51,6 +51,18 @@
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
 	</PropertyGroup>
 
+	<!-- Trim analyzer on our code at compile time (0 warnings today; CI builds with warnings as errors). The 21 warnings a
+	     trimmed Android Release reports from MAUI / Toolkit / SkiaSharp / SQLitePCLRaw are theirs: docs/performance.md. -->
+	<PropertyGroup>
+		<EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+	</PropertyGroup>
+
+	<!-- Performance baseline build (docs/performance.md §11): a normal Release build plus the mock API and
+	     "[perf]" timing lines in the log. Never ship it. dotnet build -c Release -f net10.0-android -p:PerfBaseline=true -->
+	<PropertyGroup Condition="'$(PerfBaseline)' == 'true'">
+		<DefineConstants>$(DefineConstants);PERF_BASELINE</DefineConstants>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<!-- App Icon -->
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#4F46E5" />

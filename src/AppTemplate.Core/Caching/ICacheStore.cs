@@ -32,12 +32,12 @@ public sealed class InMemoryCacheStore(TimeProvider? clock = null) : ICacheStore
 
     public Task<CacheEntry<T>?> GetAsync<T>(string key, CancellationToken ct = default) =>
         Task.FromResult(_items.TryGetValue(key, out var item)
-            ? new CacheEntry<T>(JsonSerializer.Deserialize<T>(item.Json, ApiClient.JsonOptions)!, item.SavedAt)
+            ? new CacheEntry<T>(JsonSerializer.Deserialize(item.Json, ApiClient.TypeInfo<T>())!, item.SavedAt)
             : null);
 
     public Task SetAsync<T>(string key, T value, CancellationToken ct = default)
     {
-        _items[key] = (JsonSerializer.Serialize(value, ApiClient.JsonOptions), _clock.GetUtcNow());
+        _items[key] = (JsonSerializer.Serialize(value, ApiClient.TypeInfo<T>()), _clock.GetUtcNow());
         return Task.CompletedTask;
     }
 

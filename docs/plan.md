@@ -22,7 +22,7 @@ The phased roadmap for the template itself. Apps built from the template keep th
 | 9 | Learning docs + public release | 🟡 Learning track + tutorials done 2026-11-29 · public-release basics open |
 | 5 | Remaining components | ✅ Done 2026-11-29 |
 | 6 | Developer experience (scaffolding) | ✅ Done 2026-11-29 |
-| 7 | Quality: tests, accessibility, performance baseline | 🟡 Chunk 1 (app tests + contrast audit) done 2026-11-29 |
+| 7 | Quality: tests, accessibility, performance baseline | ✅ Done 2026-11-29 (real-device numbers + spoken screen-reader pass wait for hardware) |
 | 8 | Reference app + visual docs | Planned |
 
 ---
@@ -145,11 +145,17 @@ tests for its logic, and a docs entry.
       results, AppCheckBox (G26), theme switch. Pixel-level UI tests (Appium) not added.
 - [x] **ViewModel tests:** Login (validation, wrong password, success, no personal data in analytics) and Home (mapping,
       refresh, offline banner + unsubscribe on disappear).
-- [ ] **Accessibility audit:** screen reader pass (TalkBack, VoiceOver, Narrator) through every Gallery page; large-font
-      check. ✅ Contrast: automated (`TokenContrastTests`), 4 failures found and fixed (memory.md 2026-11-29).
-- [ ] **Performance baseline:** Release build startup time on a mid-range Android device and iPhone; Gallery Atoms
-      page open time; record numbers in memory.md and keep them from regressing.
-- [ ] **Release build checks:** trimming warnings (iOS/Android) = 0; app size noted.
+- [x] **Accessibility audit:** ✅ Contrast automated (`TokenContrastTests`, 4 fixes). ✅ Screen-reader names: the
+      accessibility tree of every screen audited on Android (TalkBack's tree) and Windows (Narrator's UIA tree) —
+      unnamed switches, slider, pickers and carousel slides fixed. ✅ 200 % font: titles wrap, buttons ellipsize.
+      Open: a spoken run-through with TalkBack/Narrator, VoiceOver (needs a Mac), Windows UIA on Gallery Organisms
+      (times out, memory.md Known issues).
+- [x] **Performance baseline:** recorded in [performance.md §11](performance.md) with the repeatable
+      `-p:PerfBaseline=true` build (cold start ~1.13 s, Gallery Atoms ~240 ms). Measured on the Android emulator;
+      mid-range phone and iPhone numbers still to add when hardware is available.
+- [x] **Release build checks:** our code has 0 trim warnings (9 JSON-reflection warnings fixed; analyzer on in every
+      build); 21 remain inside MAUI / Toolkit / SkiaSharp / SQLitePCLRaw. APK 44.6 MB universal, ≈ 27 MB per ABI.
+      iOS trimming not checked (no Mac).
 
 **Done when:** the suites run in CI, the audit findings are fixed, and baseline numbers are recorded.
 

@@ -11,6 +11,17 @@ public abstract class BasePage : ContentPage
 {
     protected BasePage()
     {
+#if DEBUG || PERF_BASELINE
+        // "[perf] GalleryAtoms ready in 412 ms": from page construction (before InitializeComponent) to the first
+        // Loaded = inflate + handlers + first layout. Logcat tag DOTNET on Android. docs/performance.md §11.
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        void OnFirstLoaded(object? s, EventArgs e)
+        {
+            Loaded -= OnFirstLoaded;
+            Console.WriteLine($"[perf] {ScreenName} ready in {clock.ElapsedMilliseconds} ms");
+        }
+        Loaded += OnFirstLoaded;
+#endif
         Shell.SetNavBarIsVisible(this, false);
 #if WINDOWS
         // Windows still drew Shell's back arrow in the title bar next to AppHeader's own (memory.md G17).

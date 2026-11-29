@@ -46,8 +46,23 @@ Each version is a git tag `vX.Y.Z` and matches `TemplateInfo.TemplateVersion`. H
 - `Validate.*` messages come from `Strings`; the `field` parameter is now optional (`null` = "This field", translated).
 - `HomeFacade` offline first load now asks the repository (a caching repository can answer) instead of failing immediately.
 - `AppShell` is registered transient; `App` builds the Shell itself (`CreateShell`).
+- **Breaking:** JSON is source-generated only. `ApiClient.JsonOptions` no longer falls back to reflection, so a DTO
+  that is not in `AppJsonContext` throws `NotSupportedException` (in Debug too). New `ApiClient.TypeInfo<T>()`.
+  Trim analyzer on in Core (`IsTrimmable`) and the app (`EnableTrimAnalyzer`): 0 trim warnings in our code.
+- Settings uses `SwitchRow` for its switches; `ListItem` titles wrap to 2 lines; `AppButton` labels end in "…"
+  instead of being cut (large system fonts).
+
+### Added (quality)
+- App test project `tests/AppTemplate.Tests` (components, ViewModels, WCAG token contrast, accessibility) in CI.
+- `-p:PerfBaseline=true` build switch (Release + mock API + `[perf] <Screen> ready in N ms` log lines) and the
+  performance baseline in docs/performance.md §11.
 
 ### Fixed
+- Deep links were lost when the app was re-opened by a link after the user left it with Back (Android, process still
+  alive): the link was consumed before the new window existed.
+- Screen readers: unnamed switches in Settings, the `ImageCarousel` slide's tap area, and the Gallery's native
+  switch / slider / date and time pickers now have names.
+- Contrast: Light `Danger`, `TextMuted` and `BorderStrong` (both themes) now meet WCAG AA / 3:1.
 - `StatCard` trend ("+4.2%") no longer reorders to "4.2%+" in right-to-left languages.
 - CI installs the full `maui` workload (restore evaluates every target framework); actions on v5.
 

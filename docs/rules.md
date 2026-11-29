@@ -38,7 +38,10 @@ move fast in any app built from this template. If a rule is wrong, change it her
 4. **Tokens only.** Colors via `DynamicResource` semantic keys; sizes/spacing/fonts via `StaticResource` tokens. No hex,
    no magic numbers (small structural numbers inside a component, like an icon tile of 36, are acceptable).
 5. **Accessible.** ≥ 44pt touch targets; icon-only = `Description` required; inputs named via `Description`/`Title`;
-   decorative visuals hidden from screen readers.
+   decorative visuals hidden from screen readers. The name goes on the view that is tapped (the native control or the
+   view with the gesture), not on a wrapper (G8, G36). A bare native `Switch` / `Slider` / picker on a page needs a
+   `SemanticProperties.Description` — prefer the kit's `SwitchRow` / fields, which name it for you. Text must survive
+   a 200 % system font (wrap, or end in "…"; never a fixed height on text).
 6. **Animate transforms/opacity only**, use `Motion` tokens, stop endless animations on `Unloaded`.
 7. **Customization contract.** Sizable → `Size` (`ControlSize`); colored → `Tone` and/or `AccentColor`/`ContentColor`
    (or a specific `…Color`) applied with `SetColor` so unset = token; shaped → `CornerRadius`. Same names as the rest of the kit.
@@ -60,7 +63,8 @@ move fast in any app built from this template. If a rule is wrong, change it her
 ## 5. Data, state and errors
 
 1. Request path: ViewModel → Facade → Repository → `IApiClient`. Never skip a layer.
-2. Every endpoint path lives in `ApiEndpoints`. Every DTO is registered in `AppJsonContext`.
+2. Every endpoint path lives in `ApiEndpoints`. Every DTO (request, response, cached value) is registered in
+   `AppJsonContext` — there is no reflection fallback, an unregistered type throws `NotSupportedException`.
 3. Every repository has a `Fake…` implementation so UI work never waits for the backend.
 4. `ApiClient` returns `ApiResult<T>`; **don't throw for expected failures**. Exceptions = bugs.
 5. Data screens use `ScreenState` + `StateView` (loading / content / empty / error). No `IsLoading`+`HasError` pairs.
