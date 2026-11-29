@@ -154,9 +154,8 @@ Newest first. Each entry: what changed, why, decisions, gotchas, what is unverif
   Neutral400→500; `BorderStrong` Light 1.48 / Dark 1.72 → new Neutral450 (#8392A6) / Neutral500 (3.2 / 3.7).
   Visible effect: darker input/outline borders and placeholders, deeper red.
 - `ScreenReader.Announce` seam replaces direct `SemanticScreenReader.Announce` in 5 components (G34). G35.
-- Verified: Core 94/94 + App 64/64 (Release, warnings as errors), Windows Release build 0 warnings.
-  **Not verified:** Android Release build (was still running when the session ended; CI will show it), and the token
-  color changes on screen (darker borders / placeholders / red) — look at Gallery Atoms + Molecules, light + dark.
+- Verified: Core 94/94 + App 64/64 (Release, warnings as errors), Windows + Android Release builds 0 warnings.
+  **Not verified:** the token color changes on screen (darker borders / placeholders / red) — look at Gallery Atoms + Molecules, light + dark.
 - **Next session, in order:** (1) check CI on the pushed branch `feature/phase-7-quality`; (2) look at the new token
   colors on Windows + Android; (3) chunk 2: TalkBack walk-through of every Gallery page (uiautomator dump: every
   clickable node needs text or content-desc) + large font (`adb shell settings put system font_scale 1.3`), fix
