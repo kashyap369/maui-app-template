@@ -22,7 +22,7 @@ The phased roadmap for the template itself. Apps built from the template keep th
 | 9 | Learning docs + public release | 🟡 Learning track + tutorials done 2026-11-29 · public-release basics open |
 | 5 | Remaining components | ✅ Done 2026-11-29 |
 | 6 | Developer experience (scaffolding) | ✅ Done 2026-11-29 |
-| 7 | Quality: tests, accessibility, performance baseline | Planned |
+| 7 | Quality: tests, accessibility, performance baseline | 🟡 Chunk 1 (app tests + contrast audit) done 2026-11-29 |
 | 8 | Reference app + visual docs | Planned |
 
 ---
@@ -140,11 +140,13 @@ tests for its logic, and a docs entry.
 
 ## Phase 7 — Quality: tests, accessibility, performance baseline
 
-- [ ] **Component tests:** MAUI device-test or UI-test project (Appium) covering AppButton loading, FormField error,
-      ChipGroup selection, BottomSheet open/close, theme switch.
-- [ ] **ViewModel tests:** move/keep ViewModel logic testable (abstractions already exist); add tests for Login and Home.
-- [ ] **Accessibility audit:** screen reader pass (TalkBack, VoiceOver, Narrator) through every Gallery page; contrast
-      check of every Tone pair in both themes; large-font check.
+- [x] **Component tests:** ~~MAUI device-test or UI-test project (Appium)~~ unit tests on the app's test-only `net10.0`
+      target (D29): AppButton loading, FormField error, ChipGroup selection, BottomSheet open/close + Confirm/ActionSheet
+      results, AppCheckBox (G26), theme switch. Pixel-level UI tests (Appium) not added.
+- [x] **ViewModel tests:** Login (validation, wrong password, success, no personal data in analytics) and Home (mapping,
+      refresh, offline banner + unsubscribe on disappear).
+- [ ] **Accessibility audit:** screen reader pass (TalkBack, VoiceOver, Narrator) through every Gallery page; large-font
+      check. ✅ Contrast: automated (`TokenContrastTests`), 4 failures found and fixed (memory.md 2026-11-29).
 - [ ] **Performance baseline:** Release build startup time on a mid-range Android device and iPhone; Gallery Atoms
       page open time; record numbers in memory.md and keep them from regressing.
 - [ ] **Release build checks:** trimming warnings (iOS/Android) = 0; app size noted.

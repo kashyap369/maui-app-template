@@ -52,7 +52,7 @@ public class ToastHost : VerticalStackLayout
 
         toast = Build(message, tone, actionText, action is null ? null : () => { action(); _ = Close(); });
         Children.Add(toast);
-        SemanticScreenReader.Announce(message);
+        ScreenReader.Announce(message);
         await toast.FadeInUpAsync();
 
         // Longer when there is something to tap.

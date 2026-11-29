@@ -84,6 +84,7 @@ New feature: start with `./scripts/new-feature.ps1 -Name <Feature> [-Item <Row>]
 dotnet build src/AppTemplate/AppTemplate.csproj -f net10.0-windows10.0.19041.0
 dotnet build src/AppTemplate/AppTemplate.csproj -f net10.0-android
 dotnet test tests/AppTemplate.Core.Tests
+dotnet test tests/AppTemplate.Tests        # ViewModels, components, token contrast (no device)
 ```
 
 A change is not done until the Windows **and** Android builds have 0 warnings and the tests pass.

@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Unit tests for the MAUI app itself: ViewModels and UI-kit components, run with plain `dotnet test` (no device,
+    no emulator). It references the app's test-only net10.0 target (see AppTemplate.csproj). Components are created
+    without platform handlers, so tests check properties and the visual tree, not pixels; visual checks stay manual
+    (docs/platforms.md) and Core logic stays in AppTemplate.Core.Tests.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Microsoft.Maui.Controls" />
+    <Using Include="Microsoft.Maui.Graphics" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AppTemplate\AppTemplate.csproj" />
+  </ItemGroup>
+
+  <!-- The design-token XAML files, read by TokenContrastTests and loaded by AppResources for components that use {StaticResource}. -->
+  <ItemGroup>
+    <None Include="..\..\src\AppTemplate\Resources\Styles\Tokens\Palette.xaml" Link="Tokens\Palette.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\AppTemplate\Resources\Styles\Themes\LightTheme.xaml" Link="Tokens\LightTheme.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\AppTemplate\Resources\Styles\Themes\DarkTheme.xaml" Link="Tokens\DarkTheme.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\AppTemplate\Resources\Styles\Tokens\Tokens.xaml" Link="Tokens\Tokens.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\AppTemplate\Resources\Styles\Styles.xaml" Link="Tokens\Styles.xaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

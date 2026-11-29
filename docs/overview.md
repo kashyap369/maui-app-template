@@ -92,6 +92,8 @@ src/
 tests/
   AppTemplate.Core.Tests/           xUnit tests for Core (validation, API client, auth + refresh, facades, cache,
                                     localization, deep links, tutorials)
+  AppTemplate.Tests/                xUnit tests for the app on a test-only net10.0 target: ViewModels,
+                                    components (visual tree), WCAG contrast of the theme tokens
 ```
 
 ## The request path (one sentence per layer)

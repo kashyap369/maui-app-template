@@ -93,7 +93,7 @@ move fast in any app built from this template. If a rule is wrong, change it her
 
 - [ ] `dotnet build -f net10.0-windows10.0.19041.0` → 0 warnings
 - [ ] `dotnet build -f net10.0-android` → 0 warnings
-- [ ] `dotnet test` → all green
+- [ ] `dotnet test` → all green (both `tests/AppTemplate.Core.Tests` and `tests/AppTemplate.Tests`)
 - [ ] Gallery updated (for component changes); checked in light and dark
 - [ ] Docs updated if a rule/pattern changed; `docs/memory.md` session entry added
 
@@ -160,3 +160,13 @@ or adds something generic (a component, a gotcha, a token, a service):
 - Generated code is a starting point that already builds: replace the sample DTO / fake data / sample body, then the
   normal checklists above still apply (Gallery variants, catalog row, translations, tests).
 - Snippets: `bp`, `bp2`, `bpcolor`, `obs`, `cmd` (VS Code automatic; Visual Studio: import tools/snippets/AppTemplate.snippet).
+
+## 12. Tests for the app (not only Core)
+
+- `tests/AppTemplate.Tests` runs ViewModels and components on plain `net10.0` (the app has a test-only `net10.0`
+  target). Test components through public properties and `GetVisualTreeDescendants()`; simulate taps with the
+  gesture's command and clicks with `Button.SendClicked()` (helpers in `TestSupport.cs`).
+- Components that use `{StaticResource}` need `AppResources.Ensure()` first (loads the real token files).
+- Platform-only APIs (`SemanticScreenReader`, `Preferences`, `MainThread`…) throw there: go through a seam
+  (`ScreenReader.Announce`, a service interface) so the code stays testable.
+- Changing a color token? `TokenContrastTests` must stay green in both themes.

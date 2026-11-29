@@ -13,7 +13,7 @@ the gotchas already paid for, and an append-only session log.
 |---|---|
 | Solution | `AppTemplate.slnx`: `src/AppTemplate` (MAUI), `src/AppTemplate.Core` (net10.0), `tests/AppTemplate.Core.Tests` |
 | Builds | Windows ✅ 0 warnings · Android ✅ 0 warnings (locally and in CI) · iOS / Mac Catalyst ❌ CI job fails on Xcode version (see Known issues), parked |
-| Tests | 94 / 94 passing (validation, API client, auth/session, refresh tokens, home facade caching + offline, localization, SQLite cache + cached repository, deep links) |
+| Tests | Core 94 / 94 (validation, API client, auth/session, refresh tokens, home facade caching + offline, localization, SQLite cache + cached repository, deep links) · App 64 / 64 (`tests/AppTemplate.Tests`: components, Login/Home ViewModels, WCAG token contrast) |
 | Runtime check | **Visually verified (Phase 2, 2026-11-28)** on Windows and Android, light + dark: login (validation, error, keyboard), Home, every Gallery page, bottom sheet, OTP, carousel, Settings, sign-out. iOS / Mac Catalyst not run (needs a Mac). |
 | Verified on | **Windows 11 Pro 10.0.26200** (unpackaged Debug, 1440×753 window) · **Android 15 / API 35** emulator `pixel_7_-_api_35` (1080×2400, Gboard) · iOS — not yet · Mac Catalyst — not yet |
 | UI kit | 26 atoms, 30 molecules, 14 organisms, 3 layouts, styled native controls; all follow the customization contract (Tone / Size / CornerRadius / …Color) |
@@ -34,7 +34,8 @@ chunk 2 (localization, analytics), chunk 3 (SQLite cache, device services) and c
 
 **Phase 5 done (2026-11-29).** All planned components built, in the Gallery and catalog, checked on Windows + Android;
 dialogs and toasts now use the kit's sheets / ToastHost; desktop content is centered (840). **Phase 6 done (2026-11-29):** `new-feature.ps1`,
-`new-component.ps1`, snippets. **Next:** Phase 7 (quality), then 8 (reference app). Phase 9 public-release items stay on hold (owner).
+`new-component.ps1`, snippets. **Phase 7 in progress:** chunk 1 done (app test project, contrast audit + token fixes). **Next:** chunk 2 =
+accessibility pass on screen (TalkBack names, large font), chunk 3 = performance baseline + Release checks. Phase 9 public-release items stay on hold (owner).
 
 ### Known issues (logged, not fixed)
 
@@ -74,6 +75,7 @@ dialogs and toasts now use the kit's sheets / ToastHost; desktop content is cent
 | D18 | 2026-11-22 | Gallery split into hub + one page per level | One long page with ~350 elements is slow to open | Single gallery page |
 | D19 | 2026-11-29 | GitHub private repo + template flag; SemVer tags `vX.Y.Z` = `TemplateInfo.TemplateVersion`; CI required on Windows + Android only | `main` always green; apps can diff template versions; no Mac yet | `dotnet new` template package (Phase 6), required macOS job |
 | D20 | 2026-11-29 | Refresh failure split into **Rejected** (expire session) vs **Unavailable** (keep session) | Going through a tunnel must not sign the user out | Expire on any refresh failure |
+| D29 | 2026-11-29 | App-level tests = xUnit on a test-only `net10.0` target of the app (Microsoft's documented approach), not Appium / device tests | Runs in CI in seconds with plain `dotnet test`; covers ViewModels and component logic | Appium (needs devices/emulators in CI, slow, flaky); MAUI device-test runner |
 | D28 | 2026-11-29 | Scaffolding = PowerShell scripts inserting at `[scaffold]` marker comments; `dotnet new` packaging deferred | Scripts read the app name from `src/*.Core`, so they keep working after `new-app.ps1`; markers make insertions exact and fail loudly | Regex guessing of insertion points; a `dotnet new` template now (adds a packaging/versioning burden while the template still changes weekly) |
 | D27 | 2026-11-29 | Tutorials are real, runnable code inside the template (Features/Learn), removable with the Gallery | Readers run, read and change them; tests and screenshots stay true | Code snippets only in Markdown; a separate samples repo |
 | D25 | 2026-11-29 | Sample second language = **Hindi**; Arabic removed (RTL code kept) | Owner's audience is Indian; RTL support stays generic and tested on screen | Shipping Arabic as the sample |
@@ -118,6 +120,8 @@ dialogs and toasts now use the kit's sheets / ToastHost; desktop content is cent
 | G31 | Windows UIA `ScrollPattern.SetScrollPercent` sometimes jumped to the top on the first call | Lazily measured content | Call it twice or verify layout on Android with `adb shell input swipe`; Buttons (Invoke pattern) are reliable to click on Windows. |
 | G32 | Generated C# glued together (`</summary>public class`) | PowerShell here-strings (`@' '@`) drop their final newline | Join here-string pieces with an explicit "`n". |
 | G33 | Generated feature broke `LocalizationTests` | Every `Strings.<culture>.resx` must have every key | `new-feature.ps1` adds the keys to each translation too (English text + a "Translate" comment). |
+| G34 | App tests crashed: `NotImplementedInReferenceAssemblyException` | `SemanticScreenReader` (and other Essentials APIs) don't exist in the plain `net10.0` build | Kit calls `ScreenReader.Announce` (Components/Foundation.cs), a no-op outside platform builds. Same seam idea for any platform API a tested class touches. |
+| G35 | `XamlParseException: StaticResource not found for key ControlHeightMd` in a test | XAML components resolve `{StaticResource}` from Application resources | Call `AppResources.Ensure()` (loads the real Palette/Tokens/LightTheme/Styles files) at the start of that test. |
 | G26 | A data-bound checkbox in a list kept toggling itself back | `AppCheckBox` runs `Command` with the checked value whenever `IsChecked` changes, including from a binding | **Fixed in Phase 5:** `Command` now runs only for user toggles. Tutorial 2 still uses an `IconButton` row (fine either way). |
 | G25 | A cache test took 60 s | Deleting a row while the same store's SELECT reader was still open (shared cache) waits for the busy timeout | Close readers before writing; no shared-cache mode; `DefaultTimeout = 5`. |
 | G24 | Windows screenshots of the Arabic UI were mirrored (title bar text backwards) | `PrintWindow` on an RTL window draws into a mirrored DC | Flip the bitmap horizontally (`winshot -Flip`); the real screen is fine. |
@@ -137,6 +141,27 @@ dialogs and toasts now use the kit's sheets / ToastHost; desktop content is cent
 ## Session log
 
 Newest first. Each entry: what changed, why, decisions, gotchas, what is unverified.
+
+### 2026-11-29 — Phase 7 chunk 1: app test project + contrast audit
+
+- **App tests** (`tests/AppTemplate.Tests`, 64): the app gained a test-only `net10.0` target (OutputType Exe only for
+  platform TFMs; CA1416 muted there). Component tests through the visual tree (AppButton loading/click, FormField
+  error/hint, ChipGroup single/multi, AppCheckBox G26, BottomSheet open/close/scrim, ConfirmSheet + ActionSheet results,
+  theme swap vs AccentColor override), ViewModel tests (Login 4, Home 4) with fakes in `TestSupport.cs`.
+  Added to CI (`-p:TreatWarningsAsErrors=true`). Decision D29.
+- **Contrast audit, automated** (`TokenContrastTests`, both themes, real token files). Found and fixed:
+  Light `Danger` on `DangerSoft` 4.41 → Danger Red600→Red700 (+ new Red800 pressed); Light `TextMuted` 2.56 →
+  Neutral400→500; `BorderStrong` Light 1.48 / Dark 1.72 → new Neutral450 (#8392A6) / Neutral500 (3.2 / 3.7).
+  Visible effect: darker input/outline borders and placeholders, deeper red.
+- `ScreenReader.Announce` seam replaces direct `SemanticScreenReader.Announce` in 5 components (G34). G35.
+- Verified: Core 94/94 + App 64/64 (Release, warnings as errors), Windows Release build 0 warnings.
+  **Not verified:** Android Release build (was still running when the session ended; CI will show it), and the token
+  color changes on screen (darker borders / placeholders / red) — look at Gallery Atoms + Molecules, light + dark.
+- **Next session, in order:** (1) check CI on the pushed branch `feature/phase-7-quality`; (2) look at the new token
+  colors on Windows + Android; (3) chunk 2: TalkBack walk-through of every Gallery page (uiautomator dump: every
+  clickable node needs text or content-desc) + large font (`adb shell settings put system font_scale 1.3`), fix
+  findings; (4) chunk 3: Release startup time (`adb shell am start -W`), Gallery Atoms open time, APK size, trimming
+  warnings → record numbers in Current status. Appium pixel tests not planned (D29).
 
 ### 2026-11-29 — Phase 6: scaffolding scripts + snippets
 

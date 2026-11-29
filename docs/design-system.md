@@ -42,7 +42,9 @@ Both theme files define exactly these keys (add a key to **both** or neither):
 | Misc | `Skeleton`, `ShadowColor` | loading placeholders, shadows |
 
 Pairing rule: put `OnX` text on `X` backgrounds and strong status colors on their `Soft` backgrounds. Those pairs are
-chosen to meet WCAG AA contrast in both themes.
+chosen to meet WCAG AA contrast in both themes. **Enforced:** `tests/AppTemplate.Tests/TokenContrastTests.cs` checks every
+text/background pair the kit uses (4.5:1 text, 3:1 large text and non-text UI such as input borders) in Light and
+Dark from the real token files; CI fails on a regression. New pair in a component → add it to that test.
 
 ## 3. Spacing, radius, type, sizes
 

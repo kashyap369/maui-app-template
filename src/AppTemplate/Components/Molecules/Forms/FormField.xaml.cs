@@ -129,7 +129,7 @@ public partial class FormField : ContentView
         if (hasError && string.IsNullOrEmpty(oldError))
         {
             _ = ErrorLabel.FadeInAsync(Motion.Fast);
-            SemanticScreenReader.Announce(newError!);
+            ScreenReader.Announce(newError!);
         }
     }
 }

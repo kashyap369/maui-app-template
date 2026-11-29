@@ -156,7 +156,7 @@ public class BottomSheet : ContentView
                 await Task.WhenAll(
                     _scrim.FadeToAsync(1, Motion.Normal, Motion.Enter),
                     _sheet.TranslateToAsync(0, 0, Motion.Normal, Motion.Enter));
-                SemanticScreenReader.Announce(Title ?? "Sheet opened");
+                ScreenReader.Announce(Title ?? "Sheet opened");
             }
             else if (IsVisible)
             {
