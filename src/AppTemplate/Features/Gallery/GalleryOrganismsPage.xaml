@@ -11,7 +11,7 @@
 
     <!-- The Grid lets the BottomSheet overlay the whole screen. -->
     <Grid>
-        <ui:ScreenLayout ShowBack="True" Subtitle="9 complete sections" Title="Organisms">
+        <ui:ScreenLayout ShowBack="True" Subtitle="14 sections + layouts" Title="Organisms">
             <VerticalStackLayout Spacing="{StaticResource Space6}">
 
                 <ui:SectionHeader IsCompact="True" Title="ProfileHeader" />
@@ -79,6 +79,71 @@
                 <ui:Card HeightRequest="460" Padding="0">
                     <ui:OnboardingCarousel FinishCommand="{Binding ToastCommand}" SkipCommand="{Binding ToastCommand}" Slides="{Binding Slides}" />
                 </ui:Card>
+                <!-- Phase 5 -->
+                <ui:SectionHeader IsCompact="True" Subtitle="IDialogService shows these on ScreenLayout / AuthLayout pages" Title="ConfirmSheet · ActionSheet" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="12">
+                    <ui:AppButton Command="{Binding ConfirmCommand}" Text="Confirm" Variant="Outline" />
+                    <ui:AppButton Grid.Column="1" Command="{Binding AlertCommand}" Text="Alert" Variant="Outline" />
+                    <ui:AppButton Grid.Row="1" Command="{Binding ActionsCommand}" Text="Action sheet" Variant="Outline" />
+                    <ui:AppButton Grid.Row="1" Grid.Column="1" Command="{Binding OpenActionsCommand}" Text="With icons (XAML)" Variant="Outline" />
+                </Grid>
+
+                <ui:SectionHeader IsCompact="True" Subtitle="IToastService shows them in the page's ToastHost" Title="Toasts" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="12">
+                    <ui:AppButton Command="{Binding ToastToneCommand}" CommandParameter="Neutral" Text="Neutral" Variant="Secondary" />
+                    <ui:AppButton Grid.Column="1" Command="{Binding ToastToneCommand}" CommandParameter="Success" Text="Success" Variant="Secondary" />
+                    <ui:AppButton Grid.Row="1" Command="{Binding ToastToneCommand}" CommandParameter="Warning" Text="Warning" Variant="Secondary" />
+                    <ui:AppButton Grid.Row="1" Grid.Column="1" Command="{Binding ToastToneCommand}" CommandParameter="Danger" Text="Danger + Undo" Variant="Secondary" />
+                </Grid>
+
+                <ui:SectionHeader IsCompact="True" Subtitle="Captions, auto-play every 4 s, looping" Title="ImageCarousel" />
+                <ui:ImageCarousel AutoPlaySeconds="4" ImageHeight="180" IsLooping="True" ItemTappedCommand="{Binding ToastCommand}" ItemsSource="{Binding Promos}" Position="{Binding PromoIndex}" />
+                <ui:ImageCarousel AccentColor="#F97316" CornerRadius="8" ImageHeight="140" ItemsSource="{Binding Photos}" PeekInset="32" />
+
+                <ui:SectionHeader IsCompact="True" Subtitle="FilterBar + StateView + CollectionView, scroll for more" Title="SearchResultsList" />
+                <ui:Card HeightRequest="440" Padding="12">
+                    <ui:SearchResultsList
+                        Filters="{Binding StatusFilters}"
+                        IsLoadingMore="{Binding IsLoadingMore}"
+                        ItemsSource="{Binding Results}"
+                        LoadMoreCommand="{Binding LoadMoreCommand}"
+                        Placeholder="Search orders"
+                        RetryCommand="{Binding SearchResultsCommand}"
+                        SearchCommand="{Binding SearchResultsCommand}"
+                        SearchText="{Binding ResultsQuery}"
+                        SelectedFilter="{Binding ResultsFilter}"
+                        State="{Binding ResultsState}">
+                        <ui:SearchResultsList.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <ui:ListItem Icon="{x:Static ui:Icons.Package}" ShowChevron="True" Title="{Binding .}" />
+                            </DataTemplate>
+                        </ui:SearchResultsList.ItemTemplate>
+                    </ui:SearchResultsList>
+                </ui:Card>
+
+                <ui:SectionHeader IsCompact="True" Subtitle="Two panes from 720 pt wide, one pane on phones (resize the window)" Title="TabletSplitLayout" />
+                <ui:Card HeightRequest="280" Padding="0">
+                    <ui:TabletSplitLayout IsDetailOpen="{Binding IsContactOpen}" IsSplit="{Binding IsWide}" ListWidth="240">
+                        <ui:TabletSplitLayout.List>
+                            <VerticalStackLayout Padding="8">
+                                <ui:ListItem AvatarName="Alex Morgan" Command="{Binding OpenContactCommand}" CommandParameter="Alex Morgan" ShowChevron="True" Title="Alex Morgan" />
+                                <ui:ListItem AvatarName="Priya Shah" Command="{Binding OpenContactCommand}" CommandParameter="Priya Shah" ShowChevron="True" Title="Priya Shah" />
+                                <ui:ListItem AvatarName="Jamie Fox" Command="{Binding OpenContactCommand}" CommandParameter="Jamie Fox" ShowChevron="True" Title="Jamie Fox" />
+                            </VerticalStackLayout>
+                        </ui:TabletSplitLayout.List>
+                        <ui:TabletSplitLayout.Detail>
+                            <VerticalStackLayout Padding="20" Spacing="12">
+                                <ui:AppButton Command="{Binding CloseContactCommand}" HorizontalOptions="Start" Icon="{x:Static ui:Icons.ChevronLeft}" Size="Sm" Text="Back to list (phones)" Variant="Ghost" />
+                                <ui:AppAvatar Name="{Binding SelectedContact}" Size="Lg" />
+                                <Label Style="{StaticResource TextTitle3}" Text="{Binding SelectedContact}" />
+                                <Label Style="{StaticResource TextSecondary}" Text="Detail pane. On phones it replaces the list while IsDetailOpen is true." />
+                            </VerticalStackLayout>
+                        </ui:TabletSplitLayout.Detail>
+                        <ui:TabletSplitLayout.DetailPlaceholder>
+                            <ui:EmptyState Message="Pick someone on the left." Title="No contact selected" />
+                        </ui:TabletSplitLayout.DetailPlaceholder>
+                    </ui:TabletSplitLayout>
+                </ui:Card>
             </VerticalStackLayout>
         </ui:ScreenLayout>
 
@@ -89,5 +154,6 @@
                 <ui:AppButton Command="{Binding ToggleSheetCommand}" Text="Apply" />
             </VerticalStackLayout>
         </ui:BottomSheet>
+        <ui:ActionSheet IsOpen="{Binding IsActionsOpen}" ItemSelectedCommand="{Binding ToastCommand}" Items="{Binding OrderActions}" Title="Order #1042" />
     </Grid>
 </common:BasePage>

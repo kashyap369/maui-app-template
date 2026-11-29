@@ -20,7 +20,7 @@ The phased roadmap for the template itself. Apps built from the template keep th
 | 3 | Repository, CI and versioning | ✅ Done 2026-11-29 (v0.3.0, CI green on `main`) |
 | 4 | App infrastructure services | ✅ Done 2026-11-29 |
 | 9 | Learning docs + public release | 🟡 Learning track + tutorials done 2026-11-29 · public-release basics open |
-| 5 | Remaining components | Planned (after Phase 9) |
+| 5 | Remaining components | ✅ Done 2026-11-29 |
 | 6 | Developer experience (scaffolding) | Planned |
 | 7 | Quality: tests, accessibility, performance baseline | Planned |
 | 8 | Reference app + visual docs | Planned |
@@ -97,26 +97,30 @@ available) in light and dark; findings and fixes are logged.
 **Done when:** each service has an interface in Core or Services, a real + fake implementation, DI registration,
 tests for its logic, and a docs entry.
 
-## Phase 5 — Remaining components
+## Phase 5 — Remaining components ✅
 
 **Goal:** close the gaps listed in [atomic-design.md](atomic-design.md) §7, using the customization contract.
 
 | Level | Component | Notes |
 |---|---|---|
-| Molecule | `ChartCard` (line / bar / donut) | `Microsoft.Maui.Graphics` drawable, tokens for colors, redraw on `Tokens.ThemeChanged` |
-| Molecule | `CalendarStrip` | horizontal week/day selector |
-| Molecule | `Timeline` / `TimelineItem` | order tracking, activity history |
-| Molecule | `ChatBubble` + `MessageComposer` | messaging screens |
-| Molecule | `Banner` (dismissible, full-width) | announcements, offline banner (Phase 4) |
-| Organism | `ImageCarousel` | CarouselView + IndicatorView + AppImage |
-| Organism | `ActionSheet` / `ConfirmSheet` | built on `BottomSheet`, replaces native action sheets where branding matters |
-| Organism | `Toast` / `Snackbar` host | in-app, token-styled, consistent on Windows (Toolkit toasts can be unavailable there) |
-| Organism | `SearchResultsList` | `FilterBar` + `StateView` + `CollectionView` with paging (`RemainingItemsThreshold`) |
-| Layout | `TabletSplitLayout` | list + detail side by side on wide screens, single pane on phones |
+| Molecule | ✅ `ChartCard` (line / bar / donut) | `Microsoft.Maui.Graphics` drawable, tokens for colors, redraw on `Tokens.ThemeChanged` |
+| Molecule | ✅ `CalendarStrip` | horizontal week/day selector |
+| Molecule | ✅ `Timeline` / `TimelineItem` | order tracking, activity history |
+| Molecule | ✅ `ChatBubble` + `MessageComposer` | messaging screens |
+| Molecule | ✅ `Banner` (dismissible, full-width) | announcements, offline banner (Phase 4) |
+| Organism | ✅ `ImageCarousel` | CarouselView + IndicatorView + AppImage |
+| Organism | ✅ `ActionSheet` / `ConfirmSheet` | built on `BottomSheet`, replaces native action sheets where branding matters |
+| Organism | ✅ `Toast` / `Snackbar` host | in-app, token-styled, consistent on Windows (Toolkit toasts can be unavailable there) |
+| Organism | ✅ `SearchResultsList` | `FilterBar` + `StateView` + `CollectionView` with paging (`RemainingItemsThreshold`) |
+| Layout | ✅ `TabletSplitLayout` | list + detail side by side on wide screens, single pane on phones |
 
-- [ ] Each component: rules.md checklist, Gallery section, catalog row.
+- [x] Each component: rules.md checklist, Gallery section, catalog row; checked on screen (Windows + Android).
+- [x] Fix `AppCheckBox` running `Command` when `IsChecked` changes from a binding (memory.md G26).
+- [x] `IDialogService` / `IToastService` use the in-app sheets / toasts on ScreenLayout / AuthLayout pages (native fallback).
+- [x] `ScreenLayout.MaxContentWidth` (desktop content no longer stretches; token `ContentMaxWidth` 840).
+- [x] Visual pass of chunk 1 (Windows light; Android light + dark + Hindi; send, dismiss, show-again tapped) — 2026-11-29.
 
-**Done when:** every row is built, in the Gallery (light + dark), and in the catalog.
+**Done when:** every row is built, in the Gallery (light + dark), and in the catalog. ✅ (iOS / Mac not run: no Mac.)
 
 ## Phase 6 — Developer experience (scaffolding)
 

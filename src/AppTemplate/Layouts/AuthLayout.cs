@@ -1,3 +1,4 @@
+using AppTemplate.Components.Organisms.Overlays;
 using AppTemplate.Animations;
 using AppTemplate.Components;
 using AppTemplate.Components.Atoms.Iconography;
@@ -15,7 +16,7 @@ namespace AppTemplate.Layouts;
 /// </code>
 /// </summary>
 [ContentProperty(nameof(Body))]
-public class AuthLayout : ContentView
+public class AuthLayout : ContentView, IOverlayHost
 {
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(
         nameof(Title), typeof(string), typeof(AuthLayout), string.Empty,
@@ -47,6 +48,8 @@ public class AuthLayout : ContentView
             self._footerHost.IsVisible = n is not null;
         });
 
+    private readonly Grid _root = new();
+    private readonly OverlayLayer _overlays;
     private readonly Label _title = new() { HorizontalTextAlignment = TextAlignment.Center };
     private readonly Label _subtitle = new() { HorizontalTextAlignment = TextAlignment.Center, IsVisible = false };
     private readonly AppIcon _logoIcon = new() { IconSize = 28 };
@@ -82,7 +85,9 @@ public class AuthLayout : ContentView
             Children = { logo, _title, _subtitle, _bodyHost, _footerHost },
         };
 
-        Content = new ScrollView { Content = _column };
+        _root.Add(new ScrollView { Content = _column });
+        _overlays = new OverlayLayer(_root, toasts => _root.Add(toasts));
+        Content = _root;
         // .NET 10 draws edge-to-edge on Android 15+, where the window no longer shrinks for the keyboard.
         // Obeying ALL safe-area regions pads the layout above the keyboard (and out of the bars/notch),
         // so the ScrollView can reach the submit button while typing.
@@ -109,4 +114,13 @@ public class AuthLayout : ContentView
     public string LogoIcon { get => (string)GetValue(LogoIconProperty); set => SetValue(LogoIconProperty, value); }
     public View? Body { get => (View?)GetValue(BodyProperty); set => SetValue(BodyProperty, value); }
     public View? Footer { get => (View?)GetValue(FooterProperty); set => SetValue(FooterProperty, value); }
+
+    /// <inheritdoc />
+    public ToastHost Toasts => _overlays.Toasts;
+
+    /// <inheritdoc />
+    public void AddOverlay(View overlay) => _overlays.Add(overlay);
+
+    /// <inheritdoc />
+    public void RemoveOverlay(View overlay) => _overlays.Remove(overlay);
 }

@@ -463,7 +463,7 @@ Validate on submit, clear on edit. Add new rules to `Core/Validation/Validate.cs
 | Push notifications | Implement `IPushService` over Firebase and swap the `NoPushService` registration; put a deep link in `data.link` (architecture.md §6c) |
 | Offline reads for a feature | Copy `CachedHomeRepository` (new key + DTO), register it around your repository in `MauiProgram.AddCore` (state-management.md §9) |
 | Remote image | `<Image Source="{Binding PhotoUrl}" Aspect="AspectFill" />` (cached by default) or `AppAvatar Source` |
-| Wide screens (tablet/desktop) | Wrap content: `<Grid MaximumWidthRequest="{StaticResource ContentMaxWidth}">`; use `OnIdiom` for different column counts |
+| Wide screens (tablet/desktop) | `ScreenLayout` already centers at `ContentMaxWidth` (840); list + detail → `TabletSplitLayout` with `MaxContentWidth="0"`; `OnIdiom` for different column counts |
 | Platform-specific value | `{OnPlatform Android=16, iOS=20, Default=18}` in XAML; `DeviceInfo.Platform` in C# |
 | Platform-specific native tweak | Handler mapper (see `BorderlessHandlers.cs`) — filter on your own subclass |
 | Debug-only UI | `#if DEBUG` in C#; e.g. register the Gallery tab only in Debug |

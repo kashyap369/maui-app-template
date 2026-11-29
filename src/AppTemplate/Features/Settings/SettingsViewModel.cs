@@ -109,7 +109,7 @@ public sealed partial class SettingsViewModel(
     private async Task SignOutAsync()
     {
         var confirmed = await dialogs.ConfirmAsync(
-            Strings.Settings_SignOut, Strings.Settings_SignOutConfirm, Strings.Settings_SignOut, Strings.Common_Cancel);
+            Strings.Settings_SignOut, Strings.Settings_SignOutConfirm, Strings.Settings_SignOut, Strings.Common_Cancel, destructive: true);
         if (!confirmed) return;
         analytics.Track(AnalyticsEvents.SignedOut);
         await auth.SignOutAsync(); // SessionStore.Ended -> App navigates to login

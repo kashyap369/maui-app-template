@@ -22,6 +22,7 @@
 [assembly: XmlnsDefinition("http://schemas.apptemplate.app/ui", "AppTemplate.Components.Molecules.Data")]
 [assembly: XmlnsDefinition("http://schemas.apptemplate.app/ui", "AppTemplate.Components.Molecules.Feedback")]
 [assembly: XmlnsDefinition("http://schemas.apptemplate.app/ui", "AppTemplate.Components.Molecules.Navigation")]
+[assembly: XmlnsDefinition("http://schemas.apptemplate.app/ui", "AppTemplate.Components.Molecules.Messaging")]
 [assembly: XmlnsDefinition("http://schemas.apptemplate.app/ui", "AppTemplate.Components.Organisms.Navigation")]
 [assembly: XmlnsDefinition("http://schemas.apptemplate.app/ui", "AppTemplate.Components.Organisms.Forms")]
 [assembly: XmlnsDefinition("http://schemas.apptemplate.app/ui", "AppTemplate.Components.Organisms.DataDisplay")]

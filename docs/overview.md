@@ -21,9 +21,9 @@ first real screen", not at "set up the project".
 | Level | What it is | Lives in | Examples in the template |
 |---|---|---|---|
 | **Atom** (26) | One indivisible element. Only primitive inputs. | `Components/Atoms/<Category>/` | `AppButton`, `AppEntry`, `AppPicker`, `OtpInput`, `IconTile`, `AppBadge`, `ProgressRing`, `Card` |
-| **Molecule** (23) | 2–3 atoms with one job. | `Components/Molecules/<Category>/` | `FormField`, `SelectField`, `ChipGroup`, `QuantityStepper`, `StatCard`, `MediaCard`, `SwitchRow`, `OfflineBanner` |
-| **Organism** (9) | A self-contained section. | `Components/Organisms/<Category>/` | `LoginForm`, `RegisterForm`, `StateView`, `FilterBar`, `BottomSheet`, `ProfileHeader`, `OnboardingCarousel` |
-| **Layout** | The skeleton of a screen (Atomic Design calls these *templates*). | `Layouts/` | `ScreenLayout`, `AuthLayout` |
+| **Molecule** (30) | 2–3 atoms with one job. | `Components/Molecules/<Category>/` | `FormField`, `SelectField`, `ChipGroup`, `QuantityStepper`, `StatCard`, `MediaCard`, `SwitchRow`, `OfflineBanner` |
+| **Organism** (14) | A self-contained section. | `Components/Organisms/<Category>/` | `LoginForm`, `RegisterForm`, `StateView`, `FilterBar`, `BottomSheet`, `ConfirmSheet`, `ToastHost`, `SearchResultsList`, `ImageCarousel` |
+| **Layout** | The skeleton of a screen (Atomic Design calls these *templates*). | `Layouts/` | `ScreenLayout`, `AuthLayout`, `TabletSplitLayout` |
 | **Page** | A layout filled with organisms and bound to a ViewModel. | `Features/<Feature>/` | `LoginPage`, `HomePage`, `SettingsPage`, `GalleryPage` |
 
 Every component is customizable the same way: `Tone`, `Size` (Sm/Md/Lg), `CornerRadius` and per-instance `…Color`

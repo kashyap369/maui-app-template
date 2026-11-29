@@ -5,6 +5,8 @@ namespace AppTemplate.Components.Atoms.Inputs;
 /// <summary>
 /// ATOM - checkbox with its label. Tapping the label toggles it too (bigger target).
 /// <code>&lt;ui:AppCheckBox Text="Remember me" IsChecked="{Binding RememberMe}" /&gt;</code>
+/// <see cref="Command"/> runs only when the user toggles it, not when IsChecked changes from a binding
+/// (safe in list rows, memory.md G26).
 /// Customization: AccentColor (check color) · TextColor · IsInvalid (danger color) · FontSize.
 /// </summary>
 public class AppCheckBox : ContentView
@@ -20,7 +22,15 @@ public class AppCheckBox : ContentView
 
     public static readonly BindableProperty IsCheckedProperty = BindableProperty.Create(
         nameof(IsChecked), typeof(bool), typeof(AppCheckBox), false, BindingMode.TwoWay,
-        propertyChanged: (b, _, n) => ((AppCheckBox)b)._box.IsChecked = (bool)n);
+        propertyChanged: (b, _, n) =>
+        {
+            // A value pushed in (binding / code) updates the box but is NOT a user action: no Command (G26).
+            var self = (AppCheckBox)b;
+            if (self._box.IsChecked == (bool)n) return;
+            self._fromProperty = true;
+            self._box.IsChecked = (bool)n;
+            self._fromProperty = false;
+        });
 
     public static readonly BindableProperty AccentColorProperty = BindableProperty.Create(
         nameof(AccentColor), typeof(Color), typeof(AppCheckBox), null,
@@ -42,6 +52,7 @@ public class AppCheckBox : ContentView
 
     private readonly CheckBox _box = new() { VerticalOptions = LayoutOptions.Center };
     private readonly Label _label = new() { VerticalOptions = LayoutOptions.Center };
+    private bool _fromProperty;
 
     public AppCheckBox()
     {
@@ -54,7 +65,7 @@ public class AppCheckBox : ContentView
         {
             IsChecked = e.Value;
             CheckedChanged?.Invoke(this, e);
-            Command.TryExecute(e.Value);
+            if (!_fromProperty) Command.TryExecute(e.Value);   // only when the user toggled it
         };
         _label.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => _box.IsChecked = !_box.IsChecked) });
         _label.SetDynamicResource(Label.TextColorProperty, "TextPrimary");

@@ -178,7 +178,7 @@ Every component below appears in the in-app Gallery (Components tab).
 **Text styles**: `TextDisplay`, `TextTitle1`, `TextTitle2`, `TextTitle3`, `TextBody`, `TextBodyStrong`,
 `TextSecondary`, `TextLabel`, `TextCaption`, `TextOverline`, `TextLink`, `TextError` → `Style="{StaticResource TextTitle2}"` (or `AppText`).
 
-### Molecules (23)
+### Molecules (30)
 
 | Component | Category | Key properties | Customization |
 |---|---|---|---|
@@ -192,6 +192,7 @@ Every component below appears in the in-app Gallery (Components tab).
 | `ChipGroup` | Forms | `ItemsSource`, `SelectionMode` (None·Single·Multiple), `SelectedItem` / `SelectedItems` (two-way), `SelectionChangedCommand` | `IsScrollable` (row) vs wrap, `Size`, `AccentColor`, `Spacing` |
 | `QuantityStepper` | Forms | `Value` (two-way), `Minimum`, `Maximum`, `Step`, `ValueChangedCommand` | `Size`, `AccentColor`, `ValueFormat` |
 | `StatCard` | Cards | `Title`, `Value`, `Icon`, `Trend`, `TrendDirection` (Neutral·Up·Down) | `IconTone`, `IconColor`, `ValueColor` + all Card props |
+| `ChartCard` | Cards | `Title`, `Subtitle`, `Value`, `Kind` (Line·Bar·Donut), `Points` (`ChartPoint(Label, Value, Color?)`), `CenterText` (donut) | `SeriesTone`, `AccentColor`, `ChartHeight`, `ShowLabels` (axis labels / donut legend), `ShowGrid`, `ValueFormat` + all Card props. Drawn with Microsoft.Maui.Graphics, redraws on theme change |
 | `MediaCard` | Cards | `ImageSource`, `Title`, `Subtitle`, `Meta`, `BadgeText`, `Command`, `CommandParameter` | `Orientation`, `ImageSize`, `BadgeTone`, `MetaColor` + all Card props |
 | `ActionTile` | Cards | `Icon`, `Title`, `Command` | `IconTone`, `AccentColor`, `IsSolid` + all Card props |
 | `ListItem` | Lists | `Title`, `Subtitle`, `Icon`, `AvatarName`, `AvatarSource`, `TrailingText`, `ShowChevron`, `Command`, `CommandParameter` | `IconTone`, `IconColor`, `TitleColor` |
@@ -200,13 +201,19 @@ Every component below appears in the in-app Gallery (Components tab).
 | `KeyValueRow` | Data | `Key`, `Value`, `Icon` | `IsEmphasized`, `ValueTone`, `ValueColor` |
 | `AvatarGroup` | Data | `Names`, `MaxVisible` (+N bubble) | `Size`, `Overlap` |
 | `LabeledProgress` | Data | `Title`, `Progress`, `ValueText` (default %) | `Tone`, `AccentColor`, `BarHeight` |
+| `TimelineItem` | Data | `Title`, `Subtitle`, `Time`, `Icon` (bigger marker), `State` (Done·Current·Pending), `IsFirst`, `IsLast` | `Tone`, `AccentColor`, `TrackColor` |
+| `Timeline` | Data | `ItemsSource` (`TimelineStep` records); trims the first/last connector | `Tone`, `AccentColor`, `TrackColor` |
 | `EmptyState` | Feedback | `Title`, `Message`, `Icon`, `AnimationFile`, `ActionText`, `ActionCommand` | — |
-| `InlineAlert` | Feedback | `Tone`, `Title`, `Message` (hides itself when empty) | `Icon`, `AccentColor`, `CornerRadius` |
+| `InlineAlert` | Feedback | `Tone`, `Title`, `Message` (hides itself when empty), `ActionText` + `ActionCommand`, `IsDismissible`, `IsDismissed` (two-way), `DismissCommand` | `IsSolid`, `Icon`, `AccentColor`, `CornerRadius` |
 | `OfflineBanner` | Feedback | `IsOffline` (shows only while true); InlineAlert preset: Warning, wifi-off, default text | all InlineAlert props |
+| `Banner` | Feedback | full-width announcement; InlineAlert preset: Primary, solid, square corners, dismissible | all InlineAlert props |
 | `SegmentedControl` | Navigation | `ItemsSource`, `SelectedIndex` (two-way), `SelectionChangedCommand` | `Size`, `AccentColor`, `SelectedColor`, `TrackColor` |
 | `TabStrip` | Navigation | `ItemsSource`, `SelectedIndex` (two-way, animated underline), `SelectionChangedCommand` | `AccentColor`, `IndicatorHeight`, `FontSize` |
+| `CalendarStrip` | Navigation | `SelectedDate` (two-way), `MarkedDates` (dots), `DayCount` (7 fills the width, more scrolls), `StartDate`, `ShowHeader` (month + prev/next), `SelectionChangedCommand`; culture-aware names | `Size`, `AccentColor` |
+| `ChatBubble` | Messaging | `Text`, `Time`, `IsOutgoing`, `Status` (None·Sending·Sent·Delivered·Read), `Author` (group chats); tail corner follows the side, also in RTL | `AccentColor`, `ContentColor`, `CornerRadius`, `MaxWidthRatio` |
+| `MessageComposer` | Messaging | `Text` (two-way), `Placeholder`, `SendCommand` (trimmed text; clears after), `IsSending`, `ShowAttach` + `AttachCommand`, `ClearOnSend` | `Size`, `AccentColor`, `FieldColor`, `SendIcon` |
 
-### Organisms (9)
+### Organisms (14)
 
 | Component | Category | Key properties | Notes / customization |
 |---|---|---|---|
@@ -217,15 +224,24 @@ Every component below appears in the in-app Gallery (Components tab).
 | `ListSection` | DataDisplay | `Title`, `ActionText`, `ActionCommand`, content (rows), `FooterText` | `IsCompactHeader`, `CardColor`, `CornerRadius`, `ContentPadding` |
 | `FilterBar` | DataDisplay | `SearchText` (two-way), `SearchCommand`, `Filters`, `SelectedFilter` (two-way), `FilterChangedCommand` | `ShowSearch`, `Placeholder`, `AccentColor`, `ChipSize` |
 | `BottomSheet` | Overlays | `IsOpen` (two-way), `Title`, content, `ClosedCommand` | `SheetColor`, `CornerRadius`, `MaxHeightRatio`, `ShowHandle`, `ShowClose`, `CloseOnScrimTap`. Place as the last child of a page-filling `Grid`. |
+| `ConfirmSheet` | Overlays | `Title`, `Message`, `AcceptText`, `CancelText` (empty = alert), `IsDestructive`, `AcceptCommand`, `CancelCommand`, `ShowAsync()` → bool | `Icon`, `Tone` + BottomSheet props. `IDialogService.AlertAsync/ConfirmAsync` use it on ScreenLayout / AuthLayout pages. |
+| `ActionSheet` | Overlays | `Title`, `Items` (`ActionSheetItem(Text, Icon?, IsDestructive)`), `ItemSelectedCommand` (Text), `CancelText`, `ShowAsync()` → string? | `AccentColor` + BottomSheet props. `IDialogService.ActionSheetAsync` uses it. |
+| `ToastHost` | Overlays | `ShowAsync(message, tone, actionText, action, duration)` | `MaxVisible` (3). Created by ScreenLayout / AuthLayout on first use; `IToastService` shows toasts in it (same look on every platform). |
 | `ProfileHeader` | Sections | `Name`, `Subtitle`, `AvatarSource`, `BadgeText`, `ActionText`, `ActionCommand`, `Stats` (`ProfileStat(Value, Label)`) | `AvatarSize`, `AvatarColor`, `BadgeTone`, `ActionVariant` |
+| `ImageCarousel` | Sections | `ItemsSource` (`CarouselSlide(Image, Title?, Caption?)`, file names / URLs, or ImageSources), `Position` (two-way), `ItemTappedCommand` | `ImageHeight`, `CornerRadius`, `Aspect`, `ShowIndicators`, `IsLooping`, `AutoPlaySeconds` (paused with reduce-motion), `PeekInset`, `AccentColor` |
+| `SearchResultsList` | DataDisplay | `ItemsSource`, `ItemTemplate`, `State`, `SearchText` / `SelectedFilter` (two-way), `SearchCommand`, `Filters`, `LoadMoreCommand` + `IsLoadingMore` (paging), `RetryCommand`, `Header` | `ShowSearch`, `ItemSpacing`, `RemainingItemsThreshold`, `AccentColor`, `EmptyTitle`, `EmptyMessage`, `ErrorMessage`. Scrolls itself: use `ScreenLayout IsScrollable="False"`. |
 | `OnboardingCarousel` | Sections | `Slides` (`OnboardingSlide(Title, Message, Icon?, AnimationFile?, Tone)`), `FinishCommand`, `SkipCommand` | `NextText`, `FinishText`, `SkipText`, `ShowSkip`, `ButtonColor`, `IllustrationSize` |
 
 ### Layouts
 
 | Layout | Key properties | Use for |
 |---|---|---|
-| `ScreenLayout` | `Title`, `Subtitle`, `ShowBack`, `TrailingIcon`, `TrailingDescription`, `TrailingCommand`, content, `Footer`, `IsScrollable`, `RefreshCommand`, `IsRefreshing` (two-way), `ContentPadding` | Every normal screen. `IsScrollable="False"` when the content is a `CollectionView`. `Footer` = sticky bottom action. |
+| `ScreenLayout` | `Title`, `Subtitle`, `ShowBack`, `TrailingIcon`, `TrailingDescription`, `TrailingCommand`, content, `Footer`, `IsScrollable`, `RefreshCommand`, `IsRefreshing` (two-way), `ContentPadding`, `MaxContentWidth` (token `ContentMaxWidth` = 840, 0 = full width) | Every normal screen. Centered at most 840 wide on desktop / tablet. `IsScrollable="False"` when the content is a `CollectionView`. `Footer` = sticky bottom action. |
 | `AuthLayout` | `Title`, `Subtitle`, `LogoIcon`, content, `Footer` | Sign-in, sign-up, forgot password, onboarding steps. Centered, max 420 wide, scrolls above the keyboard. |
+| `TabletSplitLayout` | `List`, `Detail`, `DetailPlaceholder`, `IsDetailOpen` (two-way), `IsSplit` (reported back), `SplitBreakpoint` (720), `ListWidth` (360), `ShowDivider`, `DividerColor` | List + detail: side by side on wide screens, one pane at a time on phones. Use inside `ScreenLayout IsScrollable="False" MaxContentWidth="0"`. |
+
+Both `ScreenLayout` and `AuthLayout` are **overlay hosts** (`IOverlayHost`): `IToastService` and `IDialogService` show
+`ToastHost` / `ConfirmSheet` / `ActionSheet` in them, so pages place nothing. Pages without one fall back to native UI.
 
 ### Motion helpers
 
@@ -248,8 +264,8 @@ Every component below appears in the in-app Gallery (Components tab).
 | Profile / settings | `ProfileHeader` + `ListSection` of `ListItem` / `SwitchRow` |
 | Filters / pickers / confirmations | `BottomSheet` |
 
-Not included yet. Add them with the same rules when an app needs them: `ChartCard` (Microsoft.Maui.Graphics or a
-chart library), `ImageCarousel`, `Timeline`, `CalendarStrip`, `ChatBubble` + `MessageComposer`, `TabletSplitLayout`.
+Phase 5 added: `Banner`, `Timeline`, `CalendarStrip`, `ChatBubble` + `MessageComposer`, `ChartCard`, `ConfirmSheet`,
+`ActionSheet`, `ToastHost`, `ImageCarousel`, `SearchResultsList`, `TabletSplitLayout`.
 
 ## 8. Gallery = our Storybook
 

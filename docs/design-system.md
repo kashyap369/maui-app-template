@@ -54,7 +54,7 @@ chosen to meet WCAG AA contrast in both themes.
 | Type scale | `FontSizeXs` 12 · `Sm` 14 · `Md` 16 · `Lg` 18 · `Xl` 22 · `2Xl` 28 · `3Xl` 34 |
 | Controls | `ControlHeightSm` 36 · `ControlHeightMd` 48 · `ControlHeightLg` 56 · `TouchTarget` 44 |
 | Icons | `IconSm` 16 · `IconMd` 20 · `IconLg` 24 · `IconXl` 32 |
-| Layout | `ContentMaxWidth` 640 · `FormMaxWidth` 420 |
+| Layout | `ContentMaxWidth` 840 (ScreenLayout's default max width) · `FormMaxWidth` 420 |
 
 ## 4. Typography
 
