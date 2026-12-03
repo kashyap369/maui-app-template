@@ -7,5 +7,5 @@ namespace AppTemplate.Core.Config;
 /// </summary>
 public static class TemplateInfo
 {
-    public const string TemplateVersion = "0.3.0";
+    public const string TemplateVersion = "1.0.0";
 }
