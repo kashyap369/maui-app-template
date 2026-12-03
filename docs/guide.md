@@ -68,6 +68,12 @@ Before code, answer (and write it in `docs/memory.md` if it's a decision):
 
 ## Step 5 — Build the feature end to end (Orders)
 
+> **Shortcut:** `./scripts/new-feature.ps1 -Name Orders -Item Order` writes steps 5.1–5.5 and 5.7 for you (models,
+> repository + fake, facade, tests, page, ViewModel, routes, DI, JSON metadata, strings, deep link `<scheme>://orders`)
+> and the result builds and runs. Add `-WhatIf` to preview. Then read the steps below to understand and extend what it
+> generated: the real DTO, filters, the details page (5.6). The script inserts at the `[scaffold]` marker comments in
+> `ApiEndpoints`, `AppJsonContext`, `Routes`, `AppShell.xaml.cs`, `MauiProgram`, `DeepLinkService`; keep those lines.
+
 ### 5.1 Core: models — `src/<App>.Core/Features/Orders/OrdersModels.cs`
 
 ```csharp
@@ -83,7 +89,8 @@ public sealed record OrderDetails(string Id, string Number, string Customer, str
 public sealed record OrderLine(string Product, int Quantity, decimal Price);
 ```
 
-Register them for source-generated JSON in `Core/Api/AppJsonContext.cs`:
+Register them for source-generated JSON in `Core/Api/AppJsonContext.cs` (required: there is no reflection
+fallback, so a missing line throws `NotSupportedException` the first time that type is sent, received or cached):
 
 ```csharp
 [JsonSerializable(typeof(List<OrderSummary>))]
@@ -407,6 +414,11 @@ That is the whole loop: **Core (models → repository → facade → tests) → 
 
 Example: a `PriceTag` molecule (icon + formatted amount + optional strike-through old price).
 
+> **Shortcut:** `./scripts/new-component.ps1 -Level Molecule -Category Data -Name PriceTag [-Xaml]` creates the file(s)
+> with the BindableProperty pattern and the customization contract (`Tone`, `Size`, `CornerRadius`, `AccentColor`,
+> `ContentColor`), registers a new category in `XmlnsDefinitions.cs`, adds a starter Gallery section and prints the
+> catalog row. It refuses names that clash with MAUI types or existing components. Then do steps 2–4 below on it.
+
 1. Level? Composes atoms (`AppIcon` + labels) → **molecule**, category **Cards** or **Data** (new folder → add to
    `XmlnsDefinitions.cs`).
 2. Create `Components/Molecules/Data/PriceTag.xaml` + `.xaml.cs` following
@@ -463,7 +475,7 @@ Validate on submit, clear on edit. Add new rules to `Core/Validation/Validate.cs
 | Push notifications | Implement `IPushService` over Firebase and swap the `NoPushService` registration; put a deep link in `data.link` (architecture.md §6c) |
 | Offline reads for a feature | Copy `CachedHomeRepository` (new key + DTO), register it around your repository in `MauiProgram.AddCore` (state-management.md §9) |
 | Remote image | `<Image Source="{Binding PhotoUrl}" Aspect="AspectFill" />` (cached by default) or `AppAvatar Source` |
-| Wide screens (tablet/desktop) | Wrap content: `<Grid MaximumWidthRequest="{StaticResource ContentMaxWidth}">`; use `OnIdiom` for different column counts |
+| Wide screens (tablet/desktop) | `ScreenLayout` already centers at `ContentMaxWidth` (840); list + detail → `TabletSplitLayout` with `MaxContentWidth="0"`; `OnIdiom` for different column counts |
 | Platform-specific value | `{OnPlatform Android=16, iOS=20, Default=18}` in XAML; `DeviceInfo.Platform` in C# |
 | Platform-specific native tweak | Handler mapper (see `BorderlessHandlers.cs`) — filter on your own subclass |
 | Debug-only UI | `#if DEBUG` in C#; e.g. register the Gallery tab only in Debug |

@@ -17,4 +17,6 @@ public static class ApiEndpoints
     {
         public const string Summary = "dashboard/summary";
     }
+
+    // [scaffold] new-feature.ps1 adds endpoint classes above this line.
 }

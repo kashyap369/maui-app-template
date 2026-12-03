@@ -63,7 +63,7 @@
     <x:Double x:Key="IconXl">32</x:Double>
 
     <!-- Layout -->
-    <x:Double x:Key="ContentMaxWidth">640</x:Double>
+    <x:Double x:Key="ContentMaxWidth">840</x:Double>
     <x:Double x:Key="FormMaxWidth">420</x:Double>
 
 </ResourceDictionary>

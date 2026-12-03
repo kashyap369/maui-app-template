@@ -15,6 +15,7 @@ public static class Routes
     public const string Settings = "settings";
 
     // Pushed pages (AppShell.xaml.cs) - add yours here, e.g. public const string OrderDetails = "order-details";
+    // [scaffold] new-feature.ps1 adds routes above this line.
     public const string GalleryTokens = "gallery-tokens";
     public const string GalleryAtoms = "gallery-atoms";
     public const string GalleryMolecules = "gallery-molecules";

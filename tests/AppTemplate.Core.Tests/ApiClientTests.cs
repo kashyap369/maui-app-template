@@ -75,6 +75,16 @@ public class ApiClientTests
         Assert.Equal(ApiErrorKind.Cancelled, result.Error!.Kind);
     }
 
+    // Trim safety: no reflection fallback, so a DTO missing from AppJsonContext fails in every build, not only in a trimmed Release.
+    [Fact]
+    public async Task Unregistered_dto_throws_instead_of_falling_back_to_reflection()
+    {
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            Create(HttpStatusCode.OK, """{"name":"x"}""").GetAsync<NotRegisteredDto>("x"));
+    }
+
+    private sealed record NotRegisteredDto(string Name);
+
     private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)

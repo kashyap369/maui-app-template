@@ -26,13 +26,13 @@
 
     <!-- Borders -->
     <StaticResource x:Key="Border" Key="Neutral200" />
-    <StaticResource x:Key="BorderStrong" Key="Neutral300" />
+    <StaticResource x:Key="BorderStrong" Key="Neutral450" />
     <StaticResource x:Key="Focus" Key="Brand500" />
 
     <!-- Text -->
     <StaticResource x:Key="TextPrimary" Key="Neutral900" />
     <StaticResource x:Key="TextSecondary" Key="Neutral600" />
-    <StaticResource x:Key="TextMuted" Key="Neutral400" />
+    <StaticResource x:Key="TextMuted" Key="Neutral500" />
     <StaticResource x:Key="TextInverse" Key="White" />
 
     <!-- Brand -->
@@ -47,8 +47,8 @@
     <StaticResource x:Key="SuccessSoft" Key="Green50" />
     <StaticResource x:Key="Warning" Key="Amber700" />
     <StaticResource x:Key="WarningSoft" Key="Amber50" />
-    <StaticResource x:Key="Danger" Key="Red600" />
-    <StaticResource x:Key="DangerPressed" Key="Red700" />
+    <StaticResource x:Key="Danger" Key="Red700" />
+    <StaticResource x:Key="DangerPressed" Key="Red800" />
     <StaticResource x:Key="DangerSoft" Key="Red50" />
     <StaticResource x:Key="Info" Key="Sky700" />
     <StaticResource x:Key="InfoSoft" Key="Sky50" />

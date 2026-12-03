@@ -9,7 +9,7 @@
     xmlns:vm="clr-namespace:AppTemplate.Features.Gallery"
     x:DataType="vm:GalleryViewModel">
 
-    <ui:ScreenLayout ShowBack="True" Subtitle="23 small combinations" Title="Molecules">
+    <ui:ScreenLayout ShowBack="True" Subtitle="30 small combinations" Title="Molecules">
         <VerticalStackLayout Spacing="{StaticResource Space6}">
 
             <!-- Form fields -->
@@ -103,6 +103,16 @@
             </Grid>
             <ui:MediaCard ImageSize="88" Meta="12 min read" Orientation="Horizontal" Subtitle="Horizontal MediaCard for lists and feeds" Title="How we design for every platform" />
 
+            <!-- Charts -->
+            <ui:SectionHeader IsCompact="True" Subtitle="ChartCard: Line · Bar · Donut, drawn with Microsoft.Maui.Graphics" Title="Charts" />
+            <ui:ChartCard Kind="Line" Points="{Binding RevenuePoints}" Subtitle="Last 7 days" Title="Revenue" Value="$14,230" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <ui:ChartCard ChartHeight="120" Kind="Bar" Points="{Binding OrderPoints}" SeriesTone="Success" Subtitle="Per month" Title="Orders" />
+                <ui:ChartCard Grid.Column="1" ChartHeight="120" Kind="Bar" Points="{Binding GoalPoints}" ShowGrid="False" Subtitle="Point Color on Q2" Title="Goals" />
+            </Grid>
+            <ui:ChartCard CenterText="4.2k" ChartHeight="150" Kind="Donut" Points="{Binding TrafficPoints}" Subtitle="Sessions by source" Title="Traffic" />
+            <ui:ChartCard AccentColor="#7C3AED" ChartHeight="90" Kind="Line" Points="{Binding RevenuePoints}" ShowGrid="False" ShowLabels="False" Title="Sparkline (AccentColor, no grid or labels)" />
+
             <!-- Feedback -->
             <ui:SectionHeader IsCompact="True" Title="Feedback" />
             <ui:InlineAlert Message="Your trial ends in 3 days." Title="Heads up" Tone="Info" />
@@ -113,9 +123,56 @@
             <ui:OfflineBanner IsOffline="True" />
             <ui:OfflineBanner IsOffline="True" Icon="{x:Static ui:Icons.CloudOff}" Message="Changes will sync when you're back online." Title="OfflineBanner, custom" Tone="Info" />
             <ui:OfflineBanner IsOffline="False" Message="Hidden: IsOffline=False (this line never shows)" />
+            <ui:InlineAlert ActionCommand="{Binding ToastCommand}" ActionText="Restart" IsDismissible="True" Message="Update ready. Action link + close button." Tone="Info" />
+            <ui:InlineAlert IsSolid="True" Message="IsSolid: filled with inverse text." Title="Solid" Tone="Success" />
+            <ui:Banner ActionCommand="{Binding ToastCommand}" ActionText="Update" IsDismissed="{Binding BannerHidden}" Message="Banner: full-width, solid, dismissible." Title="New version" />
+            <ui:Banner AccentColor="#7C3AED" Icon="{x:Static ui:Icons.Megaphone}" IsDismissible="False" Message="Banner with AccentColor, not dismissible." />
+            <ui:Banner IsSolid="False" Message="Banner, soft (IsSolid=False)." Tone="Warning" />
+            <ui:AppButton Command="{Binding ShowBannerCommand}" HorizontalOptions="Start" Size="Sm" Text="Show the closed banner again" Variant="Outline" />
             <ui:Card>
                 <ui:EmptyState ActionText="Create project" AnimationFile="Lottie/empty.json" Message="Projects you create show up here." Title="No projects yet" />
             </ui:Card>
+
+            <!-- Timeline -->
+            <ui:SectionHeader IsCompact="True" Subtitle="Timeline from data · TimelineItem states" Title="Timeline" />
+            <ui:Card>
+                <ui:Timeline ItemsSource="{Binding OrderSteps}" />
+            </ui:Card>
+            <ui:Card>
+                <ui:Timeline ItemsSource="{Binding ActivitySteps}" Tone="Success" />
+            </ui:Card>
+            <ui:Card>
+                <VerticalStackLayout>
+                    <ui:TimelineItem IsFirst="True" State="Done" Subtitle="Single TimelineItems, AccentColor" Time="Mon" Title="Done" AccentColor="#F97316" />
+                    <ui:TimelineItem State="Current" Time="Tue" Title="Current" AccentColor="#F97316" />
+                    <ui:TimelineItem IsLast="True" State="Pending" Time="Wed" Title="Pending" AccentColor="#F97316" />
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <!-- Calendar -->
+            <ui:SectionHeader IsCompact="True" Subtitle="Dots = MarkedDates · names follow the language" Title="CalendarStrip" />
+            <ui:Card>
+                <VerticalStackLayout Spacing="8">
+                    <ui:CalendarStrip MarkedDates="{Binding MarkedDays}" SelectedDate="{Binding CalendarDay}" />
+                    <Label Style="{StaticResource TextCaption}" Text="{Binding CalendarSummary}" />
+                </VerticalStackLayout>
+            </ui:Card>
+            <ui:CalendarStrip AccentColor="#0EA5E9" DayCount="14" MarkedDates="{Binding MarkedDays}" SelectedDate="{Binding CalendarDay}" ShowHeader="False" Size="Sm" />
+
+            <!-- Messaging -->
+            <ui:SectionHeader IsCompact="True" Subtitle="ChatBubble + MessageComposer" Title="Messaging" />
+            <ui:Card>
+                <VerticalStackLayout Spacing="4">
+                    <ui:ChatBubble Text="Hi! Is my order on its way?" Time="09:41" />
+                    <ui:ChatBubble IsOutgoing="True" Status="Read" Text="Yes, it arrives today between 2 and 4 pm." Time="09:42" />
+                    <ui:ChatBubble Author="Priya" Text="Group chat: the author name shows on incoming bubbles." Time="09:43" />
+                    <ui:ChatBubble IsOutgoing="True" Status="Sending" Text="Sending..." Time="09:44" />
+                    <ui:ChatBubble AccentColor="#16A34A" IsOutgoing="True" Status="Delivered" Text="AccentColor = custom bubble fill" Time="09:45" />
+                    <ui:ChatBubble IsOutgoing="True" Status="Sent" Text="{Binding LastSent}" Time="now" />
+                    <ui:MessageComposer AttachCommand="{Binding ToastCommand}" Margin="0,8,0,0" SendCommand="{Binding SendMessageCommand}" ShowAttach="True" Text="{Binding Draft}" />
+                </VerticalStackLayout>
+            </ui:Card>
+            <!-- [scaffold] new-component.ps1 adds Gallery sections above this line. -->
         </VerticalStackLayout>
     </ui:ScreenLayout>
 </common:BasePage>

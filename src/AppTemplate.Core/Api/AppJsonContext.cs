@@ -18,4 +18,5 @@ namespace AppTemplate.Core.Api;
 [JsonSerializable(typeof(UserProfile))]
 [JsonSerializable(typeof(DashboardSummary))]
 [JsonSerializable(typeof(List<AppTemplate.Core.Features.Learn.TodoItem>))]
+// [scaffold] new-feature.ps1 adds [JsonSerializable] lines above this line.
 public partial class AppJsonContext : JsonSerializerContext;

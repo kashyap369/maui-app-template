@@ -1,4 +1,4 @@
-﻿namespace AppTemplate;
+namespace AppTemplate;
 
 public partial class AppShell : Shell
 {
@@ -9,6 +9,7 @@ public partial class AppShell : Shell
         // Pushed (detail) pages: register each route once, then navigate with
         // navigation.GoToAsync(Routes.OrderDetails, new() { ["id"] = order.Id });
         // Routing.RegisterRoute(Routes.OrderDetails, typeof(Features.Orders.OrderDetailsPage));
+        // [scaffold] new-feature.ps1 adds RegisterRoute lines above this line.
 
         // Component gallery sections (remove together with the Gallery tab before shipping).
         Routing.RegisterRoute(Routes.GalleryTokens, typeof(Features.Gallery.GalleryTokensPage));

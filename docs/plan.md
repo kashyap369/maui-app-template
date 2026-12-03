@@ -1,4 +1,4 @@
-# Plan (roadmap)
+﻿# Plan (roadmap)
 
 The phased roadmap for the template itself. Apps built from the template keep their own plan in their own repo.
 
@@ -20,9 +20,9 @@ The phased roadmap for the template itself. Apps built from the template keep th
 | 3 | Repository, CI and versioning | ✅ Done 2026-11-29 (v0.3.0, CI green on `main`) |
 | 4 | App infrastructure services | ✅ Done 2026-11-29 |
 | 9 | Learning docs + public release | 🟡 Learning track + tutorials done 2026-11-29 · public-release basics open |
-| 5 | Remaining components | Planned (after Phase 9) |
-| 6 | Developer experience (scaffolding) | Planned |
-| 7 | Quality: tests, accessibility, performance baseline | Planned |
+| 5 | Remaining components | ✅ Done 2026-11-29 |
+| 6 | Developer experience (scaffolding) | ✅ Done 2026-11-29 |
+| 7 | Quality: tests, accessibility, performance baseline | ✅ Done 2026-11-29 (real-device numbers + spoken screen-reader pass wait for hardware) |
 | 8 | Reference app + visual docs | Planned |
 
 ---
@@ -97,51 +97,65 @@ available) in light and dark; findings and fixes are logged.
 **Done when:** each service has an interface in Core or Services, a real + fake implementation, DI registration,
 tests for its logic, and a docs entry.
 
-## Phase 5 — Remaining components
+## Phase 5 — Remaining components ✅
 
 **Goal:** close the gaps listed in [atomic-design.md](atomic-design.md) §7, using the customization contract.
 
 | Level | Component | Notes |
 |---|---|---|
-| Molecule | `ChartCard` (line / bar / donut) | `Microsoft.Maui.Graphics` drawable, tokens for colors, redraw on `Tokens.ThemeChanged` |
-| Molecule | `CalendarStrip` | horizontal week/day selector |
-| Molecule | `Timeline` / `TimelineItem` | order tracking, activity history |
-| Molecule | `ChatBubble` + `MessageComposer` | messaging screens |
-| Molecule | `Banner` (dismissible, full-width) | announcements, offline banner (Phase 4) |
-| Organism | `ImageCarousel` | CarouselView + IndicatorView + AppImage |
-| Organism | `ActionSheet` / `ConfirmSheet` | built on `BottomSheet`, replaces native action sheets where branding matters |
-| Organism | `Toast` / `Snackbar` host | in-app, token-styled, consistent on Windows (Toolkit toasts can be unavailable there) |
-| Organism | `SearchResultsList` | `FilterBar` + `StateView` + `CollectionView` with paging (`RemainingItemsThreshold`) |
-| Layout | `TabletSplitLayout` | list + detail side by side on wide screens, single pane on phones |
+| Molecule | ✅ `ChartCard` (line / bar / donut) | `Microsoft.Maui.Graphics` drawable, tokens for colors, redraw on `Tokens.ThemeChanged` |
+| Molecule | ✅ `CalendarStrip` | horizontal week/day selector |
+| Molecule | ✅ `Timeline` / `TimelineItem` | order tracking, activity history |
+| Molecule | ✅ `ChatBubble` + `MessageComposer` | messaging screens |
+| Molecule | ✅ `Banner` (dismissible, full-width) | announcements, offline banner (Phase 4) |
+| Organism | ✅ `ImageCarousel` | CarouselView + IndicatorView + AppImage |
+| Organism | ✅ `ActionSheet` / `ConfirmSheet` | built on `BottomSheet`, replaces native action sheets where branding matters |
+| Organism | ✅ `Toast` / `Snackbar` host | in-app, token-styled, consistent on Windows (Toolkit toasts can be unavailable there) |
+| Organism | ✅ `SearchResultsList` | `FilterBar` + `StateView` + `CollectionView` with paging (`RemainingItemsThreshold`) |
+| Layout | ✅ `TabletSplitLayout` | list + detail side by side on wide screens, single pane on phones |
 
-- [ ] Each component: rules.md checklist, Gallery section, catalog row.
+- [x] Each component: rules.md checklist, Gallery section, catalog row; checked on screen (Windows + Android).
+- [x] Fix `AppCheckBox` running `Command` when `IsChecked` changes from a binding (memory.md G26).
+- [x] `IDialogService` / `IToastService` use the in-app sheets / toasts on ScreenLayout / AuthLayout pages (native fallback).
+- [x] `ScreenLayout.MaxContentWidth` (desktop content no longer stretches; token `ContentMaxWidth` 840).
+- [x] Visual pass of chunk 1 (Windows light; Android light + dark + Hindi; send, dismiss, show-again tapped) — 2026-11-29.
 
-**Done when:** every row is built, in the Gallery (light + dark), and in the catalog.
+**Done when:** every row is built, in the Gallery (light + dark), and in the catalog. ✅ (iOS / Mac not run: no Mac.)
 
-## Phase 6 — Developer experience (scaffolding)
+## Phase 6 — Developer experience (scaffolding) ✅
 
 **Goal:** creating a feature or component takes one command and always follows the rules.
 
-- [ ] `scripts/new-feature.ps1 -Name Orders` → Core (`Models`, `Repository` + `Fake`, `Facade`, test file) + App
+- [x] `scripts/new-feature.ps1 -Name Orders` → Core (`Models`, `Repository` + `Fake`, `Facade`, test file) + App
       (`Page.xaml`, `Page.xaml.cs`, `ViewModel`) + `Routes` + DI registration snippet.
-- [ ] `scripts/new-component.ps1 -Level Molecule -Category Cards -Name PriceTag [-Xaml]` → component file(s) with the
+- [x] `scripts/new-component.ps1 -Level Molecule -Category Cards -Name PriceTag [-Xaml]` → component file(s) with the
       BindableProperty + customization boilerplate, namespace registered in `XmlnsDefinitions.cs`, Gallery placeholder.
-- [ ] Consider packaging as a `dotnet new` template (`.template.config/template.json`) so `dotnet new apptemplate -n ShopKit`
+- [ ] ~~Consider~~ Deferred (D28): packaging as a `dotnet new` template (`.template.config/template.json`) so `dotnet new apptemplate -n ShopKit`
       replaces `new-app.ps1`.
-- [ ] VS Code / Visual Studio snippets for `BindableProperty` (`bp`) and `[ObservableProperty]` partial properties.
+- [x] VS Code / Visual Studio snippets for `BindableProperty` (`bp`) and `[ObservableProperty]` partial properties.
 
 **Done when:** a new feature and a new component can be generated, build with 0 warnings, and appear in the app.
+✅ Verified 2026-11-29: generated `Orders` (+5 tests) and `PriceTag` / `StatusPill` (-Xaml, new category) built with
+0 warnings on Windows + Android and showed on screen; the samples were then removed.
 
 ## Phase 7 — Quality: tests, accessibility, performance baseline
 
-- [ ] **Component tests:** MAUI device-test or UI-test project (Appium) covering AppButton loading, FormField error,
-      ChipGroup selection, BottomSheet open/close, theme switch.
-- [ ] **ViewModel tests:** move/keep ViewModel logic testable (abstractions already exist); add tests for Login and Home.
-- [ ] **Accessibility audit:** screen reader pass (TalkBack, VoiceOver, Narrator) through every Gallery page; contrast
-      check of every Tone pair in both themes; large-font check.
-- [ ] **Performance baseline:** Release build startup time on a mid-range Android device and iPhone; Gallery Atoms
-      page open time; record numbers in memory.md and keep them from regressing.
-- [ ] **Release build checks:** trimming warnings (iOS/Android) = 0; app size noted.
+- [x] **Component tests:** ~~MAUI device-test or UI-test project (Appium)~~ unit tests on the app's test-only `net10.0`
+      target (D29): AppButton loading, FormField error, ChipGroup selection, BottomSheet open/close + Confirm/ActionSheet
+      results, AppCheckBox (G26), theme switch. Pixel-level UI tests (Appium) not added.
+- [x] **ViewModel tests:** Login (validation, wrong password, success, no personal data in analytics) and Home (mapping,
+      refresh, offline banner + unsubscribe on disappear).
+- [x] **Accessibility audit:** ✅ Contrast automated (`TokenContrastTests`, 4 fixes). ✅ Screen-reader names: the
+      accessibility tree of every screen audited on Android (TalkBack's tree) and Windows (Narrator's UIA tree) —
+      unnamed switches, slider, pickers and carousel slides fixed. ✅ 200 % font: titles wrap, buttons ellipsize.
+      Open: a spoken run-through with TalkBack/Narrator, VoiceOver (needs a Mac), Windows UIA on Gallery Organisms
+      (times out, memory.md Known issues).
+- [x] **Performance baseline:** recorded in [performance.md §11](performance.md) with the repeatable
+      `-p:PerfBaseline=true` build (cold start ~1.13 s, Gallery Atoms ~240 ms). Measured on the Android emulator;
+      mid-range phone and iPhone numbers still to add when hardware is available.
+- [x] **Release build checks:** our code has 0 trim warnings (9 JSON-reflection warnings fixed; analyzer on in every
+      build); 21 remain inside MAUI / Toolkit / SkiaSharp / SQLitePCLRaw. APK 44.6 MB universal, ≈ 27 MB per ABI.
+      iOS trimming not checked (no Mac).
 
 **Done when:** the suites run in CI, the audit findings are fixed, and baseline numbers are recorded.
 
@@ -168,9 +182,7 @@ the repository is ready to be public. (Added 2026-11-29 at the owner's request; 
 - [x] Runnable tutorials with screenshots: Counter (data flow), To-do (state management), Notifications (app-wide
       events, push → deep link) in `Features/Learn` + `Core/Features/Learn`, tested, linked from the Components tab.
 - [x] README "New to app development?" entry point; CLAUDE.md points at `docs/learn`.
-- [ ] `LICENSE` (owner to choose, e.g. MIT), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue/PR templates.
-      **On hold (owner, 2026-11-29):** repo stays private; license to be discussed later. Don't add a license or
-      change visibility until the owner decides.
+- [x] `LICENSE` (MIT, owner decided 2026-12-03), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue/PR templates.
 - [ ] Separate internal working notes (`memory.md` session log, `plan.md`) from public docs (e.g. `docs/internal/`).
 - [ ] Screenshots of the main screens and the Gallery in the README (light + dark, phone + desktop) — overlaps Phase 8.
 - [ ] Make the GitHub repository public; release the version that includes the learning track.

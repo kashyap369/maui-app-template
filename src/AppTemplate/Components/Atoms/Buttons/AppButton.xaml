@@ -10,7 +10,8 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
     <Grid>
-        <Button x:Name="NativeButton" />
+        <!-- TailTruncation: a label too long for the button (large system font) ends in "…" instead of being cut mid-letter. -->
+        <Button x:Name="NativeButton" LineBreakMode="TailTruncation" />
         <ActivityIndicator
             x:Name="Spinner"
             HeightRequest="20"

@@ -4,6 +4,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Trim analyzer at compile time: reflection that a trimmed Release build (Android/iOS) could break is a warning
+         here, and an error in CI. Keeps "0 trim warnings in our code" from regressing (docs/performance.md). -->
+    <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
 
   <ItemGroup>

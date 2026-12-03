@@ -245,6 +245,10 @@ Rules: ask permission in context (after the user does something that benefits fr
 launch; re-register on every start (tokens rotate); never trust the payload — it is only a pointer to data the app
 fetches from the API.
 
+> **Dialogs and toasts** (`IDialogService`, `IToastService`) render in the kit's `ConfirmSheet` / `ActionSheet` /
+> `ToastHost` inside the page's `ScreenLayout` / `AuthLayout` (`IOverlayHost`, found by `Services/OverlayLocator`),
+> so they look the same on every platform; pages without a layout get the native alert / toast.
+
 ## 6d. Deep links
 
 ```
@@ -267,6 +271,8 @@ DeepLinkService.Receive(url) ─► DeepLinkRouter.Match ─► DeepLinkInbox �
   signing SHA-256) and the commented `AutoVerify` filter in `MainActivity`; iOS `apple-app-site-association` +
   Associated Domains entitlement (`applinks:<host>`). Until then only the custom scheme is active.
 - **Windows** (unpackaged) has no protocol activation; packaged (MSIX) apps can declare a protocol in the manifest.
+  A link passed as the first command-line argument is routed (`MauiProgram.ForwardDeepLinks`), which is also what a
+  registry protocol handler would pass: `AppTemplate.exe apptemplate://gallery/molecules`.
 - **Test (Android emulator):** `adb shell am start -a android.intent.action.VIEW -d "apptemplate://gallery/atoms"`.
   iOS simulator: `xcrun simctl openurl booted "apptemplate://settings"`.
 

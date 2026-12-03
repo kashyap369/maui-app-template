@@ -78,8 +78,9 @@
             <ui:Card>
                 <VerticalStackLayout Spacing="{StaticResource Space3}">
                     <ui:AppPicker ItemsSource="{Binding Countries}" LeadingIcon="{x:Static ui:Icons.Globe}" Placeholder="Choose a country" SelectedItem="{Binding Country}" />
-                    <ui:AppDatePicker Date="{Binding DueDate}" />
-                    <ui:AppTimePicker Time="{Binding StartTime}" />
+                    <!-- Standalone (no FormField label around it): Description names it for Narrator / TalkBack. -->
+                    <ui:AppDatePicker Date="{Binding DueDate}" Description="Due date" />
+                    <ui:AppTimePicker Description="Start time" Time="{Binding StartTime}" />
                 </VerticalStackLayout>
             </ui:Card>
 
@@ -89,10 +90,11 @@
                     <ui:AppCheckBox IsChecked="{Binding RememberMe}" Text="AppCheckBox (tap the label too)" />
                     <ui:AppCheckBox AccentColor="#16A34A" IsChecked="True" Text="Custom accent" />
                     <HorizontalStackLayout Spacing="8">
-                        <Switch IsToggled="True" VerticalOptions="Center" />
+                        <!-- A bare native control has no name for screen readers: always give it a Description. -->
+                        <Switch IsToggled="True" SemanticProperties.Description="Styled native switch" VerticalOptions="Center" />
                         <Label Text="Switch (styled native)" VerticalOptions="Center" />
                     </HorizontalStackLayout>
-                    <Slider Maximum="1" Minimum="0" Value="{Binding Progress}" />
+                    <Slider Maximum="1" Minimum="0" SemanticProperties.Description="Progress" Value="{Binding Progress}" />
                     <Label Style="{StaticResource TextCaption}" Text="OtpInput: type 123456 for success, anything else shakes" />
                     <ui:OtpInput Code="{Binding OtpCode}" CompletedCommand="{Binding VerifyOtpCommand}" IsInvalid="{Binding OtpInvalid}" />
                     <ui:RatingStars Rating="{Binding Rating}" />
@@ -185,6 +187,7 @@
                     <Label Text="Custom" TextColor="#92400E" />
                 </ui:Card>
             </Grid>
+            <!-- [scaffold] new-component.ps1 adds Gallery sections above this line. -->
         </VerticalStackLayout>
     </ui:ScreenLayout>
 </common:BasePage>

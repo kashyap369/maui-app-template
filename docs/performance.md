@@ -85,6 +85,16 @@ growing app fast. Order of importance: **startup → scrolling → perceived spe
 
 - Release builds use trimming on iOS/Android. Trim warnings mean reflection the linker can't see — fix them
   (source-generated JSON, compiled bindings and the MVVM toolkit generators already avoid the common ones).
+- **Our code has 0 trim warnings**, and the trim analyzer runs on every build (`IsTrimmable` on Core,
+  `EnableTrimAnalyzer` on the app; CI treats warnings as errors), so new reflection fails the build.
+- **JSON is source-generated only.** `ApiClient.JsonOptions` uses `AppJsonContext` with no reflection fallback:
+  a DTO missing its `[JsonSerializable]` line throws `NotSupportedException` in Debug too, not only in a trimmed
+  Release. `new-feature.ps1` adds the line for you; add it by hand for any other request/response/cached type.
+- Android normally hides trim warnings. To see them:
+  `dotnet build src/AppTemplate/AppTemplate.csproj -f net10.0-android -c Release -p:SuppressTrimAnalysisWarnings=false -p:TrimmerSingleWarn=false`.
+  The 21 that remain (2026-11-29) are inside MAUI (HybridWebView, Shell query attributes, hot reload, string-path
+  bindings), CommunityToolkit.Maui (`Expander`), SkiaSharp and SQLitePCLRaw. They are not ours to fix; re-check when
+  you update those packages.
 - Remove unused fonts, Lottie files and images before shipping.
 - Remove the Gallery tab for release.
 
@@ -99,3 +109,35 @@ growing app fast. Order of importance: **startup → scrolling → perceived spe
 | `Stopwatch` logs around suspicious code | quick checks — remove afterwards |
 
 Always measure **Release builds on a real mid-range device**. Debug builds and emulators are not representative.
+
+## 11. Baseline (keep these from getting worse)
+
+**How to measure (Android).** A normal Release build calls the real API, so the template has a measuring build:
+Release speed + the mock API + `[perf]` lines. Never ship it.
+
+```powershell
+dotnet build src/AppTemplate/AppTemplate.csproj -f net10.0-android -c Release -p:PerfBaseline=true
+adb install -r src/AppTemplate/bin/Release/net10.0-android/com.companyname.apptemplate-Signed.apk
+adb shell cmd package resolve-activity --brief com.companyname.apptemplate                     # last line = <activity> (changes when the app is renamed)
+adb shell am start -W -S -n <activity>                                                         # TotalTime = cold start to first frame
+adb logcat -s DOTNET                                                                           # "[perf] Home ready in 309 ms"
+adb shell am start -a android.intent.action.VIEW -d "apptemplate://gallery/atoms" com.companyname.apptemplate
+```
+
+`[perf] <Screen> ready in N ms` comes from `BasePage` (Debug and `PerfBaseline` builds only): page construction →
+first `Loaded` = XAML inflate + handlers + first layout. Run each number 5×, drop the first run after an install
+(it builds caches), report the median.
+
+**Numbers** (2026-11-29, v0.3.x, Android 15 emulator `pixel_7_-_api_35` x86_64 on the dev PC — an emulator, so
+use them to spot regressions, not as real-device speed; mid-range phone and iPhone not measured yet):
+
+| Measure | Value |
+|---|---|
+| Cold start to first frame (`am start -W`, signed in) | **~1.13 s** (1.08–1.16; first run after install 2.1 s) |
+| Startup page ready / Home ready after it | ~210 ms / ~320 ms |
+| Gallery Atoms open (~350 elements, the heaviest page) | **~240 ms** warm (190–350), 0.78–1.0 s the first time in a process |
+| Gallery Molecules open, first time | ~970 ms |
+| Release APK (universal: arm64 + x64) | 44.6 MB; AAB 43.5 MB. Native libs ~17–18 MB per ABI, so a Play install (one ABI) is ≈ 27 MB |
+| Trim warnings in our code | **0** (21 in MAUI / Toolkit / SkiaSharp / SQLitePCLRaw, see §9) |
+
+If a change moves a number by more than ~20 %, find out why before merging.

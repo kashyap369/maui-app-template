@@ -33,6 +33,7 @@
     <Color x:Key="Neutral200">#E2E8F0</Color>
     <Color x:Key="Neutral300">#CBD5E1</Color>
     <Color x:Key="Neutral400">#94A3B8</Color>
+    <Color x:Key="Neutral450">#8392A6</Color> <!-- lightest neutral with 3:1 on white (WCAG non-text) -->
     <Color x:Key="Neutral500">#64748B</Color>
     <Color x:Key="Neutral600">#475569</Color>
     <Color x:Key="Neutral700">#334155</Color>
@@ -58,6 +59,7 @@
     <Color x:Key="Red400">#F87171</Color>
     <Color x:Key="Red600">#DC2626</Color>
     <Color x:Key="Red700">#B91C1C</Color>
+    <Color x:Key="Red800">#991B1B</Color>
     <Color x:Key="Red950">#450A0A</Color>
 
     <Color x:Key="Sky50">#F0F9FF</Color>

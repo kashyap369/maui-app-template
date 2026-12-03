@@ -21,7 +21,11 @@ public static class AppEnvironment
         return new AppSettings
         {
             ApiBaseUrl = "https://api.example.com/api/", // TODO: your production API
+#if PERF_BASELINE
+            UseMockApi = true, // -p:PerfBaseline=true: Release speed with demo data, for measuring (docs/performance.md)
+#else
             UseMockApi = false,
+#endif
         };
 #endif
     }

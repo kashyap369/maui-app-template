@@ -75,11 +75,12 @@ public static class MauiProgram
     /// <summary>
     /// Platform → <see cref="DeepLinkService"/>. Android: the intent that started (or re-entered, SingleTop) MainActivity.
     /// iOS / Mac: custom-scheme OpenUrl and universal links (ContinueUserActivity). Windows (unpackaged): no
-    /// protocol activation — see docs/architecture.md §6d.
+    /// protocol activation (docs/architecture.md §6d), but a link passed as the first command-line argument is
+    /// routed (<c>AppTemplate.exe apptemplate://gallery/molecules</c>) — the same shape a registry protocol handler uses.
     /// </summary>
     private static void ForwardDeepLinks(ILifecycleBuilder events)
     {
-#if ANDROID || IOS || MACCATALYST
+#if ANDROID || IOS || MACCATALYST || WINDOWS
         static void Forward(string? url) =>
             IPlatformApplication.Current?.Services.GetService<DeepLinkService>()?.Receive(url);
 #endif
@@ -91,6 +92,12 @@ public static class MauiProgram
         events.AddiOS(ios => ios
             .OpenUrl((_, url, _) => { Forward(url?.AbsoluteString); return true; })
             .ContinueUserActivity((_, activity, _) => { Forward(activity?.WebPageUrl?.AbsoluteString); return true; }));
+#elif WINDOWS
+        events.AddWindows(windows => windows.OnLaunched((_, _) =>
+        {
+            var args = Environment.GetCommandLineArgs();
+            if (args.Length > 1 && args[1].Contains("://", StringComparison.Ordinal)) Forward(args[1]);
+        }));
 #endif
     }
 
@@ -193,6 +200,8 @@ public static class MauiProgram
         services.AddSingleton<AuthFacade>();
         services.AddSingleton<HomeFacade>();
 
+        // [scaffold] new-feature.ps1 adds repositories + facades above this line.
+
         // Tutorials (docs/learn/tutorials): feature state as singletons, like any facade.
         services.AddSingleton<Core.Features.Learn.TodoFacade>();
         services.AddSingleton<Core.Features.Learn.NotificationCenter>();
@@ -211,6 +220,7 @@ public static class MauiProgram
         services.AddTransient<GalleryTokensPage>().AddTransient<GalleryAtomsPage>()
                 .AddTransient<GalleryMoleculesPage>().AddTransient<GalleryOrganismsPage>();
         services.AddTransient<SettingsPage>().AddTransient<SettingsViewModel>();
+        // [scaffold] new-feature.ps1 adds pages above this line.
 
         // Tutorials (docs/learn/tutorials) - remove with the Gallery.
         services.AddTransient<Features.Learn.CounterPage>().AddTransient<Features.Learn.CounterViewModel>();

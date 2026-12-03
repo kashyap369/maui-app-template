@@ -42,6 +42,9 @@ jobs:
       - name: Test (Core)
         run: dotnet test tests/AppTemplate.Core.Tests -c Release
 
+      - name: Test (app ViewModels, components, token contrast)
+        run: dotnet test tests/AppTemplate.Tests -c Release -p:TreatWarningsAsErrors=true
+
       - name: Build Windows
         run: dotnet build ${{ env.APP_PROJECT }} -f net10.0-windows10.0.19041.0 -c Release -p:TreatWarningsAsErrors=true
 

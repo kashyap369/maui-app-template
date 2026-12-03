@@ -55,7 +55,7 @@ public sealed class SqliteCacheStore : ICacheStore, IDisposable
 
             try
             {
-                return new CacheEntry<T>(JsonSerializer.Deserialize<T>(json, ApiClient.JsonOptions)!, savedAt);
+                return new CacheEntry<T>(JsonSerializer.Deserialize(json, ApiClient.TypeInfo<T>())!, savedAt);
             }
             catch (JsonException ex)
             {
@@ -76,7 +76,7 @@ public sealed class SqliteCacheStore : ICacheStore, IDisposable
     {
         try
         {
-            var json = JsonSerializer.Serialize(value, ApiClient.JsonOptions);
+            var json = JsonSerializer.Serialize(value, ApiClient.TypeInfo<T>());
             await using var db = await OpenAsync(ct).ConfigureAwait(false);
             await using var cmd = db.CreateCommand();
             cmd.CommandText = "INSERT INTO cache(key, json, saved_at) VALUES($key, $json, $at) " +

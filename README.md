@@ -36,7 +36,7 @@ AppBadge   ListItem      ProfileHeader
 |---|---|
 | **Design tokens** | Palette → semantic tokens → styles. Rebrand by editing one file. |
 | **Themes** | Light / Dark / System, switchable at runtime, persisted. |
-| **UI kit** | 26 atoms, 23 molecules, 9 organisms, 2 layouts, plus every built-in control styled. |
+| **UI kit** | 26 atoms, 30 molecules, 14 organisms, 3 layouts, plus every built-in control styled. |
 | **Customization** | Every component: `Tone`, `Size` (Sm/Md/Lg), `CornerRadius` and per-instance `…Color` overrides; tokens for global changes. |
 | **Icons** | Lucide (2,300+ icons) as a font, with a typed `Icons.*` class. |
 | **Motion** | Motion tokens, reusable animations (fade, pop, shake, pulse, press), XAML behaviors, Lottie. |
@@ -74,6 +74,9 @@ docs/                     reference docs (map: docs/overview.md)
 docs/learn/               learning track + tutorials for newcomers (start: docs/learn/00-start-here.md)
 .github/workflows/        CI
 scripts/new-app.ps1       rename the template into your app
+scripts/new-feature.ps1   scaffold a feature (Core + page + tests + wiring) in one command
+scripts/new-component.ps1 scaffold an atom / molecule / organism (+ Gallery section)
+tools/snippets/           Visual Studio snippets (VS Code: .vscode/apptemplate.code-snippets)
 scripts/update-icons.ps1  update the Lucide icon font + Icons class
 src/AppTemplate.Core/     plain .NET: API client, session, validation, feature facades & repositories
 src/AppTemplate/          the MAUI app: components, layouts, features (pages), styles, services
@@ -106,3 +109,11 @@ tests/                    unit tests for Core
 | [Rules](docs/rules.md) | The conventions every change follows |
 | [Plan](docs/plan.md) | Roadmap: what is done and what comes next |
 | [Memory](docs/memory.md) | Decisions, gotchas and the session log |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+[MIT](LICENSE)

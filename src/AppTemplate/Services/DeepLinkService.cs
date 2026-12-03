@@ -27,6 +27,7 @@ public sealed class DeepLinkService(AppSettings settings, SessionStore session, 
         new DeepLinkRouter(settings.DeepLinkScheme, settings.WebLinkBase)
             .Map("home", _ => $"//{Routes.Main}/{Routes.Home}")
             .Map("settings", _ => $"//{Routes.Main}/{Routes.Settings}")
+            // [scaffold] new-feature.ps1 adds .Map lines above this line.
             .Map("gallery", _ => $"//{Routes.Main}/{Routes.Gallery}")
             .Map("gallery/{section}", p => p["section"].ToLowerInvariant() switch
             {
@@ -63,6 +64,9 @@ public sealed class DeepLinkService(AppSettings settings, SessionStore session, 
         MainThread.BeginInvokeOnMainThread(async () => await OpenPendingAsync());
     }
 
+    /// <summary>A new window (and Startup page) is being created: hold links until <see cref="MarkReadyAsync"/> runs again.</summary>
+    public void WindowCreated() => _ready = false;
+
     /// <summary>Called once the main UI is reachable (after Startup decided where to go).</summary>
     public Task MarkReadyAsync()
     {
@@ -73,8 +77,10 @@ public sealed class DeepLinkService(AppSettings settings, SessionStore session, 
     /// <summary>Opens the waiting link if it can be opened now (call after sign-in).</summary>
     public async Task OpenPendingAsync()
     {
+        // No Shell yet (Android: the intent arrives in OnCreate, before the window exists): keep the link waiting.
+        if (Shell.Current is null) return;
         var link = _inbox.TakeIfOpenable(_ready, session.IsAuthenticated);
-        if (link is null || Shell.Current is null) return;
+        if (link is null) return;
         try
         {
             // Dispatched like NavigationService.GoToRootAsync: never navigate while Shell is mid-navigation (G5).

@@ -22,7 +22,7 @@
 
     <!-- Borders -->
     <StaticResource x:Key="Border" Key="Neutral800" />
-    <StaticResource x:Key="BorderStrong" Key="Neutral700" />
+    <StaticResource x:Key="BorderStrong" Key="Neutral500" />
     <StaticResource x:Key="Focus" Key="Brand400" />
 
     <!-- Text -->

@@ -71,3 +71,18 @@ public static class ComponentExtensions
         if (command?.CanExecute(parameter) == true) command.Execute(parameter);
     }
 }
+
+/// <summary>Screen-reader announcements for the whole kit (form errors, toasts, sheets).</summary>
+public static class ScreenReader
+{
+    /// <summary>
+    /// Speaks <paramref name="text"/> with TalkBack / VoiceOver / Narrator. One place, so the test-only net10.0 build
+    /// (tests/AppTemplate.Tests) can skip it: the platform API does not exist there.
+    /// </summary>
+    public static void Announce(string? text)
+    {
+#if ANDROID || IOS || MACCATALYST || WINDOWS
+        if (!string.IsNullOrWhiteSpace(text)) SemanticScreenReader.Announce(text);
+#endif
+    }
+}

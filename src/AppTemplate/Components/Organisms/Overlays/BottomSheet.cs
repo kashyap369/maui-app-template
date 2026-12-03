@@ -103,6 +103,12 @@ public class BottomSheet : ContentView
     public double MaxHeightRatio { get => (double)GetValue(MaxHeightRatioProperty); set => SetValue(MaxHeightRatioProperty, value); }
     public ICommand? ClosedCommand { get => (ICommand?)GetValue(ClosedCommandProperty); set => SetValue(ClosedCommandProperty, value); }
 
+    /// <summary>Raised after the close animation finished (scrim tap, close button, or IsOpen=false).</summary>
+    public event EventHandler? Closed;
+
+    /// <summary>Called after the close animation; subclasses (ConfirmSheet, ActionSheet) complete their results here.</summary>
+    protected virtual void OnClosed() => Closed?.Invoke(this, EventArgs.Empty);
+
     private void ApplyShape() =>
         _sheet.StrokeShape = new RoundRectangle { CornerRadius = new CornerRadius(CornerRadius, CornerRadius, 0, 0) };
 
@@ -150,7 +156,7 @@ public class BottomSheet : ContentView
                 await Task.WhenAll(
                     _scrim.FadeToAsync(1, Motion.Normal, Motion.Enter),
                     _sheet.TranslateToAsync(0, 0, Motion.Normal, Motion.Enter));
-                SemanticScreenReader.Announce(Title ?? "Sheet opened");
+                ScreenReader.Announce(Title ?? "Sheet opened");
             }
             else if (IsVisible)
             {
@@ -163,6 +169,7 @@ public class BottomSheet : ContentView
                 IsVisible = false;
                 SetTabBarHidden(false);
                 ClosedCommand.TryExecute(null);
+                OnClosed();
             }
         }
         finally

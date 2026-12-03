@@ -70,7 +70,7 @@ In Visual Studio / VS Code pick the target in the debug dropdown instead. Hot Re
 
 **Windows**
 - Unpackaged by default (simple to run). For the Microsoft Store, switch to MSIX (`WindowsPackageType` = `MSIX`).
-- Toasts: CommunityToolkit toasts use Windows notifications; in some unpackaged setups they don't show.
+- Toasts: `IToastService` shows in-app toasts (`ToastHost`) on ScreenLayout / AuthLayout pages, so they work in unpackaged Windows builds too; only pages without a layout fall back to CommunityToolkit toasts (Windows notifications, which some unpackaged setups do not show).
   `ToastService` swallows that and logs to Debug output.
 - Window size/position: set in `App.CreateWindow` (`Width`, `Height`, `MinimumWidth`) if you want a desktop-sized window.
 

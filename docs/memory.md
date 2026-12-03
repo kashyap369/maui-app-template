@@ -13,17 +13,18 @@ the gotchas already paid for, and an append-only session log.
 |---|---|
 | Solution | `AppTemplate.slnx`: `src/AppTemplate` (MAUI), `src/AppTemplate.Core` (net10.0), `tests/AppTemplate.Core.Tests` |
 | Builds | Windows ✅ 0 warnings · Android ✅ 0 warnings (locally and in CI) · iOS / Mac Catalyst ❌ CI job fails on Xcode version (see Known issues), parked |
-| Tests | 88 / 88 passing (validation, API client, auth/session, refresh tokens, home facade caching + offline, localization, SQLite cache + cached repository, deep links) |
+| Tests | Core 95 / 95 (validation, API client, auth/session, refresh tokens, home facade caching + offline, localization, SQLite cache + cached repository, deep links) · App 66 / 66 (`tests/AppTemplate.Tests`: components, Login/Home ViewModels, WCAG token contrast, accessibility) |
 | Runtime check | **Visually verified (Phase 2, 2026-11-28)** on Windows and Android, light + dark: login (validation, error, keyboard), Home, every Gallery page, bottom sheet, OTP, carousel, Settings, sign-out. iOS / Mac Catalyst not run (needs a Mac). |
 | Verified on | **Windows 11 Pro 10.0.26200** (unpackaged Debug, 1440×753 window) · **Android 15 / API 35** emulator `pixel_7_-_api_35` (1080×2400, Gboard) · iOS — not yet · Mac Catalyst — not yet |
-| UI kit | 26 atoms, 23 molecules, 9 organisms, 2 layouts, styled native controls; all follow the customization contract (Tone / Size / CornerRadius / …Color) |
+| UI kit | 26 atoms, 30 molecules, 14 organisms, 3 layouts, styled native controls; all follow the customization contract (Tone / Size / CornerRadius / …Color) |
 | Gallery | Hub + Tokens / Atoms / Molecules / Organisms pages (`gallery-*` routes) |
 | Demo features | Startup, Login, Home (dashboard), Gallery, Settings — all on mock repositories |
 | Docs | Reference: overview, goal, techstack, architecture, atomic-design, design-system, state-management, performance, guide, platforms, rules, plan, memory. **Learning track** `docs/learn/` (start here, 01–04, glossary, 3 tutorials with screenshots in `docs/images/learn`) |
-| Scripts | `new-app.ps1` (verified: renamed copy builds + tests pass), `update-icons.ps1` |
+| Scripts | `new-app.ps1` (verified: renamed copy builds + tests pass), `update-icons.ps1`, `new-feature.ps1` + `new-component.ps1` (Phase 6, verified: generated code builds on Windows + Android and shows on screen) |
 | Repository | Private GitHub repo [kashyap369/maui-app-template](https://github.com/kashyap369/maui-app-template), marked as a **template repository**; branch `main` |
 | Version | **v0.3.0** (tag + GitHub release; `TemplateInfo.TemplateVersion`); history in `CHANGELOG.md` |
 | CI | `.github/workflows/ci.yml`: Windows + Android (Release, warnings as errors) + tests required — **green on `main`** (2026-11-29); iOS/Mac Catalyst job optional (`continue-on-error`), currently red |
+| Quality (Phase 7) | **Done 2026-11-29.** Accessibility: TalkBack-equivalent tree audit of every screen (0 unnamed controls), Narrator/UIA audit on Windows (all but Gallery Organisms, see Known issues), 200 % font check, contrast automated. Performance baseline + Release checks in [performance.md §11](performance.md): cold start ~1.13 s, Gallery Atoms ~240 ms (emulator), APK 44.6 MB, **0 trim warnings in our code** (analyzer on in every build). |
 | Infrastructure (Phase 4) | Done: refresh tokens (single-flight), connectivity + `OfflineBanner`, `ILogger` + `ICrashReporter`, localization (en + hi; RTL supported), analytics, SQLite cache, device services, deep links, push (design). **Phase 4 done.** |
 
 ### What's next
@@ -32,17 +33,26 @@ The roadmap lives in **[plan.md](plan.md)**. Phases 0, 1, 3 done; Phase 2 done f
 parked: no Mac). **Phase 4 is in progress in chunks**; chunk 1 (refresh tokens, connectivity, logging/crash reporting)
 chunk 2 (localization, analytics), chunk 3 (SQLite cache, device services) and chunk 4 (deep links, push design) are done: **Phase 4 is complete.** Owner then asked for newcomer docs: **Phase 9** (learning docs + public release) inserted before Phase 5; learning track + tutorials done, public-release basics (license, contributing, separating internal notes, going public) open.
 
+**Phase 5 done (2026-11-29).** All planned components built, in the Gallery and catalog, checked on Windows + Android;
+dialogs and toasts now use the kit's sheets / ToastHost; desktop content is centered (840). **Phase 6 done (2026-11-29):** `new-feature.ps1`,
+`new-component.ps1`, snippets. **Phase 7 done (2026-11-29):** app tests, contrast, accessibility pass, performance
+baseline, Release/trim checks. **Next: Phase 8** (reference "Orders" app + Gallery screenshots + "first hour" walkthrough).
+First push `feature/phase-7-quality` and open the PR so CI runs (it only runs on PRs to `main`). Still open from Phase 7,
+needing hardware: real-device numbers (mid-range Android, iPhone), spoken TalkBack/VoiceOver pass. Phase 9 public-release
+items stay on hold (owner).
+
 ### Known issues (logged, not fixed)
 
 | Platform | Issue | Where it gets fixed |
 |---|---|---|
 | Windows | Window title text stays OS-themed: dim on the dark title bar when the app is Dark and the OS is Light. Setting the WinUI root `RequestedTheme` did not help (tried, reverted). | Later polish |
-| Windows | Content stretches across the full desktop width (no max content width on `ScreenLayout`). | Phase 5 `TabletSplitLayout` / a max-width decision |
 | Windows | `AppTimePicker` shows the native WinUI hour / minute / AM segments (works, but looks unlike the other fields). | Later polish |
-| Android | `DisplayAlert` confirm dialogs use the stock square gray AlertDialog, not the kit look. | Phase 5 `ConfirmSheet` |
+| Any page without ScreenLayout / AuthLayout | Dialogs / toasts fall back to native (stock Android AlertDialog, Toolkit toast that may not show on unpackaged Windows). | Build pages on a layout |
 | Android | BottomSheet scrim does not dim the status-bar / gesture-bar strips (edge-to-edge insets). | Later polish |
 | All (i18n) | Hindi (and any non-Latin script) renders in the system fallback font: Open Sans has no Devanagari glyphs, so semibold weights look regular. | Per app: bundle a matching font (e.g. Noto Sans Devanagari) |
 | All (i18n) | Component default texts stay English: `PasswordField` placeholder "Enter your password", `AppHeader` back button description "Back", Gallery pages. | Expose/translate when an app needs it (pattern: `LoginForm.EmailLabel`) |
+| Windows (a11y audit) | UI Automation `FindAll` on Gallery **Organisms** times out (other pages are fine), so that page has no Narrator-equivalent audit on Windows; its Android audit is clean. Suspect: the looping `ImageCarousel` (WinUI CarouselView). | Look at it if Narrator is slow there; try `IsLooping=False` first |
+| All (perf) | Baseline numbers are from the emulator; no mid-range phone / iPhone numbers yet. | When a device is available (performance.md §11) |
 | iOS (CI) | `dotnet workload install maui` pulls the newest iOS SDK (27.2), which requires Xcode 27.2; `macos-latest` has at most Xcode 26.6 → build error "requires Xcode 27.2". Local machine is on iOS SDK 26.5. | Parked by the owner (2026-11-29). Fix: pin the workload (`dotnet workload install maui --version <workload set matching Xcode 26.x>`), or wait for a runner image with Xcode 27.2 |
 
 ---
@@ -71,6 +81,10 @@ chunk 2 (localization, analytics), chunk 3 (SQLite cache, device services) and c
 | D18 | 2026-11-22 | Gallery split into hub + one page per level | One long page with ~350 elements is slow to open | Single gallery page |
 | D19 | 2026-11-29 | GitHub private repo + template flag; SemVer tags `vX.Y.Z` = `TemplateInfo.TemplateVersion`; CI required on Windows + Android only | `main` always green; apps can diff template versions; no Mac yet | `dotnet new` template package (Phase 6), required macOS job |
 | D20 | 2026-11-29 | Refresh failure split into **Rejected** (expire session) vs **Unavailable** (keep session) | Going through a tunnel must not sign the user out | Expire on any refresh failure |
+| D30 | 2026-11-29 | JSON = source-generated `AppJsonContext` **only** (reflection fallback removed); trim analyzer on in Core (`IsTrimmable`) and app (`EnableTrimAnalyzer`) | 0 trim warnings in our code, enforced by CI; an unregistered DTO fails in Debug instead of silently in a trimmed Release | Keeping `DefaultJsonTypeInfoResolver` as a fallback (9 trim warnings, Release-only failures); a CI log-parsing step |
+| D31 | 2026-11-29 | `-p:PerfBaseline=true` build switch: Release + mock API + `[perf] <Screen> ready in N ms` lines (from `BasePage`) | Release numbers need the demo data (Release talks to the real API); repeatable baseline for anyone | Measuring Debug builds (not representative); a separate build configuration |
+| D29 | 2026-11-29 | App-level tests = xUnit on a test-only `net10.0` target of the app (Microsoft's documented approach), not Appium / device tests | Runs in CI in seconds with plain `dotnet test`; covers ViewModels and component logic | Appium (needs devices/emulators in CI, slow, flaky); MAUI device-test runner |
+| D28 | 2026-11-29 | Scaffolding = PowerShell scripts inserting at `[scaffold]` marker comments; `dotnet new` packaging deferred | Scripts read the app name from `src/*.Core`, so they keep working after `new-app.ps1`; markers make insertions exact and fail loudly | Regex guessing of insertion points; a `dotnet new` template now (adds a packaging/versioning burden while the template still changes weekly) |
 | D27 | 2026-11-29 | Tutorials are real, runnable code inside the template (Features/Learn), removable with the Gallery | Readers run, read and change them; tests and screenshots stay true | Code snippets only in Markdown; a separate samples repo |
 | D25 | 2026-11-29 | Sample second language = **Hindi**; Arabic removed (RTL code kept) | Owner's audience is Indian; RTL support stays generic and tested on screen | Shipping Arabic as the sample |
 | D26 | 2026-11-29 | Push = interface + no-op + documented FCM flow; no provider package in the template | Provider choice, Firebase project and certificates are per app; a fake provider would mislead | Shipping Plugin.Firebase pre-wired |
@@ -107,7 +121,22 @@ chunk 2 (localization, analytics), chunk 3 (SQLite cache, device services) and c
 | G21 | A test that switches language could change other tests' strings | `Strings.Culture` is static | Leave it null; resources follow `CurrentUICulture`, which is per async flow. `Languages.Apply` sets the thread/default cultures only. |
 | G22 | Arabic garbled / `§` became `Â§` after a scripted edit | PowerShell 5.1: BOM-less UTF-8 scripts read as ANSI; `Get-Content`/`Set-Content` default to ANSI | Edit with `[IO.File]::ReadAllText/WriteAllText` + `UTF8Encoding($false)`; save `.ps1` with non-ASCII text with a BOM. |
 | G23 | A multi-line PowerShell `.Replace()` did nothing | File has CRLF endings | Use the Edit tool for multi-line changes; check line endings first. |
-| G26 | A data-bound checkbox in a list kept toggling itself back | `AppCheckBox` runs `Command` with the checked value whenever `IsChecked` changes, including from a binding | Don't bind `AppCheckBox.Command` in list rows; use an `IconButton` + display model (tutorial 2). Fix the component in Phase 5. |
+| G27 | Soft Banner (IsSolid=False) kept white text | `ClearValue(TextColor)` does **not** remove a value set with `SetDynamicResource` | Switch back by setting the other token explicitly (`SetDynamicResource(..., "TextPrimary")`), never ClearValue. |
+| G28 | Agent shell could not click the Windows app (cursor stays 0,0; `SetCursorPos`/`mouse_event` ignored) and computer-use cannot target the unpackaged exe | Shell runs sandboxed without access to the input desktop | Open the screen directly: `AppTemplate.exe apptemplate://gallery/molecules` (command-line deep link), then UIA `ScrollPattern` + `PrintWindow`. Input-driven checks (typing, taps) on Android via `adb shell input`. |
+| G29 | `ChartCard`: `Tone.Primary` in a field initializer → CS0236 | `Card` (the base class) has a `Tone` property, so `Tone.X` resolved to the property | Name the new property `SeriesTone`; write `Components.Tone.X` inside Card subclasses. |
+| G30 | SearchResultsList stayed blank (loading) on Android | `StateView` starts in `Idle`; the wrapper's default `State` (Content) never raised propertyChanged, so it was never forwarded | Push initial values to inner components in the constructor when your default differs from theirs. |
+| G31 | Windows UIA `ScrollPattern.SetScrollPercent` sometimes jumped to the top on the first call | Lazily measured content | Call it twice or verify layout on Android with `adb shell input swipe`; Buttons (Invoke pattern) are reliable to click on Windows. |
+| G32 | Generated C# glued together (`</summary>public class`) | PowerShell here-strings (`@' '@`) drop their final newline | Join here-string pieces with an explicit "`n". |
+| G33 | Generated feature broke `LocalizationTests` | Every `Strings.<culture>.resx` must have every key | `new-feature.ps1` adds the keys to each translation too (English text + a "Translate" comment). |
+| G34 | App tests crashed: `NotImplementedInReferenceAssemblyException` | `SemanticScreenReader` (and other Essentials APIs) don't exist in the plain `net10.0` build | Kit calls `ScreenReader.Announce` (Components/Foundation.cs), a no-op outside platform builds. Same seam idea for any platform API a tested class touches. |
+| G35 | `XamlParseException: StaticResource not found for key ControlHeightMd` in a test | XAML components resolve `{StaticResource}` from Application resources | Call `AppResources.Ensure()` (loads the real Palette/Tokens/LightTheme/Styles files) at the start of that test. |
+| G36 | TalkBack found an unnamed tappable area in `ImageCarousel` | The description was on the slide container, the tap gesture on the inner `Border` | Put `SemanticProperties.Description` on the view that has the gesture/command (same family as G8). |
+| G37 | A deep link was ignored when the app was re-opened after leaving it with Back (process still alive) | Android delivers the intent in `OnCreate` **before** the new window/Shell exists; `OpenPendingAsync` took the link from the inbox, then returned on `Shell.Current == null` | Check for the Shell **before** taking the link; `App.CreateWindow` calls `DeepLinkService.WindowCreated()` so the link waits for the new Startup page. Test all three: cold, warm, after Back. |
+| G38 | `uiautomator dump` listed icon glyphs as unnamed text | The plain dump includes views hidden from accessibility | Audit with `uiautomator dump --compressed` (what TalkBack sees). `AppIcon` is already out of the tree. |
+| G39 | Release build on the emulator: "No connection" at sign-in | Release uses the real API (`AppEnvironment`), not the mock | Measure with `-p:PerfBaseline=true` (D31). |
+| G40 | `adb shell screencap /sdcard/s.png` from Git Bash failed | Git Bash rewrites `/sdcard/...` into a Windows path | `export MSYS_NO_PATHCONV=1` before adb commands with device paths (PowerShell is fine). |
+| G41 | Long labels cut mid-letter in buttons at 200 % font; list titles truncated while subtitles wrapped | `Button` had no `LineBreakMode`; `ListItem` title `MaxLines=1` | `AppButton` inner button `TailTruncation`; `ListItem` title `MaxLines=2`. Check with `adb shell settings put system font_scale 2.0`. |
+| G26 | A data-bound checkbox in a list kept toggling itself back | `AppCheckBox` runs `Command` with the checked value whenever `IsChecked` changes, including from a binding | **Fixed in Phase 5:** `Command` now runs only for user toggles. Tutorial 2 still uses an `IconButton` row (fine either way). |
 | G25 | A cache test took 60 s | Deleting a row while the same store's SELECT reader was still open (shared cache) waits for the busy timeout | Close readers before writing; no shared-cache mode; `DefaultTimeout = 5`. |
 | G24 | Windows screenshots of the Arabic UI were mirrored (title bar text backwards) | `PrintWindow` on an RTL window draws into a mirrored DC | Flip the bitmap horizontally (`winshot -Flip`); the real screen is fine. |
 | G10 | PowerShell `cd` to the 8.3 temp path (`WIN11~1`) failed, and a command ran in the repo instead | Short path not resolvable by `Set-Location` | Resolve with `(Get-Item path).FullName` and `Set-Location -LiteralPath`. |
@@ -126,6 +155,121 @@ chunk 2 (localization, analytics), chunk 3 (SQLite cache, device services) and c
 ## Session log
 
 Newest first. Each entry: what changed, why, decisions, gotchas, what is unverified.
+
+### 2026-11-29 — Phase 7 chunks 2–3: accessibility pass, performance baseline, Release checks (Phase 7 done)
+
+- **Release / trim:** Android Release with trim analysis visible showed 9 warnings in our code (all JSON reflection:
+  `ApiClient`, `InMemoryCacheStore`, `SqliteCacheStore`). Fixed by dropping the reflection fallback and using
+  `JsonTypeInfo<T>` overloads (`ApiClient.TypeInfo<T>()`), D30; +1 Core test (unregistered DTO throws). Trim analyzer
+  now on in Core + app, so CI (warnings as errors) guards it. 21 third-party warnings remain (performance.md §9).
+- **Performance baseline** (performance.md §11, emulator): cold start ~1.13 s, Home ready +~320 ms, Gallery Atoms
+  ~240 ms warm / ~0.8–1.0 s first, APK 44.6 MB universal (about 27 MB per-ABI install). New `-p:PerfBaseline=true`
+  switch + `[perf]` lines in `BasePage` (D31).
+- **Accessibility:** Android audit of every screen with `uiautomator dump --compressed` (TalkBack's tree; ad-hoc
+  scripts: deep link, scroll, list clickable/focusable nodes with no name in their subtree). Found + fixed: Settings
+  used raw `Switch`es with no name, now `ui:SwitchRow` (names the switch after its title); Gallery native Switch/Slider
+  and standalone date/time pickers got `Description`s; `ImageCarousel` description moved to the tappable frame (G36).
+  Windows UIA audit (Narrator's tree): pages clean after the picker fix; Organisms times out (Known issues).
+  200 % font: list titles now wrap to 2 lines, button labels ellipsize (G41). +2 app tests.
+- **Bug found while testing:** deep links lost when the app was re-opened after Back (G37), fixed in `DeepLinkService`
+  + `App.CreateWindow`; verified cold, warm and after-Back on Android.
+- **Contrast token changes** from chunk 1 checked on screen: Android Gallery Atoms + Molecules, light + dark; borders
+  and placeholders clearly visible, deeper red fine. (Windows uses the same tokens; not re-screenshotted.)
+- Verified: Core 95/95, App 66/66, Windows + Android Release builds 0 warnings (warnings as errors), Windows Debug 0.
+  **Not verified:** a spoken TalkBack/Narrator/VoiceOver run-through (audits were tree-based), real-device numbers,
+  the Settings SwitchRow look on Windows, CI on this branch (not pushed yet).
+
+### 2026-11-29 — Phase 7 chunk 1: app test project + contrast audit
+
+- **App tests** (`tests/AppTemplate.Tests`, 64): the app gained a test-only `net10.0` target (OutputType Exe only for
+  platform TFMs; CA1416 muted there). Component tests through the visual tree (AppButton loading/click, FormField
+  error/hint, ChipGroup single/multi, AppCheckBox G26, BottomSheet open/close/scrim, ConfirmSheet + ActionSheet results,
+  theme swap vs AccentColor override), ViewModel tests (Login 4, Home 4) with fakes in `TestSupport.cs`.
+  Added to CI (`-p:TreatWarningsAsErrors=true`). Decision D29.
+- **Contrast audit, automated** (`TokenContrastTests`, both themes, real token files). Found and fixed:
+  Light `Danger` on `DangerSoft` 4.41 → Danger Red600→Red700 (+ new Red800 pressed); Light `TextMuted` 2.56 →
+  Neutral400→500; `BorderStrong` Light 1.48 / Dark 1.72 → new Neutral450 (#8392A6) / Neutral500 (3.2 / 3.7).
+  Visible effect: darker input/outline borders and placeholders, deeper red.
+- `ScreenReader.Announce` seam replaces direct `SemanticScreenReader.Announce` in 5 components (G34). G35.
+- Verified: Core 94/94 + App 64/64 (Release, warnings as errors), Windows + Android Release builds 0 warnings.
+  **Not verified:** the token color changes on screen (darker borders / placeholders / red) — look at Gallery Atoms + Molecules, light + dark.
+- **Next session, in order:** (1) check CI on the pushed branch `feature/phase-7-quality`; (2) look at the new token
+  colors on Windows + Android; (3) chunk 2: TalkBack walk-through of every Gallery page (uiautomator dump: every
+  clickable node needs text or content-desc) + large font (`adb shell settings put system font_scale 1.3`), fix
+  findings; (4) chunk 3: Release startup time (`adb shell am start -W`), Gallery Atoms open time, APK size, trimming
+  warnings → record numbers in Current status. Appium pixel tests not planned (D29).
+
+### 2026-11-29 — Phase 6: scaffolding scripts + snippets
+
+- **`scripts/new-feature.ps1`** (`-Name`, `-Item`, `-Title`, `-Route`, `-WhatIf`): Core models / repository + fake /
+  facade, 5 facade tests, page + ViewModel, and wiring at `[scaffold]` markers (ApiEndpoints, AppJsonContext, Routes,
+  AppShell, MauiProgram repo-by-UseMockApi + facade + page, DeepLinkService `<scheme>://<route>`, Strings.resx and
+  every Strings.<culture>.resx).
+- **`scripts/new-component.ps1`** (`-Level`, `-Category`, `-Name`, `-Xaml`, `-WhatIf`): code (Border) or XAML
+  (ContentView) component with Text/Tone/Size/CornerRadius/AccentColor/ContentColor, xmlns line for new categories,
+  Gallery starter section, catalog row printed; rejects MAUI-clashing names (G1/G2/G12) and duplicates.
+- Shared helpers `scripts/scaffold-common.ps1` (ASCII only, G22; keeps each file's CRLF and BOM).
+- **Snippets:** `.vscode/apptemplate.code-snippets` (un-ignored in .gitignore) + `tools/snippets/AppTemplate.snippet`:
+  `bp`, `bp2`, `bpcolor`, `obs`, `cmd`.
+- Markers added (comments only) to ApiEndpoints, AppJsonContext, Routes, AppShell.xaml.cs, MauiProgram (2),
+  DeepLinkService, Gallery Atoms/Molecules/Organisms pages. Decision D28 (dotnet new deferred). Gotchas G32, G33.
+- Verified: generated `Orders`, `PriceTag`, `StatusPill -Xaml` (new category) → Windows + Android 0 warnings,
+  99/99 tests (94 + 5 generated); Orders opened via its deep link on Windows + Android; StatusPill in the Gallery.
+  Generated samples removed afterwards. **Not verified:** scripts under PowerShell 7 / macOS (written for 5.1;
+  paths use backslashes), Visual Studio snippet import (VS Code snippets only checked as valid JSON).
+
+### 2026-11-29 — Phase 5 finished: charts, sheets, toasts, carousel, search list, split layout
+
+- **New:** `ChartCard` (molecule; line / bar / donut via Microsoft.Maui.Graphics, legend, redraw on theme change),
+  `ConfirmSheet` + `ActionSheet` (BottomSheet subclasses with `ShowAsync()`; BottomSheet got `Closed` / `OnClosed`),
+  `ToastHost` (in-app toasts with tone + action), `ImageCarousel` (captions, auto-play, peek, looping),
+  `SearchResultsList` (FilterBar + StateView + CollectionView paging), `TabletSplitLayout` (layout).
+  Sample images `Resources/Images/sample_slide_*.svg` (Gallery only).
+- **Services:** `ScreenLayout` / `AuthLayout` implement `IOverlayHost` (root grid + lazy ToastHost). `DialogService`
+  and `ToastService` find it via `OverlayLocator` and use the kit's sheets / toasts; native fallback otherwise.
+  `IDialogService.ConfirmAsync(..., destructive)` and `IToastService.ShowAsync(message, tone, actionText, action)` added.
+  Sign-out confirm is destructive. Fixes the Android stock-dialog and Windows no-toast known issues.
+- **ScreenLayout.MaxContentWidth**: centered at token `ContentMaxWidth` (640 → 840) on wide windows; 0 = full width.
+  Fixes "content stretches across the desktop".
+- **AppCheckBox** (G26): Command only on user toggles.
+- Checked on screen: Windows (charts, toasts incl. Undo, destructive ConfirmSheet, centered content) and Android
+  (all charts, carousel, filter + paging past 15 rows, split layout phone mode, ActionSheet with icons, toast Undo).
+  Fixed during the check: G30 (SearchResultsList blank).
+- Gotchas: G29–G31. **Not verified:** iOS / Mac; TabletSplitLayout two-pane mode on a real tablet (logic + Windows
+  width only), ChartCard in dark theme, carousel auto-play over a long time.
+
+### 2026-11-29 — Phase 5 chunk 1: on-screen check + fixes
+
+- Checked on **Windows** (light, 520×980 window) and **Android** emulator (light, dark, Hindi): Banner/InlineAlert
+  variants, both Timelines + single items, CalendarStrip (7-day and 14-day scrolling), chat bubbles, composer.
+  Tapped on Android: composer send (enables with text, sends, clears, dims), Banner close + "show again" (two-way
+  `IsDismissed` round-trips). UIA tree: each close button is its own "Dismiss" element (G8 fix holds).
+- **Fixed:** soft Banner had unreadable white text (G27); CalendarStrip header showed the window's middle month
+  ("December" with Nov 29 selected) → selected day's month while in view; MessageComposer send button did not look
+  disabled → opacity 0.4 (IconButton's local fill has no Disabled state).
+- **Added:** Windows routes a deep link given as the first command-line argument (`MauiProgram.ForwardDeepLinks`),
+  documented in architecture.md §6d. Needed because the agent shell cannot click the Windows app (G28).
+- **Not verified:** RTL bubble tail (Hindi is LTR; Arabic removed), Windows dark theme, iOS/Mac.
+
+### 2026-11-29 — Phase 5 chunk 1: Banner, Timeline, CalendarStrip, ChatBubble, MessageComposer
+
+- **InlineAlert** gained `IsSolid`, `ActionText` + `ActionCommand`, `IsDismissible`, `IsDismissed` (two-way),
+  `DismissCommand` (variant over a new component, atomic-design §2). Its screen-reader description moved from the Border
+  to the text block, because a description on a container hides its buttons (G8). `OfflineBanner` inherits all of it.
+- **Banner** (Molecules/Feedback): InlineAlert preset (Primary, solid, square, dismissible), like `OfflineBanner`.
+- **TimelineItem** + **Timeline** (Molecules/Data): `TimelineState` Done/Current/Pending, `TimelineStep` record for
+  `ItemsSource`; the line above/below the marker is colored by progress; `IsFirst`/`IsLast` trim the ends (Timeline sets them).
+- **CalendarStrip** (Molecules/Navigation): week window from the culture's first weekday, `DayCount` > 7 scrolls,
+  `MarkedDates` dots, month header + prev/next, `SelectedDate` two-way (window follows it).
+- **ChatBubble** + **MessageComposer** (new category **Molecules/Messaging**, added to `XmlnsDefinitions.cs`). Bubble tail
+  corner is computed from `EffectiveFlowDirection` on `Loaded` (corner radii are physical). Composer syncs `Text` with
+  its inner `AppEntry` via PropertyChanged (no bindings inside components), sends on button or keyboard Send, clears after.
+- Gallery Molecules page: new Feedback rows + Timeline / CalendarStrip / Messaging sections; `GalleryViewModel` demo data.
+- Gotchas: inside a `Grid` subclass, `Add(view, col, row)` is an extension method, so write `this.Add(...)`;
+  `SetRowSpan(view, n)` is ambiguous there, so cast to `(IView)`. A `Count` property on a Layout subclass hides `Layout.Count` (CS0108).
+- Pill `AppEntry` radius = half its height (20/24/28), not 999 (G16 family).
+- Verified: Windows + Android builds 0 warnings, 94/94 tests. **Not verified:** nothing was run on screen yet (timeline
+  line alignment, calendar cell sizes on phones, bubble max width, composer send/clear, RTL tail, Hindi weekday names).
 
 ### 2026-11-29 — Docs sync after Phase 4 + learning track
 
@@ -351,3 +495,7 @@ Newest first. Each entry: what changed, why, decisions, gotchas, what is unverif
   produced a renamed copy that builds and passes tests.
 - **Unverified:** visual appearance (screenshots blank in this environment — G7); theme switching and Lottie playback
   observed only indirectly; iOS / Mac Catalyst builds; Android on an emulator.
+
+### 2026-12-03 — Public-release basics (Phase 9)
+- Owner chose **MIT**. Added LICENSE, CONTRIBUTING.md, CODE_OF_CONDUCT.md (links Contributor Covenant 2.1), issue templates and a PR template; README links them.
+- Still open before going public: merge `feature/phase-7-quality` into main, tag v1.0.0 + CHANGELOG, move internal notes to docs/internal/, README screenshots, flip repo visibility (owner does it).

@@ -1,5 +1,7 @@
+using AppTemplate.Components;
 using System.Windows.Input;
 using AppTemplate.Components.Organisms.Navigation;
+using AppTemplate.Components.Organisms.Overlays;
 
 namespace AppTemplate.Layouts;
 
@@ -15,7 +17,7 @@ namespace AppTemplate.Layouts;
 /// Use IsScrollable="False" when the body is a CollectionView (it scrolls and virtualizes itself).
 /// </summary>
 [ContentProperty(nameof(Body))]
-public class ScreenLayout : ContentView
+public class ScreenLayout : ContentView, IOverlayHost
 {
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(
         nameof(Title), typeof(string), typeof(ScreenLayout), null,
@@ -75,13 +77,30 @@ public class ScreenLayout : ContentView
         nameof(ContentPadding), typeof(Thickness), typeof(ScreenLayout), new Thickness(20, 8, 20, 24),
         propertyChanged: (b, _, n) => ((ScreenLayout)b)._bodyHost.Padding = (Thickness)n);
 
+    /// <summary>
+    /// Desktop / tablet: the screen (header, body, footer) stays at most this wide and is centered, so text lines and
+    /// forms don't stretch across a 1440 px window. Default = the ContentMaxWidth token; 0 = full width
+    /// (list + detail screens with <see cref="TabletSplitLayout"/>).
+    /// </summary>
+    public static readonly BindableProperty MaxContentWidthProperty = BindableProperty.Create(
+        nameof(MaxContentWidth), typeof(double), typeof(ScreenLayout), -1d,
+        propertyChanged: (b, _, _) => ((ScreenLayout)b).ApplyMaxWidth());
+
     private readonly AppHeader _header = new() { IsVisible = false };
     private readonly ContentView _bodyHost = new();
     private readonly ContentView _footerHost = new() { IsVisible = false, Padding = new Thickness(20, 12, 20, 16) };
     private RefreshView? _refresh;
+    private readonly Grid _root = new();
+    private readonly OverlayLayer _overlays;
+    private Grid? _main;
 
     public ScreenLayout()
     {
+        _overlays = new OverlayLayer(_root, toasts =>
+        {
+            // Toasts sit over the body row: below the header, above the footer (and above the tab bar).
+            _main?.Add(toasts, 0, 1);
+        });
         _bodyHost.Padding = ContentPadding;
         _footerHost.SetDynamicResource(BackgroundColorProperty, "Background");
         Rebuild();
@@ -98,7 +117,17 @@ public class ScreenLayout : ContentView
     public bool IsScrollable { get => (bool)GetValue(IsScrollableProperty); set => SetValue(IsScrollableProperty, value); }
     public ICommand? RefreshCommand { get => (ICommand?)GetValue(RefreshCommandProperty); set => SetValue(RefreshCommandProperty, value); }
     public bool IsRefreshing { get => (bool)GetValue(IsRefreshingProperty); set => SetValue(IsRefreshingProperty, value); }
+    public double MaxContentWidth { get => (double)GetValue(MaxContentWidthProperty); set => SetValue(MaxContentWidthProperty, value); }
     public Thickness ContentPadding { get => (Thickness)GetValue(ContentPaddingProperty); set => SetValue(ContentPaddingProperty, value); }
+
+    /// <inheritdoc />
+    public ToastHost Toasts => _overlays.Toasts;
+
+    /// <inheritdoc />
+    public void AddOverlay(View overlay) => _overlays.Add(overlay);
+
+    /// <inheritdoc />
+    public void RemoveOverlay(View overlay) => _overlays.Remove(overlay);
 
     private void UpdateHeader()
     {
@@ -135,7 +164,21 @@ public class ScreenLayout : ContentView
         grid.Add(_header, 0, 0);
         grid.Add(body, 0, 1);
         grid.Add(_footerHost, 0, 2);
-        Content = grid;
+
+        if (_main is not null) _root.Remove(_main);
+        _main = grid;
+        _root.Insert(0, grid);
+        Content ??= _root;
+        _overlays.Reattach();
+        ApplyMaxWidth();
+    }
+
+    private void ApplyMaxWidth()
+    {
+        if (_main is null) return;
+        var max = MaxContentWidth < 0 ? Tokens.Double("ContentMaxWidth", 840) : MaxContentWidth;
+        _main.MaximumWidthRequest = max > 0 ? max : double.PositiveInfinity;
+        _main.HorizontalOptions = max > 0 ? LayoutOptions.Center : LayoutOptions.Fill;
     }
 
     private void SyncRefresh()
