@@ -495,3 +495,7 @@ Newest first. Each entry: what changed, why, decisions, gotchas, what is unverif
   produced a renamed copy that builds and passes tests.
 - **Unverified:** visual appearance (screenshots blank in this environment — G7); theme switching and Lottie playback
   observed only indirectly; iOS / Mac Catalyst builds; Android on an emulator.
+
+### 2026-12-03 — Public-release basics (Phase 9)
+- Owner chose **MIT**. Added LICENSE, CONTRIBUTING.md, CODE_OF_CONDUCT.md (links Contributor Covenant 2.1), issue templates and a PR template; README links them.
+- Still open before going public: merge `feature/phase-7-quality` into main, tag v1.0.0 + CHANGELOG, move internal notes to docs/internal/, README screenshots, flip repo visibility (owner does it).

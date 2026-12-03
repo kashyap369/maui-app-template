@@ -1,4 +1,4 @@
-# Plan (roadmap)
+﻿# Plan (roadmap)
 
 The phased roadmap for the template itself. Apps built from the template keep their own plan in their own repo.
 
@@ -182,9 +182,7 @@ the repository is ready to be public. (Added 2026-11-29 at the owner's request; 
 - [x] Runnable tutorials with screenshots: Counter (data flow), To-do (state management), Notifications (app-wide
       events, push → deep link) in `Features/Learn` + `Core/Features/Learn`, tested, linked from the Components tab.
 - [x] README "New to app development?" entry point; CLAUDE.md points at `docs/learn`.
-- [ ] `LICENSE` (owner to choose, e.g. MIT), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue/PR templates.
-      **On hold (owner, 2026-11-29):** repo stays private; license to be discussed later. Don't add a license or
-      change visibility until the owner decides.
+- [x] `LICENSE` (MIT, owner decided 2026-12-03), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue/PR templates.
 - [ ] Separate internal working notes (`memory.md` session log, `plan.md`) from public docs (e.g. `docs/internal/`).
 - [ ] Screenshots of the main screens and the Gallery in the README (light + dark, phone + desktop) — overlaps Phase 8.
 - [ ] Make the GitHub repository public; release the version that includes the learning track.

@@ -109,3 +109,11 @@ tests/                    unit tests for Core
 | [Rules](docs/rules.md) | The conventions every change follows |
 | [Plan](docs/plan.md) | Roadmap: what is done and what comes next |
 | [Memory](docs/memory.md) | Decisions, gotchas and the session log |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+[MIT](LICENSE)
