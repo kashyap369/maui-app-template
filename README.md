@@ -1,7 +1,7 @@
 # AppTemplate — .NET MAUI starter with Atomic Design
 
 [![CI](https://github.com/kashyap369/maui-app-template/actions/workflows/ci.yml/badge.svg)](https://github.com/kashyap369/maui-app-template/actions/workflows/ci.yml)
-![Template version](https://img.shields.io/badge/template-v0.3.0-blue)
+![Template version](https://img.shields.io/badge/template-v1.0.0-blue)
 
 A production-ready **frontend-only** starting point for cross-platform apps (Android, iOS, macOS, Windows) built with
 **.NET MAUI 10**, **MVVM**, and a **component library organised by Atomic Design**. Your backend is a separate API;

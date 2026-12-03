@@ -6,6 +6,14 @@ Each version is a git tag `vX.Y.Z` and matches `TemplateInfo.TemplateVersion`. H
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-03
+
+First public release.
+
+### Added (project)
+- MIT `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue and PR templates.
+- Phase 5 components, Phase 6 scaffolding scripts, Phase 7 app test project, contrast audit, accessibility pass and performance baseline.
+
 ### Added (docs & learning)
 - Learning track `docs/learn/` for C#/.NET developers new to app development: start here, XAML for web & backend
   developers, MVVM & data binding, how the app runs on four platforms, principles (CDD, design tokens, SOLID, reuse),
