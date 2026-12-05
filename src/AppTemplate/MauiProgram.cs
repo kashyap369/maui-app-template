@@ -1,4 +1,4 @@
-using AppTemplate.Components.Atoms.Inputs;
+﻿using AppTemplate.Components.Atoms.Inputs;
 using AppTemplate.Config;
 using AppTemplate.Core.Api;
 using AppTemplate.Core.Auth;
@@ -211,15 +211,30 @@ public static class MauiProgram
     /// <summary>Shell + every page and ViewModel. Add two lines here for each new page.</summary>
     private static IServiceCollection AddFeatures(this IServiceCollection services)
     {
-        services.AddTransient<AppShell>(); // transient: rebuilt on a language change (App.ReloadShell)
+        // Areas: AreaRouter builds one AreaShell per area from AppAreas (docs/roles-and-areas.md).
+        services.AddSingleton<Areas.AreaRouter>();
+        services.AddSingleton<Areas.IAreaNavigator>(sp => sp.GetRequiredService<Areas.AreaRouter>());
 
         services.AddTransient<StartupPage>().AddTransient<StartupViewModel>();
         services.AddTransient<LoginPage>().AddTransient<LoginViewModel>();
+        services.AddTransient<RegisterPage>().AddTransient<RegisterViewModel>();
+        services.AddTransient<Features.Public.LandingPage>().AddTransient<Features.Public.LandingViewModel>();
+        services.AddTransient<Features.Public.RequestQuotePage>().AddTransient<Features.Public.RequestQuoteViewModel>();
+        services.AddTransient<Features.Shared.ForbiddenPage>().AddTransient<Features.Shared.ForbiddenViewModel>();
         services.AddTransient<HomePage>().AddTransient<HomeViewModel>();
         services.AddTransient<GalleryPage>().AddTransient<GalleryViewModel>();
         services.AddTransient<GalleryTokensPage>().AddTransient<GalleryAtomsPage>()
                 .AddTransient<GalleryMoleculesPage>().AddTransient<GalleryOrganismsPage>();
         services.AddTransient<SettingsPage>().AddTransient<SettingsViewModel>();
+        // Role areas (demo pages; AppAreas decides who sees them)
+        services.AddTransient<Features.Manager.ManagerDashboardPage>().AddTransient<Features.Manager.ManagerDashboardViewModel>();
+        services.AddTransient<Features.Manager.TeamPage>();
+        services.AddTransient<Features.Manager.AddLeadPage>().AddTransient<Features.Manager.AddLeadViewModel>();
+        services.AddTransient<Features.Admin.AdminDashboardPage>().AddTransient<Features.Admin.AdminDashboardViewModel>();
+        services.AddTransient<Features.Admin.AdminUsersPage>();
+        services.AddTransient<Features.Admin.AdminAuditLogPage>();
+        services.AddTransient<Features.Accountant.AccountantDashboardPage>();
+        services.AddTransient<Features.Accountant.InvoicesPage>();
         // [scaffold] new-feature.ps1 adds pages above this line.
 
         // Tutorials (docs/learn/tutorials) - remove with the Gallery.

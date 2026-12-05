@@ -1,9 +1,10 @@
+using AppTemplate.Components.Atoms.Iconography;
 using System.Windows.Input;
 
 namespace AppTemplate.Components.Organisms.Navigation;
 
 /// <summary>
-/// <code>&lt;ui:AppHeader Title="Orders" ShowBack="True" TrailingIcon="{x:Static ui:Icons.Plus}" TrailingCommand="{Binding AddCommand}" /&gt;</code>
+/// <code>&lt;ui:AppHeader Title="Orders" ShowBack="True" (BackIcon / BackDescription / BackCommand change the leading button) TrailingIcon="{x:Static ui:Icons.Plus}" TrailingCommand="{Binding AddCommand}" /&gt;</code>
 /// Usually you do not place this yourself: <c>ScreenLayout</c> renders it from its Title.
 /// </summary>
 public partial class AppHeader : ContentView
@@ -29,6 +30,15 @@ public partial class AppHeader : ContentView
     public static readonly BindableProperty ShowBackProperty = BindableProperty.Create(
         nameof(ShowBack), typeof(bool), typeof(AppHeader), false,
         propertyChanged: (b, _, n) => ((AppHeader)b).BackButton.IsVisible = (bool)n);
+
+    /// <summary>The leading button's icon: a back chevron by default; layouts set a menu icon to open a drawer.</summary>
+    public static readonly BindableProperty BackIconProperty = BindableProperty.Create(
+        nameof(BackIcon), typeof(string), typeof(AppHeader), Icons.ChevronLeft,
+        propertyChanged: (b, _, n) => ((AppHeader)b).BackButton.Icon = (string)n);
+
+    public static readonly BindableProperty BackDescriptionProperty = BindableProperty.Create(
+        nameof(BackDescription), typeof(string), typeof(AppHeader), "Go back",
+        propertyChanged: (b, _, n) => ((AppHeader)b).BackButton.Description = (string)n);
 
     /// <summary>Defaults to Shell "go back" when not set.</summary>
     public static readonly BindableProperty BackCommandProperty = BindableProperty.Create(
@@ -71,6 +81,8 @@ public partial class AppHeader : ContentView
     public string? Subtitle { get => (string?)GetValue(SubtitleProperty); set => SetValue(SubtitleProperty, value); }
     public bool IsLargeTitle { get => (bool)GetValue(IsLargeTitleProperty); set => SetValue(IsLargeTitleProperty, value); }
     public bool ShowBack { get => (bool)GetValue(ShowBackProperty); set => SetValue(ShowBackProperty, value); }
+    public string BackIcon { get => (string)GetValue(BackIconProperty); set => SetValue(BackIconProperty, value); }
+    public string BackDescription { get => (string)GetValue(BackDescriptionProperty); set => SetValue(BackDescriptionProperty, value); }
     public ICommand? BackCommand { get => (ICommand?)GetValue(BackCommandProperty); set => SetValue(BackCommandProperty, value); }
     public string? TrailingIcon { get => (string?)GetValue(TrailingIconProperty); set => SetValue(TrailingIconProperty, value); }
     public string? TrailingDescription { get => (string?)GetValue(TrailingDescriptionProperty); set => SetValue(TrailingDescriptionProperty, value); }

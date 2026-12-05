@@ -62,13 +62,13 @@ MauiProgram.CreateMauiApp()          ← like Program.cs in ASP.NET Core
   ├─ builder.Build()
   └─ ILocalizationService.Initialize()   language before any XAML exists
 App (App.xaml.cs)                    applies the saved theme, reacts to sign-out
-  └─ CreateWindow ─► AppShell        the navigation container (tabs, routes)
+  └─ CreateWindow ─► AreaRouter.CreateStartShell()   the PUBLIC area's Shell (docs/roles-and-areas.md)
         └─ StartupPage ─► StartupViewModel: restore session?
-              ├─ yes ─► //main (tabs: Home, Components, Settings)
-              └─ no  ─► //login
+              ├─ yes ─► AreaRouter.EnterAsync(): the user's area (by role) becomes the window's Shell
+              └─ no  ─► //landing (public; sign in / register from there)
 ```
 
-If you know ASP.NET Core: `MauiProgram` is `Program.cs`, `AppShell` is the router, pages are endpoints, and
+If you know ASP.NET Core: `MauiProgram` is `Program.cs`, `Areas/AppAreas.cs` is the route table (one Shell per area, like a layout per role), pages are endpoints, and
 `MauiProgram.AddFeatures` is where "endpoints" (pages + ViewModels) are registered.
 
 ## 4. Native controls and handlers

@@ -11,7 +11,7 @@
 
     <!-- The Grid lets the BottomSheet overlay the whole screen. -->
     <Grid>
-        <ui:ScreenLayout ShowBack="True" Subtitle="14 sections + layouts" Title="Organisms">
+        <ui:ScreenLayout ShowBack="True" Subtitle="15 sections + layouts" Title="Organisms">
             <VerticalStackLayout Spacing="{StaticResource Space6}">
 
                 <ui:SectionHeader IsCompact="True" Title="ProfileHeader" />
@@ -22,6 +22,39 @@
                 <ui:SectionHeader IsCompact="True" Title="AppHeader" />
                 <ui:Card Padding="0">
                     <ui:AppHeader IsLargeTitle="False" ShowBack="True" Subtitle="Compact header for pushed pages" Title="Order #1042" TrailingDescription="More" TrailingIcon="{x:Static ui:Icons.Ellipsis}" />
+                </ui:Card>
+
+                <ui:SectionHeader IsCompact="True" Title="AppHeader (menu button, as on phone sidebar pages)" />
+                <ui:Card Padding="0">
+                    <ui:AppHeader BackDescription="Open menu" BackIcon="{x:Static ui:Icons.Menu}" ShowBack="True" Subtitle="Manager" Title="Dashboard" />
+                </ui:Card>
+
+                <ui:SectionHeader IsCompact="True" Title="SideNav (tap a row: selection follows SelectedKey)" />
+                <ui:Card Padding="0">
+                    <ui:SideNav
+                        FooterItems="{Binding SideNavFooter}"
+                        HeightRequest="400"
+                        HorizontalOptions="Start"
+                        ItemCommand="{Binding SelectNavCommand}"
+                        Items="{Binding SideNavItems}"
+                        SelectedKey="{Binding SelectedNavKey}"
+                        Subtitle="Maya Manager"
+                        Title="Manager" />
+                </ui:Card>
+
+                <ui:SectionHeader IsCompact="True" Title="SideNav (custom: SelectedColor, SelectedTextColor, NavColor, NavWidth)" />
+                <ui:Card Padding="0">
+                    <ui:SideNav
+                        HeightRequest="260"
+                        HorizontalOptions="Start"
+                        ItemCommand="{Binding SelectNavCommand}"
+                        Items="{Binding SideNavItems}"
+                        NavColor="{DynamicResource SurfaceMuted}"
+                        NavWidth="220"
+                        SelectedColor="{DynamicResource SuccessSoft}"
+                        SelectedKey="{Binding SelectedNavKey}"
+                        SelectedTextColor="{DynamicResource Success}"
+                        Title="Accountant" />
                 </ui:Card>
 
                 <ui:SectionHeader IsCompact="True" Title="FilterBar" />

@@ -83,7 +83,7 @@ Everything is registered in `MauiProgram.cs`, split into three methods:
 |---|---|---|
 | `AddPlatform` | `IPreferences`, `ISecureStorage`, `TimeProvider`, `ThemeService`, navigation/dialog/toast services, `ITokenStore` | Singleton |
 | `AddCore` | `AppSettings`, `SessionStore`, `HttpClient` + `AuthHeaderHandler`, `IApiClient`, repositories (real **or** fake), facades | Singleton |
-| `AddFeatures` | `AppShell`, every Page and ViewModel | Shell singleton, pages/VMs transient |
+| `AddFeatures` | `AreaRouter` (+ `IAreaNavigator`), every Page and ViewModel | router singleton, pages/VMs transient |
 
 - **Singletons** hold app/feature state (session, facades) and stateless services.
 - **Transient** pages and ViewModels: Shell creates a page the first time its route is shown and keeps it;
@@ -93,18 +93,20 @@ Everything is registered in `MauiProgram.cs`, split into three methods:
 
 ## 5. Navigation
 
-Shell with string routes. Constants live in `Routes.cs`.
+Shell with string routes. Constants live in `Routes.cs`; **which page belongs where and who may open it** lives in
+`Areas/AppAreas.cs`. Each **area** (public, member, admin, manager, accountant) is its own Shell built by `AreaShell`;
+`AreaRouter` swaps `Window.Page` between them. Full story: [roles-and-areas.md](roles-and-areas.md).
 
 ```
-startup  ──►  login  ──►  main (TabBar)
-                            ├── home
-                            ├── gallery
-                            └── settings
+Public shell:  startup ──► landing ──► login / register            (guests)
+       │ sign-in / session restored → AreaRouter.EnterAsync (last-used area if still allowed, else the first allowed)
+       ▼
+Admin | Manager | Accountant shell (sidebar)    or    Member shell (tabs: home, gallery, settings)
 ```
 
-- **Root routes** (declared in `AppShell.xaml`) are navigated with `GoToRootAsync(route)` → `//route`, which
-  replaces the stack (login → main, sign-out → login).
-- **Pushed routes** (detail pages) are registered in `AppShell.xaml.cs` with `Routing.RegisterRoute` and navigated
+- **Menu pages** (an area's `Pages`) are that Shell's roots, navigated with `GoToRootAsync(route)` → `//route`.
+  Moving between areas goes through `IAreaNavigator` (`EnterAsync`, `SwitchAsync`, `ShowPublicAsync`, `GoHomeAsync`).
+- **Pushed routes** (an area's `Routes`, each with an `Access` rule) are registered once with `Routing.RegisterRoute` and navigated
   with `GoToAsync(route, parameters)`. Receive parameters by implementing `IQueryAttributable` on the ViewModel
   (see [guide.md](guide.md) §5).
 - ViewModels use `INavigationService`, never `Shell.Current`, so they stay testable.
@@ -205,9 +207,9 @@ Services/LocalizationService.cs                  ILocalizationService: Preferenc
   are user-facing and are produced there. XAML reads them with `{x:Static res:Strings.Key}`.
 - **Startup:** `MauiProgram` calls `ILocalizationService.Initialize()` right after `Build()`, before any XAML exists.
   "System" follows the device when its language is translated, else English.
-- **Switching:** Settings → `SetLanguage(code)` → `LanguageChanged` → `App.ReloadShell()` builds a **new** Shell
-  (`AppShell` is transient), sets `FlowDirection` (right-to-left for languages like Urdu/Arabic), pre-selects the Settings tab with
-  `AppShell.ShowTab` (no Startup page, no navigation race — G5), and swaps `Window.Page`. Pages are recreated, so
+- **Switching:** Settings → `SetLanguage(code)` → `LanguageChanged` → `AreaRouter.Reload(Routes.Settings)` builds a **new** Shell
+  for the current area, sets `FlowDirection` (right-to-left for languages like Urdu/Arabic), pre-selects the Settings page
+  with `AreaShell.Show` (no Startup page, no navigation race — G5), and swaps `Window.Page`. Pages are recreated, so
   `x:Static` text is re-read; no runtime binding per string. Singleton facades keep their data (no re-download).
 - **Components** never read `Strings`: they have English defaults and text properties (`LoginForm.EmailLabel` …)
   that pages fill with translations. The kit stays reusable across apps.

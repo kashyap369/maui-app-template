@@ -15,7 +15,8 @@ trip you up, so this chapter is about both.
 | React/Vue/Angular component | **Component** = a `ContentView` (or a subclass of a control) with **bindable properties** | `Components/` |
 | Component props | `BindableProperty` | `Components/Molecules/Feedback/InlineAlert.cs` |
 | Storybook | **Gallery** pages (Components tab in the app) | `Features/Gallery/` |
-| Router (`/orders/42`) | **Shell** routes (`//main/home`, `order-details?id=42`) | `AppShell.xaml`, `Routes.cs` |
+| Router (`/orders/42`) | **Shell** routes (`//main/home`, `order-details?id=42`) | `Areas/AppAreas.cs`, `Routes.cs` |
+| Layout per role + `[Authorize]` | An **area** (one Shell, sidebar or tabs) + `Access` rules | [roles-and-areas.md](../roles-and-areas.md) |
 | `fetch` / `HttpClient` | `IApiClient` (wraps `HttpClient`) | `AppTemplate.Core/Api/ApiClient.cs` |
 | `localStorage` | `Preferences` | `Services/ThemeService.cs` |
 | Secure cookie / token storage | `SecureStorage` (Keychain / Keystore / DPAPI) | `Services/SecureTokenStore.cs` |

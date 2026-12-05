@@ -1,3 +1,5 @@
+using AppTemplate.Components.Atoms.Iconography;
+using AppTemplate.Animations;
 using AppTemplate.Components;
 using System.Windows.Input;
 using AppTemplate.Components.Organisms.Navigation;
@@ -15,6 +17,11 @@ namespace AppTemplate.Layouts;
 /// &lt;/ui:ScreenLayout&gt;
 /// </code>
 /// Use IsScrollable="False" when the body is a CollectionView (it scrolls and virtualizes itself).
+/// <para>
+/// <b>Sidebar</b> (the master layout of an area, docs/roles-and-areas.md): when <see cref="Sidebar"/> is set, wide
+/// windows (≥ <see cref="SidebarBreakpoint"/>) show it docked on the left; narrow ones show a menu button in the header
+/// that opens it as a drawer. Pages don't set it: <c>AreaShell</c> does, for every menu page of a sidebar area.
+/// </para>
 /// </summary>
 [ContentProperty(nameof(Body))]
 public class ScreenLayout : ContentView, IOverlayHost
@@ -32,9 +39,29 @@ public class ScreenLayout : ContentView, IOverlayHost
         propertyChanged: (b, _, n) =>
         {
             var self = (ScreenLayout)b;
-            self._header.ShowBack = (bool)n;
             self._header.IsLargeTitle = !(bool)n; // pushed pages get a compact title
+            self.ApplySidebar();
         });
+
+    public static readonly BindableProperty SidebarProperty = BindableProperty.Create(
+        nameof(Sidebar), typeof(SideNav), typeof(ScreenLayout), null,
+        propertyChanged: (b, o, n) =>
+        {
+            var self = (ScreenLayout)b;
+            if (o is SideNav old) { old.ItemSelected -= self.OnSidebarItemSelected; DetachFromParent(old); }
+            if (n is SideNav nav) nav.ItemSelected += self.OnSidebarItemSelected;
+            self.ApplySidebar();
+        });
+
+    /// <summary>Window width from which the sidebar is docked instead of a drawer. Default 840.</summary>
+    public static readonly BindableProperty SidebarBreakpointProperty = BindableProperty.Create(
+        nameof(SidebarBreakpoint), typeof(double), typeof(ScreenLayout), 840d,
+        propertyChanged: (b, _, _) => ((ScreenLayout)b).ApplySidebar());
+
+    /// <summary>Screen-reader text of the menu button that opens the drawer.</summary>
+    public static readonly BindableProperty MenuDescriptionProperty = BindableProperty.Create(
+        nameof(MenuDescription), typeof(string), typeof(ScreenLayout), "Open menu",
+        propertyChanged: (b, _, _) => ((ScreenLayout)b).ApplySidebar());
 
     public static readonly BindableProperty TrailingIconProperty = BindableProperty.Create(
         nameof(TrailingIcon), typeof(string), typeof(ScreenLayout), null,
@@ -90,7 +117,9 @@ public class ScreenLayout : ContentView, IOverlayHost
     private readonly ContentView _bodyHost = new();
     private readonly ContentView _footerHost = new() { IsVisible = false, Padding = new Thickness(20, 12, 20, 16) };
     private RefreshView? _refresh;
-    private readonly Grid _root = new();
+    private readonly Grid _root = new() { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star)] };
+    private Grid? _drawer;
+    private bool _docked;
     private readonly OverlayLayer _overlays;
     private Grid? _main;
 
@@ -118,6 +147,9 @@ public class ScreenLayout : ContentView, IOverlayHost
     public ICommand? RefreshCommand { get => (ICommand?)GetValue(RefreshCommandProperty); set => SetValue(RefreshCommandProperty, value); }
     public bool IsRefreshing { get => (bool)GetValue(IsRefreshingProperty); set => SetValue(IsRefreshingProperty, value); }
     public double MaxContentWidth { get => (double)GetValue(MaxContentWidthProperty); set => SetValue(MaxContentWidthProperty, value); }
+    public SideNav? Sidebar { get => (SideNav?)GetValue(SidebarProperty); set => SetValue(SidebarProperty, value); }
+    public double SidebarBreakpoint { get => (double)GetValue(SidebarBreakpointProperty); set => SetValue(SidebarBreakpointProperty, value); }
+    public string MenuDescription { get => (string)GetValue(MenuDescriptionProperty); set => SetValue(MenuDescriptionProperty, value); }
     public Thickness ContentPadding { get => (Thickness)GetValue(ContentPaddingProperty); set => SetValue(ContentPaddingProperty, value); }
 
     /// <inheritdoc />
@@ -167,6 +199,7 @@ public class ScreenLayout : ContentView, IOverlayHost
 
         if (_main is not null) _root.Remove(_main);
         _main = grid;
+        Grid.SetColumn(grid, 1); // column 0 holds the docked sidebar (empty without one)
         _root.Insert(0, grid);
         Content ??= _root;
         _overlays.Reattach();
@@ -180,6 +213,83 @@ public class ScreenLayout : ContentView, IOverlayHost
         _main.MaximumWidthRequest = max > 0 ? max : double.PositiveInfinity;
         _main.HorizontalOptions = max > 0 ? LayoutOptions.Center : LayoutOptions.Fill;
     }
+
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+        var docked = width >= SidebarBreakpoint;
+        if (Sidebar is not null && docked != _docked) ApplySidebar();
+    }
+
+    /// <summary>Places the sidebar (docked or in the drawer) and picks the header's leading button (back / menu / none).</summary>
+    private void ApplySidebar()
+    {
+        var nav = Sidebar;
+        _docked = nav is not null && Width >= SidebarBreakpoint;
+
+        if (nav is not null && _docked)
+        {
+            CloseDrawer(animate: false);
+            if (nav.Parent != _root) { DetachFromParent(nav); _root.Add(nav, 0, 0); }
+        }
+        else if (nav is not null && nav.Parent == _root)
+        {
+            _root.Remove(nav);
+        }
+
+        var menu = nav is not null && !_docked && !ShowBack;
+        _header.ShowBack = ShowBack || menu;
+        _header.BackIcon = menu ? Icons.Menu : Icons.ChevronLeft;
+        _header.BackDescription = menu ? MenuDescription : "Go back";
+        _header.BackCommand = menu ? new Command(OpenDrawer) : null;
+    }
+
+    private void OpenDrawer()
+    {
+        if (Sidebar is not { } nav || _drawer is not null) return;
+        DetachFromParent(nav);
+        nav.HorizontalOptions = LayoutOptions.Start;
+
+        var scrim = new BoxView { Opacity = 0 };
+        scrim.SetDynamicResource(BoxView.ColorProperty, "Overlay");
+        scrim.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(() => CloseDrawer(animate: true)) });
+        AutomationProperties.SetIsInAccessibleTree(scrim, false);
+
+        _drawer = new Grid { Children = { scrim, nav } };
+        _overlays.Add(_drawer);
+        nav.TranslationX = -nav.WidthRequest;
+        if (Motion.IsEnabled)
+        {
+            _ = scrim.FadeToAsync(1, Motion.Normal, Motion.Enter);
+            _ = nav.TranslateToAsync(0, 0, Motion.Normal, Motion.Enter);
+        }
+        else
+        {
+            scrim.Opacity = 1;
+            nav.TranslationX = 0;
+        }
+    }
+
+    private void CloseDrawer(bool animate)
+    {
+        if (_drawer is not { } drawer) return;
+        _drawer = null;
+        var nav = Sidebar;
+
+        void Finish()
+        {
+            _overlays.Remove(drawer);
+            if (nav is not null) { DetachFromParent(nav); nav.TranslationX = 0; nav.HorizontalOptions = LayoutOptions.Fill; }
+            ApplySidebar();
+        }
+
+        if (animate && Motion.IsEnabled && nav is not null)
+            nav.TranslateToAsync(-nav.WidthRequest, 0, Motion.Fast, Motion.Exit).ContinueWith(_ => Dispatcher.Dispatch(Finish));
+        else
+            Finish();
+    }
+
+    private void OnSidebarItemSelected(object? sender, string key) => CloseDrawer(animate: false);
 
     private void SyncRefresh()
     {

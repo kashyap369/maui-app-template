@@ -20,7 +20,7 @@
     tests/<App>.Core.Tests/<Name>FacadeTests.cs
     src/<App>/Features/<Name>/<Name>Page.xaml(.cs), <Name>ViewModel.cs
   Inserts at the "[scaffold]" marker comments:
-    ApiEndpoints (List path), AppJsonContext ([JsonSerializable]), Routes + AppShell (pushed route),
+    ApiEndpoints (List path), AppJsonContext ([JsonSerializable]), Routes + Areas/AppAreas.cs (pushed route in the Member area),
     MauiProgram (repository real/fake by UseMockApi, facade singleton, page + ViewModel), DeepLinkService
     (<scheme>://<route>), Strings.resx (<Name>_Title, _EmptyTitle, _EmptyMessage).
 
@@ -380,8 +380,8 @@ $inserts = @(
        Text = "[JsonSerializable(typeof(List<__App__.Core.Features.__Name__.__Item__>))]" },
     @{ File = $routesFile; Marker = 'new-feature.ps1 adds routes'
        Text = "    public const string __Name__ = `"__route__`";" },
-    @{ File = Join-Path $ctx.AppDir 'AppShell.xaml.cs'; Marker = 'new-feature.ps1 adds RegisterRoute'
-       Text = "        Routing.RegisterRoute(Routes.__Name__, typeof(Features.__Name__.__Name__Page));" },
+    @{ File = Join-Path $ctx.AppDir 'Areas\AppAreas.cs'; Marker = 'new-feature.ps1 adds routes'
+       Text = "            new(Routes.__Name__, typeof(Features.__Name__.__Name__Page), Access.SignedIn)," },
     @{ File = Join-Path $ctx.AppDir 'MauiProgram.cs'; Marker = 'new-feature.ps1 adds repositories + facades'
        Text = "        services.AddSingleton<Core.Features.__Name__.I__Name__Repository>(sp => settings.UseMockApi`n" +
               "            ? new Core.Features.__Name__.Fake__Name__Repository()`n" +

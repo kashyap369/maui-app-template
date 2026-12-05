@@ -146,7 +146,7 @@ or adds something generic (a component, a gotcha, a token, a service):
 **New page**
 1. `Features/<Feature>/<Name>Page.xaml(.cs)` + `<Name>ViewModel.cs`.
 2. Layout (`ScreenLayout`/`AuthLayout`), `StateView` for data, compiled bindings.
-3. Route constant; tab in `AppShell.xaml` or `Routing.RegisterRoute` in `AppShell.xaml.cs`.
+3. Route constant (unique across areas); add it to its area in `Areas/AppAreas.cs`: a menu page (`Pages`) or a pushed page (`Routes`) with its `Access` ([roles-and-areas.md](roles-and-areas.md)).
 4. Register page + ViewModel in `AddFeatures`.
 
 **New feature (data)**

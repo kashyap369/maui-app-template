@@ -23,6 +23,7 @@ The phased roadmap for the template itself. Apps built from the template keep th
 | 5 | Remaining components | ✅ Done 2026-11-29 |
 | 6 | Developer experience (scaffolding) | ✅ Done 2026-11-29 |
 | 7 | Quality: tests, accessibility, performance baseline | ✅ Done 2026-11-29 (real-device numbers + spoken screen-reader pass wait for hardware) |
+| 10 | Roles, areas and access (multi-role apps) | ✅ Done 2026-12-05 (Windows visual check pending, see memory.md) |
 | 8 | Reference app + visual docs | Planned |
 
 ---
@@ -158,6 +159,29 @@ tests for its logic, and a docs entry.
       iOS trimming not checked (no Mac).
 
 **Done when:** the suites run in CI, the audit findings are fixed, and baseline numbers are recorded.
+
+## Phase 10 — Roles, areas and access (multi-role apps)
+
+**Goal:** an app with several kinds of users (e.g. Admin, Manager, Accountant) plus a public part can be built by
+following the docs: each role gets its own **area** (a master layout with a sidebar and its own pages), public pages
+need no sign-in, some public actions ask for sign-in first, and *which page appears when* is decided in one place.
+(Added 2026-12-05 at the owner's request; ordered before Phase 8.)
+
+- [x] Core: `UserProfile.Roles` / `Permissions`, `Access` (public / signed-in / role / permission rules),
+      `AreaPicker` (which area a user lands in, last-used area kept), fake users per role; tests.
+- [x] App: `AreaDefinition` + `AppAreas` (the one map of areas, menus, pushed routes and their access),
+      `AreaShell` (Shell built from a definition: sidebar or tabs), `AreaRouter` (startup, sign-in, sign-out,
+      switch area, language reload), route guard (sign-in → login and back; wrong role → Forbidden page).
+- [x] UI kit: `SideNav` organism, `ScreenLayout.Sidebar` (sidebar on wide screens, drawer on phones),
+      `AppHeader` / `ScreenLayout` leading-icon support; Gallery entries.
+- [x] Demo: Public area (Landing, Login, Register, a sign-in-only "Request a quote"), Member area (the existing
+      tabs), Manager (Dashboard, Team, Add lead), Admin (Dashboard, Users, Audit log), Accountant (Dashboard,
+      Invoices), shared Forbidden page; multi-role user with an area switcher.
+- [x] Docs: `docs/roles-and-areas.md` (reference + "which page appears when" table), tutorial
+      `docs/learn/tutorials/04-multi-role-app.md`; architecture §5, guide recipe, rules checklist updated.
+
+**Done when:** a new developer can add a role area with its pages by following the docs alone; Windows + Android
+builds have 0 warnings, tests pass, and every area was checked on screen (desktop sidebar + phone drawer).
 
 ## Phase 8 — Reference app + visual docs
 

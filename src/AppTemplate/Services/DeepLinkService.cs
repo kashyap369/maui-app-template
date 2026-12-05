@@ -45,7 +45,7 @@ public sealed class DeepLinkService(AppSettings settings, SessionStore session, 
                 "notifications" => $"//{Routes.Main}/{Routes.Gallery}/{Routes.LearnNotifications}",
                 _ => null,
             });
-            // Your feature, e.g. apptemplate://orders/42 (OrderDetailsPage registered in AppShell.xaml.cs):
+            // Your feature, e.g. apptemplate://orders/42 (OrderDetailsPage listed in Areas/AppAreas.cs):
             // .Map("orders/{id}", p => int.TryParse(p["id"], out var id) && id > 0
             //     ? $"//{Routes.Main}/{Routes.Home}/{Routes.OrderDetails}?id={id}" : null);
 

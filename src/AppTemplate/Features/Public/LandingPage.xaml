@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  PUBLIC AREA - the page guests land on. No sign-in needed (AppAreas.Public).
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Public.LandingPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:res="clr-namespace:AppTemplate.Core.Resources;assembly=AppTemplate.Core"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Public"
+    x:DataType="vm:LandingViewModel">
+
+    <ui:ScreenLayout Subtitle="{x:Static res:Strings.Landing_Subtitle}" Title="{x:Static res:Strings.Landing_Title}">
+        <VerticalStackLayout Spacing="{StaticResource Space6}">
+            <VerticalStackLayout Spacing="{StaticResource Space3}">
+                <ui:AppButton Command="{Binding SignInCommand}" Icon="{x:Static ui:Icons.LogIn}" Text="{x:Static res:Strings.Landing_SignIn}" />
+                <ui:AppButton Command="{Binding RegisterCommand}" Text="{x:Static res:Strings.Landing_Register}" Variant="Outline" />
+            </VerticalStackLayout>
+
+            <!-- A public page with ONE action that needs sign-in: the route guard sends guests to login, then back. -->
+            <ui:Card>
+                <VerticalStackLayout Spacing="{StaticResource Space3}">
+                    <Label Style="{StaticResource TextTitle3}" Text="{x:Static res:Strings.Landing_QuoteTitle}" />
+                    <Label Style="{StaticResource TextSecondary}" Text="{x:Static res:Strings.Landing_QuoteText}" />
+                    <ui:AppButton
+                        Command="{Binding RequestQuoteCommand}"
+                        Icon="{x:Static ui:Icons.FileText}"
+                        Text="{x:Static res:Strings.Landing_QuoteButton}"
+                        Variant="Secondary" />
+                </VerticalStackLayout>
+            </ui:Card>
+
+            <ui:InlineAlert Message="{x:Static res:Strings.Landing_DemoMessage}" Title="{x:Static res:Strings.Landing_DemoTitle}" Tone="Info" />
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>

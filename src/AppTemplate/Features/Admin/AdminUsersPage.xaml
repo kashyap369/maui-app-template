@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  ADMIN AREA - menu page that needs the users.manage permission. Static sample content.
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Admin.AdminUsersPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:res="clr-namespace:AppTemplate.Core.Resources;assembly=AppTemplate.Core"
+    xmlns:ui="http://schemas.apptemplate.app/ui">
+
+    <ui:ScreenLayout Title="{x:Static res:Strings.Nav_Users}">
+        <VerticalStackLayout Spacing="{StaticResource Space2}">
+            <ui:ListItem AvatarName="Maya Manager" Subtitle="manager@example.com" Title="Maya Manager" TrailingText="{x:Static res:Strings.Area_Manager}" />
+            <ui:ListItem AvatarName="Arjun Accountant" Subtitle="accountant@example.com" Title="Arjun Accountant" TrailingText="{x:Static res:Strings.Area_Accountant}" />
+            <ui:ListItem AvatarName="Olivia Owner" Subtitle="owner@example.com" Title="Olivia Owner" TrailingText="2" />
+            <ui:ListItem AvatarName="Alex Morgan" Subtitle="alex@example.com" Title="Alex Morgan" TrailingText="{x:Static res:Strings.Area_Member}" />
+            <ui:InlineAlert Message="{x:Static res:Strings.Area_DemoNote}" Tone="Neutral" />
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>

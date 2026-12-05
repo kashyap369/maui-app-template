@@ -41,7 +41,12 @@ internal sealed class OverlayLayer(Grid root, Action<ToastHost> attach)
         attach(_toasts);
     }
 
-    public void Add(View overlay) { if (!root.Contains(overlay)) root.Add(overlay); }
+    public void Add(View overlay)
+    {
+        if (root.Contains(overlay)) return;
+        Grid.SetColumnSpan(overlay, Math.Max(1, root.ColumnDefinitions.Count)); // above a sidebar column too
+        root.Add(overlay);
+    }
 
     public void Remove(View overlay) => root.Remove(overlay);
 }

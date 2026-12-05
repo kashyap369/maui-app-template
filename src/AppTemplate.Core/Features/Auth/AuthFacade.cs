@@ -32,6 +32,25 @@ public sealed partial class AuthFacade(IAuthRepository repository, SessionStore 
         }
     }
 
+    /// <summary>Creates an account and signs in. On failure returns the <see cref="ApiError"/> (field errors map to the form).</summary>
+    public async Task<ApiError?> RegisterAsync(string displayName, string email, string password, CancellationToken ct = default)
+    {
+        if (IsBusy) return null;
+        IsBusy = true;
+        try
+        {
+            var result = await repository.RegisterAsync(new RegisterRequest(displayName.Trim(), email.Trim(), password), ct);
+            if (!result.IsSuccess) return result.Error;
+
+            await session.StartAsync(result.Data!);
+            return null;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
     /// <summary>Restores a stored session on app start.</summary>
     public Task<bool> TryRestoreSessionAsync(CancellationToken ct = default) =>
         session.RestoreAsync(async () =>

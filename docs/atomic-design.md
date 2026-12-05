@@ -217,7 +217,8 @@ Every component below appears in the in-app Gallery (Components tab).
 
 | Component | Category | Key properties | Notes / customization |
 |---|---|---|---|
-| `AppHeader` | Navigation | `Title`, `Subtitle`, `IsLargeTitle`, `ShowBack`, `BackCommand`, `TrailingIcon`, `TrailingDescription`, `TrailingCommand` | Rendered by `ScreenLayout`. |
+| `AppHeader` | Navigation | `Title`, `Subtitle`, `IsLargeTitle`, `ShowBack`, `BackIcon`, `BackDescription`, `BackCommand`, `TrailingIcon`, `TrailingDescription`, `TrailingCommand` | Rendered by `ScreenLayout` (menu icon on phone sidebar pages). |
+| `SideNav` | Navigation | `Title`, `Subtitle`, `Items`, `FooterItems` (`SideNavItem(Key, Title, Icon)`), `SelectedKey`, `ItemCommand`, `ItemSelected` event · custom: `NavColor`, `SelectedColor`, `SelectedTextColor`, `NavWidth` | An area's sidebar; `AreaShell` gives it to `ScreenLayout.Sidebar` ([roles-and-areas.md](roles-and-areas.md)). |
 | `LoginForm` | Forms | `Email`, `Password` (two-way), `EmailError`, `PasswordError`, `FormError`, `IsBusy`, `SubmitText`, `SubmitCommand`, `ForgotPasswordCommand` | Shakes on a new `FormError`. Texts for translation: `EmailLabel`, `PasswordLabel`, `ForgotPasswordText` (English defaults). |
 | `RegisterForm` | Forms | `FullName`, `Email`, `Password`, `ConfirmPassword`, `AcceptTerms` (two-way) + one `…Error` each, `FormError`, `IsBusy`, `SubmitCommand`, `TermsCommand` | `SubmitText`, `TermsText`, `ShowConfirmPassword`, `ShowTerms`, `ButtonColor` |
 | `StateView` | DataDisplay | `State` (`ScreenState`), content, `LoadingView`, `Empty*`, `ErrorTitle`, `ErrorMessage`, `RetryCommand` | Loading/content/empty/error, cross-faded, lazy. |
@@ -275,4 +276,4 @@ component, variant, customization and animation, in **light and dark** (switch i
 
 - A component is not done until it appears on its level's Gallery page, including its customization options.
 - Keep the Gallery tab during development. Before release, remove it (or show it only `#if DEBUG`) together with the
-  four `gallery-*` routes in `AppShell.xaml.cs`.
+  four `gallery-*` routes in `Areas/AppAreas.cs` (Member area).

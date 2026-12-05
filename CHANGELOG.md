@@ -6,6 +6,20 @@ Each version is a git tag `vX.Y.Z` and matches `TemplateInfo.TemplateVersion`. H
 
 ## [Unreleased]
 
+### Added
+- Roles, areas and access (multi-role apps): a public area (landing, login, register, sign-in-only actions), the
+  Member tabs, and sidebar areas per role (Manager, Admin, Accountant demo). `Areas/AppAreas.cs` is the one map of
+  areas, menu pages, pushed routes and their `Access` rules; a route guard sends guests to login (and back) and
+  shows a Forbidden page for the wrong role. Multi-role users get "Switch to…" rows.
+- `SideNav` organism; `ScreenLayout.Sidebar` (docked on wide screens, drawer + menu button on phones);
+  `AppHeader.BackIcon` / `BackDescription`.
+- Core: `Roles`, `Permissions`, `Access`, `AreaPicker`; `UserProfile.Roles` / `Permissions`; `AuthFacade.RegisterAsync`.
+- Docs: `docs/roles-and-areas.md`, tutorial 04 (add a role area).
+
+### Changed (breaking)
+- `AppShell` removed: each area is its own Shell (`AreaShell`), switched by `AreaRouter` / `IAreaNavigator`.
+  Register routes in `AppAreas.cs` instead of `AppShell`; `new-feature.ps1` does this for you.
+
 ## [1.0.0] - 2026-12-03
 
 First public release.

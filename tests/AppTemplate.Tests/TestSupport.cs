@@ -37,6 +37,19 @@ internal sealed class FakeNavigation : INavigationService
     public Task GoBackAsync() { Visited.Add(".."); return Task.CompletedTask; }
 }
 
+internal sealed class FakeAreas : AppTemplate.Areas.IAreaNavigator
+{
+    public List<string> Calls { get; } = [];
+
+    public Task EnterAsync() { Calls.Add("enter"); return Task.CompletedTask; }
+
+    public Task ShowPublicAsync(string route) { Calls.Add("public:" + route); return Task.CompletedTask; }
+
+    public Task SwitchAsync(string areaKey) { Calls.Add("switch:" + areaKey); return Task.CompletedTask; }
+
+    public Task GoHomeAsync() { Calls.Add("home"); return Task.CompletedTask; }
+}
+
 internal sealed class FakeDialogs : IDialogService
 {
     public List<string> Alerts { get; } = [];

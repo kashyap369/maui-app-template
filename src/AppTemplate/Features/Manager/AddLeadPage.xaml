@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  MANAGER AREA - menu page that needs a PERMISSION (leads.create): hidden from managers without it (try owner@).
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Manager.AddLeadPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:res="clr-namespace:AppTemplate.Core.Resources;assembly=AppTemplate.Core"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Manager"
+    x:DataType="vm:AddLeadViewModel">
+
+    <ui:ScreenLayout Title="{x:Static res:Strings.Nav_AddLead}">
+        <VerticalStackLayout Spacing="{StaticResource Space4}">
+            <ui:FormField Error="{Binding CompanyError}" Text="{Binding Company}" Title="{x:Static res:Strings.AddLead_Company}" />
+            <ui:FormField
+                Error="{Binding ContactError}"
+                Keyboard="Email"
+                Text="{Binding Contact}"
+                Title="{x:Static res:Strings.AddLead_Contact}" />
+            <ui:AppButton Command="{Binding SaveCommand}" IsLoading="{Binding IsBusy}" Text="{x:Static res:Strings.AddLead_Submit}" />
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>

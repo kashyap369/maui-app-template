@@ -13,13 +13,13 @@ the gotchas already paid for, and an append-only session log.
 |---|---|
 | Solution | `AppTemplate.slnx`: `src/AppTemplate` (MAUI), `src/AppTemplate.Core` (net10.0), `tests/AppTemplate.Core.Tests` |
 | Builds | Windows ✅ 0 warnings · Android ✅ 0 warnings (locally and in CI) · iOS / Mac Catalyst ❌ CI job fails on Xcode version (see Known issues), parked |
-| Tests | Core 95 / 95 (validation, API client, auth/session, refresh tokens, home facade caching + offline, localization, SQLite cache + cached repository, deep links) · App 66 / 66 (`tests/AppTemplate.Tests`: components, Login/Home ViewModels, WCAG token contrast, accessibility) |
+| Tests | Core 104 / 104 (access rules + area picker, validation, API client, auth/session, refresh tokens, home facade caching + offline, localization, SQLite cache + cached repository, deep links) · App 75 / 75 (`tests/AppTemplate.Tests`: area map + guard rules, components, Login/Home ViewModels, WCAG token contrast, accessibility) |
 | Runtime check | **Visually verified (Phase 2, 2026-11-28)** on Windows and Android, light + dark: login (validation, error, keyboard), Home, every Gallery page, bottom sheet, OTP, carousel, Settings, sign-out. iOS / Mac Catalyst not run (needs a Mac). |
 | Verified on | **Windows 11 Pro 10.0.26200** (unpackaged Debug, 1440×753 window) · **Android 15 / API 35** emulator `pixel_7_-_api_35` (1080×2400, Gboard) · iOS — not yet · Mac Catalyst — not yet |
-| UI kit | 26 atoms, 30 molecules, 14 organisms, 3 layouts, styled native controls; all follow the customization contract (Tone / Size / CornerRadius / …Color) |
+| UI kit | 26 atoms, 30 molecules, 15 organisms (+ `SideNav`), 3 layouts, styled native controls; all follow the customization contract (Tone / Size / CornerRadius / …Color) |
 | Gallery | Hub + Tokens / Atoms / Molecules / Organisms pages (`gallery-*` routes) |
-| Demo features | Startup, Login, Home (dashboard), Gallery, Settings — all on mock repositories |
-| Docs | Reference: overview, goal, techstack, architecture, atomic-design, design-system, state-management, performance, guide, platforms, rules, plan, memory. **Learning track** `docs/learn/` (start here, 01–04, glossary, 3 tutorials with screenshots in `docs/images/learn`) |
+| Demo features | Startup, Login, Home (dashboard), Gallery, Settings — all on mock repositories. **Roles & areas (Phase 10):** Public (Landing, Login, Register, sign-in-only Request a quote), Member tabs, Manager / Admin / Accountant sidebar areas, Forbidden page; demo users `admin@` `manager@` `accountant@` `owner@` (two roles) `@example.com` |
+| Docs | Reference: overview, **roles-and-areas**, goal, techstack, architecture, atomic-design, design-system, state-management, performance, guide, platforms, rules, plan, memory. **Learning track** `docs/learn/` (start here, 01–04, glossary, 4 tutorials (04 = multi-role app) with screenshots in `docs/images/learn` + `docs/images/roles`) |
 | Scripts | `new-app.ps1` (verified: renamed copy builds + tests pass), `update-icons.ps1`, `new-feature.ps1` + `new-component.ps1` (Phase 6, verified: generated code builds on Windows + Android and shows on screen) |
 | Repository | Private GitHub repo [kashyap369/maui-app-template](https://github.com/kashyap369/maui-app-template), marked as a **template repository**; branch `main` |
 | Version | **v0.3.0** (tag + GitHub release; `TemplateInfo.TemplateVersion`); history in `CHANGELOG.md` |
@@ -39,7 +39,7 @@ dialogs and toasts now use the kit's sheets / ToastHost; desktop content is cent
 baseline, Release/trim checks. **Next: Phase 8** (reference "Orders" app + Gallery screenshots + "first hour" walkthrough).
 First push `feature/phase-7-quality` and open the PR so CI runs (it only runs on PRs to `main`). Still open from Phase 7,
 needing hardware: real-device numbers (mid-range Android, iPhone), spoken TalkBack/VoiceOver pass. Phase 9 public-release
-items stay on hold (owner).
+items stay on hold (owner). **Phase 10 done (2026-12-05):** roles, areas and access ([roles-and-areas.md](roles-and-areas.md), tutorial 04); left: a Windows visual check of the new screens. Next is still Phase 8.
 
 ### Known issues (logged, not fixed)
 
@@ -53,6 +53,10 @@ items stay on hold (owner).
 | All (i18n) | Component default texts stay English: `PasswordField` placeholder "Enter your password", `AppHeader` back button description "Back", Gallery pages. | Expose/translate when an app needs it (pattern: `LoginForm.EmailLabel`) |
 | Windows (a11y audit) | UI Automation `FindAll` on Gallery **Organisms** times out (other pages are fine), so that page has no Narrator-equivalent audit on Windows; its Android audit is clean. Suspect: the looping `ImageCarousel` (WinUI CarouselView). | Look at it if Narrator is slow there; try `IsLooping=False` first |
 | All (perf) | Baseline numbers are from the emulator; no mid-range phone / iPhone numbers yet. | When a device is available (performance.md §11) |
+| Member area (tabs) | No area switcher: a multi-role user who is in the Member area must sign out to reach another area (sidebar areas have "Switch to …" rows). | When an app needs it: a Settings row or header action calling `IAreaNavigator.SwitchAsync` |
+| Android | The sidebar drawer's scrim does not cover the status bar (same edge-to-edge cause as the BottomSheet). | Later polish |
+| Windows (roles) | Phase 10 screens not visually checked on Windows: Avast CyberCapture sandboxed the rebuilt exe, so `PrintWindow` captured a black frame. Builds clean; Android fully checked. | Next Windows session (whitelist the exe or check by hand) |
+| All (i18n) | Demo sample data on the role pages (team names, invoices, audit rows) is English-only text in XAML. | Real apps load it from the API |
 | iOS (CI) | `dotnet workload install maui` pulls the newest iOS SDK (27.2), which requires Xcode 27.2; `macos-latest` has at most Xcode 26.6 → build error "requires Xcode 27.2". Local machine is on iOS SDK 26.5. | Parked by the owner (2026-11-29). Fix: pin the workload (`dotnet workload install maui --version <workload set matching Xcode 26.x>`), or wait for a runner image with Xcode 27.2 |
 
 ---
@@ -91,6 +95,11 @@ items stay on hold (owner).
 | D24 | 2026-11-29 | Cache on `Microsoft.Data.Sqlite` as a key/JSON store in Core | Microsoft-maintained, no reflection mapping (trim/AOT-safe), testable with a real DB in Core tests | `sqlite-net-pcl` (plan's suggestion; reflection ORM), JSON files |
 | D22 | 2026-11-29 | Translations in `Core/Resources/Strings*.resx` (typed class generated at build) | Validation and facade messages are user-facing and produced in Core; one string table | App-only `AppResources.resx` |
 | D23 | 2026-11-29 | `{x:Static res:Strings.Key}` + rebuild the Shell on language change | Zero per-string binding cost, compile-checked keys, trim-safe | Translate markup extension with live indexer bindings |
+| D32 | 2026-12-05 | **One Shell per area** (`AreaShell` built in code from `AppAreas`), `AreaRouter` swaps `Window.Page` | A role's menu, layout and routes stay separate; "which page appears when" is one table; guard in `OnNavigating` | One Shell with all pages + `IsVisible` per role (leaks routes, tangled menus) |
+| D33 | 2026-12-05 | Sidebar lives in `ScreenLayout.Sidebar` (docked ≥ 840 px, drawer + menu button below), not a separate `AreaLayout` | Pages stay plain `ScreenLayout` pages; `AreaShell` injects the `SideNav` | A new layout every area page must use |
+| D34 | 2026-12-05 | Member area key = `Routes.Main` ("main") | Existing `//main/home` deep links keep working | Renaming the TabBar route |
+| D35 | 2026-12-05 | Multi-role users supported (area switcher rows), phones use a drawer | Owner did not answer either question; these are the common defaults | Single role only; tabs on phones |
+| D36 | 2026-12-05 | Access is UX, not security: roles/permissions come from the API profile, the API must return 403 | The client can always be bypassed | Trusting client checks |
 | D21 | 2026-11-29 | Infrastructure as Core interfaces (`IConnectivityService`, `ICrashReporter`, `ITokenRefresher`) + MAUI/SDK impls registered in `MauiProgram` | Testable with fakes; vendor SDK swap is one line | Calling MAUI `Connectivity` / Sentry directly from facades |
 
 ---
@@ -139,6 +148,10 @@ items stay on hold (owner).
 | G26 | A data-bound checkbox in a list kept toggling itself back | `AppCheckBox` runs `Command` with the checked value whenever `IsChecked` changes, including from a binding | **Fixed in Phase 5:** `Command` now runs only for user toggles. Tutorial 2 still uses an `IconButton` row (fine either way). |
 | G25 | A cache test took 60 s | Deleting a row while the same store's SELECT reader was still open (shared cache) waits for the busy timeout | Close readers before writing; no shared-cache mode; `DefaultTimeout = 5`. |
 | G24 | Windows screenshots of the Arabic UI were mirrored (title bar text backwards) | `PrintWindow` on an RTL window draws into a mirrored DC | Flip the bitmap horizontally (`winshot -Flip`); the real screen is fine. |
+| G42 | App aborted on launch with "No assemblies found" | `adb shell pm clear` wipes Fast Deployment's assemblies in Debug builds | Don't `pm clear` a Debug install; reinstall with `dotnet build -t:Install -f net10.0-android`. |
+| G43 | Rebuilt Windows exe showed a black frame in `PrintWindow` | Avast CyberCapture sandboxes unknown new exes | Not the app. Check on Android, or have the owner whitelist the build output. Don't try to get around the antivirus. |
+| G44 | A pushed page registered in two Shells / guard didn't see a route | `Routing.RegisterRoute` is global and Shell roots must be unique per Shell | Pushed routes are registered **once** (`AppAreas.RegisterRoutes`); route names unique across areas (only Settings is shared as a menu page). `AreaTests` checks it. |
+| G45 | Area opened on a page the user may not see (home hidden by permission) | Area home = first menu page, even if its permission filters it out | `AreaShell.HomeRoute` = area home if visible, else first visible menu page; `Build` falls back to it. |
 | G10 | PowerShell `cd` to the 8.3 temp path (`WIN11~1`) failed, and a command ran in the repo instead | Short path not resolvable by `Set-Location` | Resolve with `(Get-Item path).FullName` and `Set-Location -LiteralPath`. |
 
 ---
@@ -155,6 +168,34 @@ items stay on hold (owner).
 ## Session log
 
 Newest first. Each entry: what changed, why, decisions, gotchas, what is unverified.
+
+### 2026-12-05 — Phase 10: roles, areas and access (multi-role apps)
+
+**Why:** owner wants docs a developer can follow to build an app with several logins (Admin, Manager, Accountant…),
+each with its own master layout (sidebar + header) and pages, plus a public part where some actions need sign-in,
+and to learn *which page appears when*. Answered "Docs + template code".
+
+**What changed**
+- Core: `Auth/Access.cs` (`Roles`, `Permissions`, `Access` rules, `AreaAccess`, `AreaPicker`); `UserProfile.Roles`
+  / `Permissions` + `IsInRole` / `Can`; `RegisterRequest` + `auth/register`; `AuthFacade.RegisterAsync`; fake users per
+  role (`FakeAuthRepository.UserFor`, token carries the email so restore works); 45 strings (en + hi). 9 new tests.
+- App: `Areas/` (`AreaDefinition`, **`AppAreas` = the map**, `AreaShell` + guard, `AreaRouter` + `IAreaNavigator`);
+  `AppShell` deleted; `App`, Startup/Login use the router. UI kit: `SideNav` organism, `ScreenLayout.Sidebar`
+  (docked/drawer), `AppHeader.BackIcon/BackDescription`, overlay spans columns; Gallery sections.
+- Demo pages: Public (Landing, Register, Request a quote), Forbidden, Manager (Dashboard, Team, Add lead), Admin
+  (Dashboard, Users, Audit log), Accountant (Dashboard, Invoices). `new-feature.ps1` now inserts into `AppAreas.cs`.
+- Docs: new `roles-and-areas.md`, tutorial 04 (add a Support area), screenshots `docs/images/roles/`; AppShell
+  references replaced in architecture, guide, rules, atomic-design (SideNav row), overview, techstack, learn/*, CLAUDE.md.
+
+**Decisions:** D32–D36. **Gotchas:** G42–G45.
+
+**Verified:** Windows + Android builds 0 warnings; Core 104/104, App 75/75. Android emulator: landing → guest quote →
+login → back to quote; manager drawer, Team, Forbidden + "Back to my home", landscape docked sidebar, sign-out confirm;
+owner@ (no Add lead, switch to Accountant, restart restores last area, switch to Member tabs); Gallery SideNav.
+
+**Unverified / left:** Windows visual check of the new screens (Avast, G43); `new-feature.ps1` not re-run after the
+marker moved to `AppAreas.cs`; the HomeRoute fallback (G45) is covered by build + tests only; iOS/Mac not run.
+Emulator rotation settings were changed during the check (`accelerometer_rotation` 0, `user_rotation` 0).
 
 ### 2026-11-29 — Phase 7 chunks 2–3: accessibility pass, performance baseline, Release checks (Phase 7 done)
 

@@ -72,7 +72,7 @@ Before code, answer (and write it in `docs/memory.md` if it's a decision):
 > repository + fake, facade, tests, page, ViewModel, routes, DI, JSON metadata, strings, deep link `<scheme>://orders`)
 > and the result builds and runs. Add `-WhatIf` to preview. Then read the steps below to understand and extend what it
 > generated: the real DTO, filters, the details page (5.6). The script inserts at the `[scaffold]` marker comments in
-> `ApiEndpoints`, `AppJsonContext`, `Routes`, `AppShell.xaml.cs`, `MauiProgram`, `DeepLinkService`; keep those lines.
+> `ApiEndpoints`, `AppJsonContext`, `Routes`, `Areas/AppAreas.cs`, `MauiProgram`, `DeepLinkService`; keep those lines.
 
 ### 5.1 Core: models — `src/<App>.Core/Features/Orders/OrdersModels.cs`
 
@@ -370,21 +370,27 @@ public const string Orders = "orders";
 public const string OrderDetails = "order-details";
 ```
 
-`AppShell.xaml` — a new tab inside `<TabBar>`:
-
-```xml
-<ShellContent Route="orders" Title="Orders" ContentTemplate="{DataTemplate orders:OrdersPage}">
-    <ShellContent.Icon><FontImageSource FontFamily="Lucide" Glyph="{x:Static ui:Icons.Receipt}" Size="22" /></ShellContent.Icon>
-</ShellContent>
-```
-
-(add `xmlns:orders="clr-namespace:ShopKit.Features.Orders"` at the top)
-
-`AppShell.xaml.cs` — the pushed route:
+`Areas/AppAreas.cs` is the app's map ([roles-and-areas.md](roles-and-areas.md)). A new **tab** is a menu page of
+the Member area; the details page is a **pushed** route with its access rule:
 
 ```csharp
-Routing.RegisterRoute(Routes.OrderDetails, typeof(Features.Orders.OrderDetailsPage));
+public static AreaDefinition Member => new(MemberKey, Strings.Area_Member, Icons.House, Access.SignedIn, AreaNavigation.Tabs,
+[
+    new(Routes.Home, Strings.Tab_Home, Icons.House, typeof(Features.Home.HomePage)),
+    new(Routes.Orders, "Orders", Icons.Receipt, typeof(Features.Orders.OrdersPage)),       // new tab
+    ...
+])
+{
+    Routes =
+    [
+        new(Routes.OrderDetails, typeof(Features.Orders.OrderDetailsPage), Access.SignedIn),  // pushed page
+        ...
+    ],
+};
 ```
+
+Only staff should see Orders? Put the page in a role area (e.g. `Manager`) instead, or give it a permission as the
+last argument (`Permissions.OrdersView`). The menu row and the route guard then follow that rule.
 
 `MauiProgram.cs`:
 

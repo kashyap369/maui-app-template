@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  MANAGER AREA - menu page (sidebar added by AreaShell). Placeholder numbers: replace with a facade.
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Manager.ManagerDashboardPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:res="clr-namespace:AppTemplate.Core.Resources;assembly=AppTemplate.Core"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Manager"
+    x:DataType="vm:ManagerDashboardViewModel">
+
+    <ui:ScreenLayout Subtitle="{x:Static res:Strings.Area_Manager}" Title="{x:Static res:Strings.Nav_Dashboard}">
+        <VerticalStackLayout Spacing="{StaticResource Space6}">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="12">
+                <ui:StatCard Icon="{x:Static ui:Icons.Briefcase}" Title="{x:Static res:Strings.Manager_OpenLeads}" Value="24" />
+                <ui:StatCard Grid.Column="1" Icon="{x:Static ui:Icons.Users}" IconTone="Info" Title="{x:Static res:Strings.Manager_TeamSize}" Value="8" />
+                <ui:StatCard Grid.Row="1" Icon="{x:Static ui:Icons.TrendingUp}" IconTone="Success" Title="{x:Static res:Strings.Manager_Won}" Trend="+2" TrendDirection="Up" Value="6" />
+                <ui:StatCard Grid.Row="1" Grid.Column="1" Icon="{x:Static ui:Icons.Wallet}" IconTone="Warning" Title="{x:Static res:Strings.Manager_Pipeline}" Value="$48k" />
+            </Grid>
+            <ui:InlineAlert Message="{x:Static res:Strings.Area_DemoNote}" Tone="Neutral" />
+            <!-- Demo of the guard: an admin-only pushed page. A manager gets the Forbidden page instead. -->
+            <ui:AppButton Command="{Binding TryAdminPageCommand}" Icon="{x:Static ui:Icons.ShieldX}" Text="{x:Static res:Strings.Manager_TryForbidden}" Variant="Outline" />
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>

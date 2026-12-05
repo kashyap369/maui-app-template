@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  ADMIN AREA - PUSHED page (not in the menu), admins only: Access.ForRoles(Roles.Admin) in AppAreas.Admin.Routes.
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Admin.AdminAuditLogPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:res="clr-namespace:AppTemplate.Core.Resources;assembly=AppTemplate.Core"
+    xmlns:ui="http://schemas.apptemplate.app/ui">
+
+    <ui:ScreenLayout ShowBack="True" Title="{x:Static res:Strings.Nav_AuditLog}">
+        <VerticalStackLayout Spacing="{StaticResource Space2}">
+            <ui:ListItem Icon="{x:Static ui:Icons.LogIn}" Subtitle="maya@example.com" Title="Signed in" TrailingText="09:12" />
+            <ui:ListItem Icon="{x:Static ui:Icons.UserPlus}" Subtitle="ada@example.com" Title="Invited a user" TrailingText="08:47" />
+            <ui:ListItem Icon="{x:Static ui:Icons.Receipt}" Subtitle="arjun@example.com" Title="Exported invoices" TrailingText="Yesterday" />
+            <ui:InlineAlert Message="{x:Static res:Strings.Area_DemoNote}" Tone="Neutral" />
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>

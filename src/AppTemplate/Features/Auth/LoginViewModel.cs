@@ -1,3 +1,4 @@
+using AppTemplate.Areas;
 using AppTemplate.Common;
 using AppTemplate.Core.Diagnostics;
 using AppTemplate.Core.Features.Auth;
@@ -14,7 +15,7 @@ namespace AppTemplate.Features.Auth;
 /// Rules come from Core <see cref="Validate"/>; the work is delegated to <see cref="AuthFacade"/>.
 /// </summary>
 public sealed partial class LoginViewModel(
-    AuthFacade auth, INavigationService navigation, IDialogService dialogs, IAnalytics analytics,
+    AuthFacade auth, INavigationService navigation, IAreaNavigator areas, IDialogService dialogs, IAnalytics analytics,
     DeepLinkService deepLinks) : ViewModelBase
 {
     [ObservableProperty]
@@ -52,7 +53,7 @@ public sealed partial class LoginViewModel(
             {
                 analytics.Track(AnalyticsEvents.LoginSucceeded);
                 Password = string.Empty; // never keep secrets in memory longer than needed
-                await navigation.GoToRootAsync(Routes.Main);
+                await areas.EnterAsync(); // the user's area (by role), plus the page that asked for sign-in
                 await deepLinks.OpenPendingAsync(); // the link that was waiting for sign-in
                 return;
             }
@@ -70,6 +71,12 @@ public sealed partial class LoginViewModel(
             IsBusy = false;
         }
     }
+
+    [RelayCommand]
+    private Task BrowseWithoutSignInAsync() => navigation.GoToRootAsync(Routes.Landing);
+
+    [RelayCommand]
+    private Task RegisterAsync() => navigation.GoToRootAsync(Routes.Register);
 
     [RelayCommand]
     private Task ForgotPasswordAsync() =>

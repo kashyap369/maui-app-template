@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  MANAGER AREA - menu page. Static sample content.
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Manager.TeamPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:res="clr-namespace:AppTemplate.Core.Resources;assembly=AppTemplate.Core"
+    xmlns:ui="http://schemas.apptemplate.app/ui">
+
+    <ui:ScreenLayout Title="{x:Static res:Strings.Nav_Team}">
+        <VerticalStackLayout Spacing="{StaticResource Space2}">
+            <!-- Sample rows: a real page binds a list from its ViewModel (docs/guide.md §5). -->
+            <ui:ListItem AvatarName="Priya Shah" Subtitle="Senior sales rep" Title="Priya Shah" TrailingText="12" />
+            <ui:ListItem AvatarName="Daniel Kim" Subtitle="Sales rep" Title="Daniel Kim" TrailingText="9" />
+            <ui:ListItem AvatarName="Lucia Rossi" Subtitle="Sales rep" Title="Lucia Rossi" TrailingText="7" />
+            <ui:ListItem AvatarName="Omar Haddad" Subtitle="Sales trainee" Title="Omar Haddad" TrailingText="3" />
+            <ui:InlineAlert Message="{x:Static res:Strings.Area_DemoNote}" Tone="Neutral" />
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>

@@ -65,4 +65,49 @@
   <data name="Settings_ShareAppText" xml:space="preserve"><value>Take a look at this app</value></data>
   <data name="Settings_LinkFailed" xml:space="preserve"><value>Couldn&apos;t open the link.</value></data>
   <data name="Settings_NotSupported" xml:space="preserve"><value>Not available on this device.</value></data>
+  <data name="Area_Member" xml:space="preserve"><value>Member</value></data>
+  <data name="Area_Manager" xml:space="preserve"><value>Manager</value></data>
+  <data name="Area_Admin" xml:space="preserve"><value>Admin</value></data>
+  <data name="Area_Accountant" xml:space="preserve"><value>Accountant</value></data>
+  <data name="Nav_OpenMenu" xml:space="preserve"><value>Open menu</value></data>
+  <data name="Nav_SwitchTo" xml:space="preserve"><value>Switch to {0}</value></data>
+  <data name="Nav_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Nav_Team" xml:space="preserve"><value>Team</value></data>
+  <data name="Nav_AddLead" xml:space="preserve"><value>Add lead</value></data>
+  <data name="Nav_Users" xml:space="preserve"><value>Users</value></data>
+  <data name="Nav_Invoices" xml:space="preserve"><value>Invoices</value></data>
+  <data name="Nav_AuditLog" xml:space="preserve"><value>Audit log</value></data>
+  <data name="Landing_Title" xml:space="preserve"><value>Welcome</value></data>
+  <data name="Landing_Subtitle" xml:space="preserve"><value>Browse freely. Sign in when you need your workspace.</value></data>
+  <data name="Landing_SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Landing_Register" xml:space="preserve"><value>Create account</value></data>
+  <data name="Landing_QuoteTitle" xml:space="preserve"><value>Need a quote?</value></data>
+  <data name="Landing_QuoteText" xml:space="preserve"><value>Anyone can read this page. Requesting a quote asks you to sign in first, then brings you back.</value></data>
+  <data name="Landing_QuoteButton" xml:space="preserve"><value>Request a quote</value></data>
+  <data name="Landing_DemoTitle" xml:space="preserve"><value>Demo accounts</value></data>
+  <data name="Landing_DemoMessage" xml:space="preserve"><value>Sign in as admin@, manager@, accountant@ or owner@ (manager + accountant) with any domain to open each area. Any other email opens the member area.</value></data>
+  <data name="Login_BrowseWithout" xml:space="preserve"><value>Continue without signing in</value></data>
+  <data name="Register_Subtitle" xml:space="preserve"><value>It takes a minute.</value></data>
+  <data name="Register_Name" xml:space="preserve"><value>Full name</value></data>
+  <data name="Register_HaveAccount" xml:space="preserve"><value>I already have an account</value></data>
+  <data name="Quote_Message" xml:space="preserve"><value>You are signed in as {0}. Send the request and the team will reply by email.</value></data>
+  <data name="Quote_Send" xml:space="preserve"><value>Send request</value></data>
+  <data name="Quote_Sent" xml:space="preserve"><value>Request sent</value></data>
+  <data name="Forbidden_Title" xml:space="preserve"><value>No access</value></data>
+  <data name="Forbidden_Message" xml:space="preserve"><value>Your role can't open this page. Ask an admin if you need it.</value></data>
+  <data name="Forbidden_Home" xml:space="preserve"><value>Back to my home</value></data>
+  <data name="Area_DemoNote" xml:space="preserve"><value>Demo page: replace it with your feature (scripts/new-feature.ps1).</value></data>
+  <data name="Manager_TryForbidden" xml:space="preserve"><value>Try an admin-only page</value></data>
+  <data name="Manager_OpenLeads" xml:space="preserve"><value>Open leads</value></data>
+  <data name="Manager_TeamSize" xml:space="preserve"><value>Team members</value></data>
+  <data name="Manager_Won" xml:space="preserve"><value>Won this month</value></data>
+  <data name="Manager_Pipeline" xml:space="preserve"><value>Pipeline</value></data>
+  <data name="AddLead_Company" xml:space="preserve"><value>Company</value></data>
+  <data name="AddLead_Contact" xml:space="preserve"><value>Contact email</value></data>
+  <data name="AddLead_Submit" xml:space="preserve"><value>Save lead</value></data>
+  <data name="AddLead_Saved" xml:space="preserve"><value>Lead saved</value></data>
+  <data name="Admin_ActiveUsers" xml:space="preserve"><value>Active users</value></data>
+  <data name="Admin_Invites" xml:space="preserve"><value>Pending invites</value></data>
+  <data name="Accountant_Outstanding" xml:space="preserve"><value>Outstanding</value></data>
+  <data name="Accountant_Overdue" xml:space="preserve"><value>Overdue invoices</value></data>
 </root>

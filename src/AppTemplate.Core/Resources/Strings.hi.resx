@@ -66,4 +66,49 @@
   <data name="Settings_ShareAppText" xml:space="preserve"><value>यह ऐप देखें</value></data>
   <data name="Settings_LinkFailed" xml:space="preserve"><value>लिंक नहीं खुल सका।</value></data>
   <data name="Settings_NotSupported" xml:space="preserve"><value>इस डिवाइस पर उपलब्ध नहीं है।</value></data>
+  <data name="Area_Member" xml:space="preserve"><value>सदस्य</value></data>
+  <data name="Area_Manager" xml:space="preserve"><value>मैनेजर</value></data>
+  <data name="Area_Admin" xml:space="preserve"><value>एडमिन</value></data>
+  <data name="Area_Accountant" xml:space="preserve"><value>अकाउंटेंट</value></data>
+  <data name="Nav_OpenMenu" xml:space="preserve"><value>मेन्यू खोलें</value></data>
+  <data name="Nav_SwitchTo" xml:space="preserve"><value>{0} पर जाएँ</value></data>
+  <data name="Nav_Dashboard" xml:space="preserve"><value>डैशबोर्ड</value></data>
+  <data name="Nav_Team" xml:space="preserve"><value>टीम</value></data>
+  <data name="Nav_AddLead" xml:space="preserve"><value>लीड जोड़ें</value></data>
+  <data name="Nav_Users" xml:space="preserve"><value>यूज़र</value></data>
+  <data name="Nav_Invoices" xml:space="preserve"><value>इनवॉइस</value></data>
+  <data name="Nav_AuditLog" xml:space="preserve"><value>ऑडिट लॉग</value></data>
+  <data name="Landing_Title" xml:space="preserve"><value>स्वागत है</value></data>
+  <data name="Landing_Subtitle" xml:space="preserve"><value>बेझिझक देखें। अपने वर्कस्पेस के लिए साइन इन करें।</value></data>
+  <data name="Landing_SignIn" xml:space="preserve"><value>साइन इन करें</value></data>
+  <data name="Landing_Register" xml:space="preserve"><value>खाता बनाएँ</value></data>
+  <data name="Landing_QuoteTitle" xml:space="preserve"><value>कोटेशन चाहिए?</value></data>
+  <data name="Landing_QuoteText" xml:space="preserve"><value>यह पेज कोई भी पढ़ सकता है। कोटेशन माँगने पर पहले साइन इन करना होगा, फिर आप यहीं लौट आएँगे।</value></data>
+  <data name="Landing_QuoteButton" xml:space="preserve"><value>कोटेशन माँगें</value></data>
+  <data name="Landing_DemoTitle" xml:space="preserve"><value>डेमो खाते</value></data>
+  <data name="Landing_DemoMessage" xml:space="preserve"><value>हर एरिया देखने के लिए किसी भी डोमेन के साथ admin@, manager@, accountant@ या owner@ (मैनेजर + अकाउंटेंट) से साइन इन करें। कोई और ईमेल सदस्य एरिया खोलता है।</value></data>
+  <data name="Login_BrowseWithout" xml:space="preserve"><value>बिना साइन इन किए जारी रखें</value></data>
+  <data name="Register_Subtitle" xml:space="preserve"><value>बस एक मिनट लगेगा।</value></data>
+  <data name="Register_Name" xml:space="preserve"><value>पूरा नाम</value></data>
+  <data name="Register_HaveAccount" xml:space="preserve"><value>मेरा खाता पहले से है</value></data>
+  <data name="Quote_Message" xml:space="preserve"><value>आप {0} के रूप में साइन इन हैं। अनुरोध भेजें, टीम ईमेल से जवाब देगी।</value></data>
+  <data name="Quote_Send" xml:space="preserve"><value>अनुरोध भेजें</value></data>
+  <data name="Quote_Sent" xml:space="preserve"><value>अनुरोध भेज दिया गया</value></data>
+  <data name="Forbidden_Title" xml:space="preserve"><value>पहुँच नहीं है</value></data>
+  <data name="Forbidden_Message" xml:space="preserve"><value>आपकी भूमिका यह पेज नहीं खोल सकती। ज़रूरत हो तो एडमिन से पूछें।</value></data>
+  <data name="Forbidden_Home" xml:space="preserve"><value>मेरे होम पर वापस जाएँ</value></data>
+  <data name="Area_DemoNote" xml:space="preserve"><value>डेमो पेज: इसे अपने फ़ीचर से बदलें (scripts/new-feature.ps1)।</value></data>
+  <data name="Manager_TryForbidden" xml:space="preserve"><value>सिर्फ़ एडमिन वाला पेज आज़माएँ</value></data>
+  <data name="Manager_OpenLeads" xml:space="preserve"><value>खुली लीड</value></data>
+  <data name="Manager_TeamSize" xml:space="preserve"><value>टीम सदस्य</value></data>
+  <data name="Manager_Won" xml:space="preserve"><value>इस महीने जीती</value></data>
+  <data name="Manager_Pipeline" xml:space="preserve"><value>पाइपलाइन</value></data>
+  <data name="AddLead_Company" xml:space="preserve"><value>कंपनी</value></data>
+  <data name="AddLead_Contact" xml:space="preserve"><value>संपर्क ईमेल</value></data>
+  <data name="AddLead_Submit" xml:space="preserve"><value>लीड सेव करें</value></data>
+  <data name="AddLead_Saved" xml:space="preserve"><value>लीड सेव हो गई</value></data>
+  <data name="Admin_ActiveUsers" xml:space="preserve"><value>सक्रिय यूज़र</value></data>
+  <data name="Admin_Invites" xml:space="preserve"><value>बाकी आमंत्रण</value></data>
+  <data name="Accountant_Outstanding" xml:space="preserve"><value>बकाया</value></data>
+  <data name="Accountant_Overdue" xml:space="preserve"><value>देय तिथि पार इनवॉइस</value></data>
 </root>

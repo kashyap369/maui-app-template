@@ -1,6 +1,6 @@
 # Tutorials: learn by building small apps
 
-Three tiny apps live **inside** the template, so you can run them, read them and change them. Each one teaches one
+Three tiny apps live **inside** the template (plus a fourth tutorial that extends the template's role areas), so you can run them, read them and change them. Each one teaches one
 idea that every real app depends on.
 
 | # | Tutorial | Teaches | Files |
@@ -8,6 +8,7 @@ idea that every real app depends on.
 | 1 | [Counter](01-counter-data-flow.md) | **Data flow**: tap → command → property → screen | `Features/Learn/Counter*` |
 | 2 | [To-do list](02-todo-state.md) | **State management**: page state vs shared state vs saved state | `Features/Learn/Todo*`, `Core/Features/Learn/TodoFacade.cs` |
 | 3 | [Notifications](03-notifications.md) | **Events across the app**: one source of truth, many listeners, push → deep link | `Features/Learn/Notifications*`, `Core/Features/Learn/NotificationCenter.cs` |
+| 4 | [A multi-role app](04-multi-role-app.md) | **Roles and areas**: a sidebar area per role, public pages, sign-in-only actions, which page appears when | `Areas/*`, `Features/Manager|Admin|Accountant/*`, `Core/Auth/Access.cs` |
 
 <p>
 <img src="../../images/learn/counter-3.png" width="200" alt="Counter tutorial" />
@@ -34,5 +35,5 @@ Do the exercises — changing code is how it sticks.
 
 After the three tutorials, [guide.md Step 5](../../guide.md) builds a complete feature (list, details, API, tests)
 with the same patterns. When you ship a real app, delete `Features/Learn`, `Core/Features/Learn`, the
-`learn-*` routes in `Routes.cs` / `AppShell.xaml.cs` / `MauiProgram.cs` / `DeepLinkService.cs`, and the "Learn by
+`learn-*` routes in `Routes.cs` / `Areas/AppAreas.cs` / `MauiProgram.cs` / `DeepLinkService.cs`, and the "Learn by
 example" section of `GalleryPage.xaml` — together with the Gallery itself.
