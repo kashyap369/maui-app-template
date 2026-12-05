@@ -30,10 +30,14 @@
             SubmitText="{x:Static res:Strings.Login_Submit}" />
 
         <ui:AuthLayout.Footer>
-            <ui:InlineAlert
-                Message="{x:Static res:Strings.Login_DemoMessage}"
-                Title="{x:Static res:Strings.Login_DemoTitle}"
-                Tone="Info" />
+            <VerticalStackLayout Spacing="{StaticResource Space2}">
+                <ui:AppButton Command="{Binding RegisterCommand}" Text="{x:Static res:Strings.Landing_Register}" Variant="Ghost" />
+                <ui:AppButton Command="{Binding BrowseWithoutSignInCommand}" Text="{x:Static res:Strings.Login_BrowseWithout}" Variant="Ghost" />
+                <ui:InlineAlert
+                    Message="{x:Static res:Strings.Landing_DemoMessage}"
+                    Title="{x:Static res:Strings.Login_DemoTitle}"
+                    Tone="Info" />
+            </VerticalStackLayout>
         </ui:AuthLayout.Footer>
     </ui:AuthLayout>
 </common:BasePage>

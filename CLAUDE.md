@@ -22,6 +22,7 @@ Before writing code, read the docs that apply. They carry the context so it neve
 | [docs/state-management.md](docs/state-management.md) | Where each kind of state lives and why. |
 | [docs/performance.md](docs/performance.md) | Rules that keep the app fast. |
 | [docs/guide.md](docs/guide.md) | Step-by-step: building a real app/feature with this template. |
+| [docs/roles-and-areas.md](docs/roles-and-areas.md) | Logins with roles: public pages, one area (sidebar layout) per role, guards, which page appears when. |
 | [docs/platforms.md](docs/platforms.md) | Running, debugging and publishing per platform. |
 | [docs/learn/](docs/learn/00-start-here.md) | The learning track for newcomers (XAML, MVVM, platforms, principles, tutorials). Keep it in sync when a pattern it teaches changes; the tutorial apps live in `Features/Learn` + `Core/Features/Learn`. |
 
@@ -74,7 +75,8 @@ and starts step 9), then:
 
 A page = `Layout` + organisms/molecules + **compiled bindings** (`x:DataType`). No styling decisions, no logic in
 code-behind (view-only animation handlers are fine). ViewModel → Facade (Core) → Repository (Core) → `IApiClient`.
-Register page + ViewModel in `MauiProgram.AddFeatures`, routes in `Routes.cs` (+ `AppShell`).
+Register page + ViewModel in `MauiProgram.AddFeatures`, routes in `Routes.cs`, and list the page in its area in
+`Areas/AppAreas.cs` (menu page or pushed route + its `Access`). Roles/areas/guards: [docs/roles-and-areas.md](docs/roles-and-areas.md).
 New feature: start with `./scripts/new-feature.ps1 -Name <Feature> [-Item <Row>]`; it does all of that wiring at the
 `[scaffold]` marker comments (never delete those lines).
 

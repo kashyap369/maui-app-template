@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  ACCOUNTANT AREA - menu page that needs the invoices.view permission. Static sample content.
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Accountant.InvoicesPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:res="clr-namespace:AppTemplate.Core.Resources;assembly=AppTemplate.Core"
+    xmlns:ui="http://schemas.apptemplate.app/ui">
+
+    <ui:ScreenLayout Title="{x:Static res:Strings.Nav_Invoices}">
+        <VerticalStackLayout Spacing="{StaticResource Space2}">
+            <ui:ListItem Icon="{x:Static ui:Icons.Receipt}" Subtitle="Northwind Traders" Title="INV-1042" TrailingText="$2,300" />
+            <ui:ListItem Icon="{x:Static ui:Icons.Receipt}" IconTone="Danger" Subtitle="Contoso Ltd · overdue" Title="INV-1039" TrailingText="$4,150" />
+            <ui:ListItem Icon="{x:Static ui:Icons.Receipt}" Subtitle="Fabrikam Inc" Title="INV-1035" TrailingText="$980" />
+            <ui:InlineAlert Message="{x:Static res:Strings.Area_DemoNote}" Tone="Neutral" />
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>

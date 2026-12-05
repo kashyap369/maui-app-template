@@ -12,7 +12,9 @@ Terms used across the docs and code, in plain words. "→" points to where it is
 | **Handler** | The bridge that turns a MAUI control into the platform's native control. → [03 §4](03-how-the-app-runs.md) |
 | **Layout** (MAUI) | A container that sizes and places children: `Grid`, `VerticalStackLayout`, `FlexLayout`. |
 | **Layout** (template) | A screen skeleton component: `ScreenLayout`, `AuthLayout`. |
-| **Shell** | MAUI's navigation container: tabs, routes, back stack. → `AppShell.xaml` |
+| **Shell** | MAUI's navigation container: tabs, routes, back stack. One per **area**, built by `AreaShell` |
+| **Area** | One kind of user's part of the app: a master layout (sidebar or tabs) + its pages + who may enter. → `Areas/AppAreas.cs`, [roles-and-areas.md](../roles-and-areas.md) |
+| **Route guard** | The check before every navigation: guests → login, wrong role → Forbidden. → `AreaShell.OnNavigating` |
 | **Route** | A name for a page (`settings`, `learn-todo`); `//main/home` is absolute. → `Routes.cs` |
 | **MVVM** | Model–View–ViewModel: View (XAML) binds to a ViewModel (state + commands) which uses the Model (Core). → [02](02-mvvm-and-binding.md) |
 | **ViewModel** | A C# class holding one page's state and commands. Transient. |

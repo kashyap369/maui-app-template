@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  PUBLIC AREA - create an account. A new account gets no role: it lands in the member area.
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Auth.RegisterPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:res="clr-namespace:AppTemplate.Core.Resources;assembly=AppTemplate.Core"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Auth"
+    x:DataType="vm:RegisterViewModel">
+
+    <ui:AuthLayout Subtitle="{x:Static res:Strings.Register_Subtitle}" Title="{x:Static res:Strings.Landing_Register}">
+        <VerticalStackLayout Spacing="{StaticResource Space4}">
+            <ui:FormField Error="{Binding NameError}" Text="{Binding Name}" Title="{x:Static res:Strings.Register_Name}" />
+            <ui:FormField
+                Error="{Binding EmailError}"
+                Keyboard="Email"
+                Text="{Binding Email}"
+                Title="{x:Static res:Strings.Login_Email}" />
+            <ui:PasswordField Error="{Binding PasswordError}" Text="{Binding Password}" Title="{x:Static res:Strings.Login_Password}" />
+            <ui:InlineAlert IsVisible="{Binding HasFormError}" Message="{Binding FormError}" Tone="Danger" />
+            <ui:AppButton Command="{Binding RegisterCommand}" IsLoading="{Binding IsBusy}" Text="{x:Static res:Strings.Landing_Register}" />
+        </VerticalStackLayout>
+
+        <ui:AuthLayout.Footer>
+            <VerticalStackLayout Spacing="{StaticResource Space2}">
+                <ui:AppButton Command="{Binding SignInCommand}" Text="{x:Static res:Strings.Register_HaveAccount}" Variant="Ghost" />
+                <ui:AppButton Command="{Binding BrowseCommand}" Text="{x:Static res:Strings.Login_BrowseWithout}" Variant="Ghost" />
+            </VerticalStackLayout>
+        </ui:AuthLayout.Footer>
+    </ui:AuthLayout>
+</common:BasePage>

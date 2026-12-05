@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  SHARED - pushed by the route guard (AreaRouter.DeniedAsync) when a signed-in user may not open a page, and for an API 403.
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Shared.ForbiddenPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:res="clr-namespace:AppTemplate.Core.Resources;assembly=AppTemplate.Core"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Shared"
+    x:DataType="vm:ForbiddenViewModel">
+
+    <ui:ScreenLayout ShowBack="True" Title="{x:Static res:Strings.Forbidden_Title}">
+        <ui:EmptyState
+            ActionCommand="{Binding GoHomeCommand}"
+            ActionText="{x:Static res:Strings.Forbidden_Home}"
+            Icon="{x:Static ui:Icons.ShieldX}"
+            Message="{x:Static res:Strings.Forbidden_Message}"
+            Title="{x:Static res:Strings.Forbidden_Title}" />
+    </ui:ScreenLayout>
+</common:BasePage>

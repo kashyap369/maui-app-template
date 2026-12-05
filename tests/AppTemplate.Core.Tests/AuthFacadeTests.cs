@@ -24,7 +24,7 @@ public class AuthFacadeTests
         Assert.Null(error);
         Assert.True(_session.IsAuthenticated);
         Assert.Equal("alex@example.com", _session.CurrentUser!.Email); // trimmed
-        Assert.Equal("fake-access-token", await _tokens.GetAccessTokenAsync());
+        Assert.Equal("fake-access-token:alex@example.com", await _tokens.GetAccessTokenAsync());
         Assert.False(_auth.IsBusy);
     }
 

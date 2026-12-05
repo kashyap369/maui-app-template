@@ -64,7 +64,7 @@ src/
     Validation/                     Validate rules
   AppTemplate/                      the MAUI app (single project, all platforms)
     App.xaml(.cs)                   resources, theme init, session-ended handling, language switch
-    AppShell.xaml(.cs)              navigation map (routes, tabs)
+    Areas/                          the app map: areas (public + one per role), menus, access rules, router, guard
     MauiProgram.cs                  composition root: fonts, handlers, DI, platform link hooks
     Routes.cs                       route constants
     Animations/                     Motion tokens, AnimationExtensions, behaviors

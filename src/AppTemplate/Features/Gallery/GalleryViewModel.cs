@@ -19,6 +19,29 @@ namespace AppTemplate.Features.Gallery;
 public sealed partial class GalleryViewModel(IToastService toast, IDialogService dialogs, INavigationService navigation,
     Core.Features.Learn.NotificationCenter inbox) : ViewModelBase
 {
+    // SideNav demo (Organisms page)
+    public IReadOnlyList<Components.Organisms.Navigation.SideNavItem> SideNavItems { get; } =
+    [
+        new("dashboard", "Dashboard", Components.Atoms.Iconography.Icons.LayoutDashboard),
+        new("team", "Team", Components.Atoms.Iconography.Icons.Users),
+        new("lead", "Add lead", Components.Atoms.Iconography.Icons.UserPlus),
+    ];
+
+    public IReadOnlyList<Components.Organisms.Navigation.SideNavItem> SideNavFooter { get; } =
+    [
+        new("switch", "Switch to Accountant", Components.Atoms.Iconography.Icons.ArrowLeftRight),
+        new("sign-out", "Sign out", Components.Atoms.Iconography.Icons.LogOut),
+    ];
+
+    [ObservableProperty]
+    public partial string SelectedNavKey { get; set; } = "dashboard";
+
+    [RelayCommand]
+    private void SelectNav(string key)
+    {
+        if (SideNavItems.Any(i => i.Key == key)) SelectedNavKey = key;
+    }
+
     // ── Navigation (hub) ────────────────────────────────────────────────
     [RelayCommand]
     private Task OpenAsync(string route) => navigation.GoToAsync(route);

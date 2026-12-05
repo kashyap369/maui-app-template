@@ -15,7 +15,7 @@
 | `src/AppTemplate/Features/Learn/CounterPage.xaml.cs` | gets the ViewModel from DI, sets `BindingContext` |
 | `src/AppTemplate/Features/Learn/CounterViewModel.cs` | the state (`Count`) and the actions (commands) |
 | `src/AppTemplate/MauiProgram.cs` (`AddFeatures`) | registers page + ViewModel |
-| `src/AppTemplate/Routes.cs`, `AppShell.xaml.cs` | the route `learn-counter` |
+| `src/AppTemplate/Routes.cs`, `Areas/AppAreas.cs` | the route `learn-counter` |
 
 ## The flow
 
@@ -93,8 +93,8 @@ the build.
 ```csharp
 // MauiProgram.AddFeatures — pages and ViewModels are transient: a fresh pair each time the page opens
 services.AddTransient<CounterPage>().AddTransient<CounterViewModel>();
-// AppShell.xaml.cs — a pushed page gets a route
-Routing.RegisterRoute(Routes.LearnCounter, typeof(CounterPage));
+// Areas/AppAreas.cs (Member area's Routes) — a pushed page gets a route and an access rule
+new(Routes.LearnCounter, typeof(Features.Learn.CounterPage), Access.SignedIn),
 ```
 
 ## Observe

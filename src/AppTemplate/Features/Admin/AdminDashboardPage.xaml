@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  ADMIN AREA - menu page. The audit log is a PUSHED admin-only route.
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Admin.AdminDashboardPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:res="clr-namespace:AppTemplate.Core.Resources;assembly=AppTemplate.Core"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Admin"
+    x:DataType="vm:AdminDashboardViewModel">
+
+    <ui:ScreenLayout Subtitle="{x:Static res:Strings.Area_Admin}" Title="{x:Static res:Strings.Nav_Dashboard}">
+        <VerticalStackLayout Spacing="{StaticResource Space6}">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <ui:StatCard Icon="{x:Static ui:Icons.Users}" Title="{x:Static res:Strings.Admin_ActiveUsers}" Value="128" />
+                <ui:StatCard Grid.Column="1" Icon="{x:Static ui:Icons.Mail}" IconTone="Warning" Title="{x:Static res:Strings.Admin_Invites}" Value="5" />
+            </Grid>
+            <ui:ListItem Command="{Binding OpenAuditLogCommand}" Icon="{x:Static ui:Icons.ScrollText}" ShowChevron="True" Title="{x:Static res:Strings.Nav_AuditLog}" />
+            <ui:InlineAlert Message="{x:Static res:Strings.Area_DemoNote}" Tone="Neutral" />
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>

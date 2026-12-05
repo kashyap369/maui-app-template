@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  PUSHED, SIGNED-IN ONLY (Access.SignedIn in AppAreas.Public.Routes). Guests are sent to login first and come back here.
+-->
+<common:BasePage
+    x:Class="AppTemplate.Features.Public.RequestQuotePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:common="clr-namespace:AppTemplate.Common"
+    xmlns:res="clr-namespace:AppTemplate.Core.Resources;assembly=AppTemplate.Core"
+    xmlns:ui="http://schemas.apptemplate.app/ui"
+    xmlns:vm="clr-namespace:AppTemplate.Features.Public"
+    x:DataType="vm:RequestQuoteViewModel">
+
+    <ui:ScreenLayout ShowBack="True" Title="{x:Static res:Strings.Landing_QuoteButton}">
+        <VerticalStackLayout Spacing="{StaticResource Space6}">
+            <Label Style="{StaticResource TextBody}" Text="{Binding Message}" />
+            <ui:AppButton Command="{Binding SendCommand}" Icon="{x:Static ui:Icons.Send}" Text="{x:Static res:Strings.Quote_Send}" />
+        </VerticalStackLayout>
+    </ui:ScreenLayout>
+</common:BasePage>

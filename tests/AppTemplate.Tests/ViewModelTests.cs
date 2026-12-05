@@ -20,6 +20,7 @@ namespace AppTemplate.Tests;
 public class LoginViewModelTests
 {
     private readonly FakeNavigation _navigation = new();
+    private readonly FakeAreas _areas = new();
     private readonly RecordingAnalytics _analytics = new();
     private readonly SessionStore _session = new(new InMemoryTokenStore());
     private readonly LoginViewModel _vm;
@@ -27,7 +28,7 @@ public class LoginViewModelTests
     public LoginViewModelTests()
     {
         var settings = new AppSettings { ApiBaseUrl = "https://api.example.com" };
-        _vm = new LoginViewModel(new AuthFacade(new FakeAuthRepository(), _session), _navigation, new FakeDialogs(),
+        _vm = new LoginViewModel(new AuthFacade(new FakeAuthRepository(), _session), _navigation, _areas, new FakeDialogs(),
             _analytics, new DeepLinkService(settings, _session, NullLogger<DeepLinkService>.Instance));
     }
 
@@ -70,14 +71,15 @@ public class LoginViewModelTests
     }
 
     [Fact]
-    public async Task Valid_sign_in_opens_the_main_screen_and_forgets_the_password()
+    public async Task Valid_sign_in_enters_the_users_area_and_forgets_the_password()
     {
         _vm.Email = "alex@example.com";
         _vm.Password = "secret";
 
         await _vm.LoginCommand.ExecuteAsync(null);
 
-        Assert.Equal(["//" + Routes.Main], _navigation.Visited);
+        Assert.Equal(["enter"], _areas.Calls); // AreaRouter picks the area by role
+        Assert.Empty(_navigation.Visited);
         Assert.True(_session.IsAuthenticated);
         Assert.Equal(string.Empty, _vm.Password);
         Assert.Contains(_analytics.Events, e => e.Name == AnalyticsEvents.LoginSucceeded);

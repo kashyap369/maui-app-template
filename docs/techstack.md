@@ -47,7 +47,7 @@ the decision in [memory.md](memory.md).
 | **Compiled bindings** (`x:DataType`) | every page | Binding typos fail the build; no reflection at runtime. |
 | **System.Text.Json source generation** (`AppJsonContext`) | Core/Api | Faster serialization, trim-safe on iOS/Android release builds. |
 | **Regex source generation** (`[GeneratedRegex]`) | Core/Validation | No runtime regex compilation. |
-| **Shell** | `AppShell.xaml` | URI navigation, tabs, DI-created pages, query parameters. |
+| **Shell** | `Areas/AreaShell.cs` (one per area, built from `AppAreas`) | URI navigation, tabs, DI-created pages, query parameters, route guard (`OnNavigating`). |
 | **Dependency injection** | `MauiProgram.cs` | Same `IServiceCollection` as ASP.NET Core. |
 | **SecureStorage / Preferences** | Services | Keychain/Keystore/DPAPI for tokens; preferences for settings. |
 | **`TimeProvider`** | Core facades | Testable time (cache expiry tests use a fake clock). |

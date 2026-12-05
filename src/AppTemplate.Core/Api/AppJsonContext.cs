@@ -12,6 +12,7 @@ namespace AppTemplate.Core.Api;
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(ProblemDetailsDto))]
 [JsonSerializable(typeof(LoginRequest))]
+[JsonSerializable(typeof(RegisterRequest))]
 [JsonSerializable(typeof(AuthResponse))]
 [JsonSerializable(typeof(RefreshRequest))]
 [JsonSerializable(typeof(AuthTokens))]
